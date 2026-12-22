@@ -1,13 +1,10 @@
 from pathlib import Path
-import argparse,json,os,hashlib
+import json,os,hashlib
 from compiler import lua54,pack
 from compiler.colors import PALETTES,shade,color_lvgl
 from tests.verify import verify
 
 os.chdir(Path(__file__).resolve().parent)
-parser=argparse.ArgumentParser(description='Build Pip-Band 3000 palette editions')
-parser.add_argument('--palette',choices=['all',*PALETTES],default='all')
-args=parser.parse_args()
 out=Path('build')
 out.mkdir(exist_ok=True)
 panels=json.loads(Path('assets/panels.json').read_text())
@@ -25,9 +22,8 @@ source='local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
 cfg=json.loads(Path('config.json').read_text())
-for index,(name,color) in enumerate(PALETTES.items()):
-    if args.palette not in ('all',name):
-        continue
+variants=[]
+for name,color in PALETTES.items():
     stage=out/name
     stage.mkdir(exist_ok=True)
     files=[stage/'out.lua']
@@ -47,9 +43,9 @@ out:close()"""%files[0].as_posix())
     (out/'out.lua').write_bytes(files[0].read_bytes())
     for mode in ('full','basic','unavailable'):
         lua54.run("mode='"+mode+"';dofile('tests/menu.lua')")
-    edition=dict(cfg,id=str(int(cfg['id'])+index),title=cfg['title']+' '+name)
-    data=pack.build(edition,files,color)
-    verify(data,files)
-    dst=out/('Pip-Band-3000-M3-'+name+'.bin')
-    dst.write_bytes(data)
-    print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())
+    variants.append((color,files))
+data=pack.build(cfg,variants)
+verify(data,variants)
+dst=out/'PipBand32.bin'
+dst.write_bytes(data)
+print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())

@@ -1,4 +1,4 @@
-# Pip-Band 3000 M3
+# Pip-Band 3000 M3.2 experimental native styles
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -20,17 +20,13 @@ From the repository root, run
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. After a successful build, install a palette edition from **build/** through Notify for Xiaomi. Green, Amber, Ice and White have distinct watch face IDs and can be installed independently. Use `python3 build.py --palette Green` to build one edition. Keep a working version available for rollback. Files under `assets/` are build inputs, including the individual .bin files.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. The only installable output is **build/PipBand32.bin** (10,038,849 bytes). Keep a working fallback and check available storage first. Device support is unconfirmed. Stop if Notify reports a compatibility warning.
 
-The tests simulate LVGL and device data. Verify touch input, sleep and wake transitions, sensor values and battery usage on the band. Firmware 2.1.59 was used successfully for M1 and M2. M3 has passed host simulation and container validation; device testing is pending. In particular, check the STAT shortcuts and switching between internal pages.
+## Native style experiment
 
-## M3 device notes
+The file uses one ID, five 88-byte slot headers, and subversion 6. The assumed order is Green, shared green AOD, Amber, Ice and White. Every regular slot has its own preview, Lua chunk, images and native touch targets. This assumes the firmware resolves identically named Lua files per slot. The header flag, slot interpretation, settings gear and persistence have not been verified on firmware 2.1.59.
 
-- The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- The five STAT shortcuts use native actions for activity (calories and steps), heart rate, sleep and stress. Both activity shortcuts point to the same activity app.
-- A native watch face edit-menu color selector is not implemented. Install the desired editions and switch between them in the watch face picker. Available slots depend on device storage.
-- The walking animation, layouts and minimal AOD are preserved. Palette variants include the AOD.
-- Run `python3 -m tests.test_colors` to verify preserved image geometry, indices and alpha across palettes.
+On the band, check the edit icon, the four previews, every tab after changing color, and the selected style after waking. Host checks cover resource integrity and simulated Lua navigation only.
 
 ## Architecture
 

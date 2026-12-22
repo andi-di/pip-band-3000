@@ -43,13 +43,22 @@ def tables(p,h,ranges):
             res[key]=p[start:start+size]
     return res
 
-def verify(p,files):
-    require(p[:4]==bytes.fromhex('5aa53412') and p[28:31]==bytes([2,0,4]),'header')
-    start=unpack_from('<I',p,32)[0]
-    end=start+12+unpack_from('<I',p,start+8)[0]
-    image(p[start:end],False)
-    ranges=[(0,344),(start,end)]
-    for h in [168,256]:
+def verify(p,variants):
+    require(p[:4]==bytes.fromhex('5aa53412') and p[28:32]==bytes([5,0,6,0]),'header')
+    require(unpack_from('<I',p,32)[0]==unpack_from('<I',p,172)[0],'default preview')
+    ranges=[(0,608)]
+    previews=set()
+    for i,style in enumerate([variants[0],None,*variants[1:]]):
+        h=168+88*i
+        files=style[1] if style else []
+        start=unpack_from('<I',p,h+4)[0]
+        if style:
+            end=start+12+unpack_from('<I',p,start+8)[0]
+            image(p[start:end],False)
+            previews.add(p[start:end])
+            ranges.append((start,end))
+        else:
+            require(start==0,'AOD preview')
         data=tables(p,h,ranges)
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
@@ -89,9 +98,10 @@ def verify(p,files):
                     v=unpack_from('<I',raw)[0]
                     require(v&1023==5 and len(raw)==4+4*((v>>10)&2047)*(v>>21),'LVGL bitmap')
                 assets.append(f.name)
-        require(sum(k>>24==9 for k in data)==(5 if h==168 else 0),'shortcut count')
-        require(len(assets)==(len(files) if h==168 else 0),'embedded files')
+        require(sum(k>>24==9 for k in data)==(5 if style else 0),'shortcut count')
+        require(len(assets)==len(files),'embedded files')
         require(refs=={k for k in data if k>>24 not in [0,5] or k==5<<24},'dangling resource')
+    require(len(previews)==4,"distinct style previews")
     last=0
     for start,end in sorted(ranges):
         require(last==start,'gap or overlap')

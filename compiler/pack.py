@@ -1,4 +1,4 @@
-"""Build the two-screen 9 Pro container from editable layouts and native resources."""
+"""Build the multi-screen 9 Pro container from editable layouts and native resources."""
 import json
 from pathlib import Path
 from struct import pack,pack_into
@@ -37,19 +37,24 @@ def native(name, color):
         tables[k].append(raw)
     return tables
 
-def build(cfg,assets,color):
-    data=bytearray(344)
+def build(cfg,variants):
+    # Experimental 9 Pro style layout: default, shared AOD, alternate faces.
+    screens=list(variants)
+    require(2<=len(screens)<=4,'style count')
+    screens.insert(1,(screens[0][0],None))
+    data=bytearray(168+88*len(screens))
     data[:8]=bytes.fromhex('5aa5341200000100')
     pack_into('<I',data,16,2048)
-    data[28]=2
-    data[30]=4
+    data[28]=len(screens)
+    data[30]=6
     for pos,key in [(40,'id'),(104,'title')]:
         s=cfg[key].encode()
         require(0<len(s)<64,'Invalid '+key)
         data[pos:pos+len(s)]=s
-    for screen,name in enumerate(('stat','aod')):
+    for screen,(color,assets) in enumerate(screens):
+        name='aod' if screen==1 else 'stat'
         tables=native(name,color)
-        if not screen:
+        if screen!=1:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
             tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
         h=168+88*screen
@@ -59,8 +64,8 @@ def build(cfg,assets,color):
             pack_into('<II',data,h+8+8*k,len(records),len(data))
             data.extend(bytes(16*len(records)))
         for k in (0,7,4,9,5,2,3):
-            if k==2 and not screen:
-                for pos in (32,h+4):
+            if k==2 and screen!=1:
+                for pos in ((32,h+4) if screen==0 else (h+4,)):
                     pack_into('<I',data,pos,len(data))
                 data.extend(color_native(Path('assets/native/preview.rle').read_bytes(),color))
             for i,raw in enumerate(tables[k]):
