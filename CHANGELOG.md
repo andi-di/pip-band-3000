@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0 — Quest Update (candidate)
+
+- Add daily XP, six ranks and three daily quests to DATA using existing fitness data.
+- Preserve all DATA metrics and other watch face screens; remove five superseded DATA panel images.
+- No new timers, subscriptions or persistent storage. Device acceptance pending.
+
 ## Unreleased — development infrastructure
 
 - Define the branch, preview, candidate, device acceptance, pull request and release workflow in CONTRIBUTING.md and AGENTS.md.
