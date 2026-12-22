@@ -1,26 +1,42 @@
 from pathlib import Path
 import json,os,hashlib
+from struct import unpack_from
 from compiler import lua54,pack,phosphor
+from compiler.config import load_config
 from tests.verify import verify
+from tests.test_phosphor import test_phosphor
 
 os.chdir(Path(__file__).resolve().parent)
 out=Path('build')
 out.mkdir(exist_ok=True)
 panels=json.loads(Path('assets/panels.json').read_text())
+pack.require(set(panels)=={'2','3','4','5'},'detail page manifest')
 backgrounds=[]
 source_files=[]
 for page in ('2','3','4','5'):
     lines=[]
     for name,x,y,w,h in panels[page]:
-        source_files.append(Path('assets/panels',name))
+        asset=Path('assets/panels',name)
+        header=unpack_from('<I',asset.read_bytes())[0]
+        pack.require(header&1023==5 and ((header>>10)&2047,header>>21)==(w,h),'panel dimensions: '+name)
+        pack.require(0<=x and 0<=y and x+w<=336 and y+h<=480,'panel bounds: '+name)
+        source_files.append(asset)
         lines.append('{"%s",%d,%d}'%(name,x,y))
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
 source_files.extend(Path('assets/weather/w%d.bin'%n) for n in range(5))
+native_files={Path('assets/native/preview.rle')}
+for screen in ('stat','aod'):
+    native_files.update(Path(item['asset']) for item in
+                        json.loads(Path('native',screen,'layout.json').read_text())
+                        if 'asset' in item)
+source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('assets/panels.json')}
+pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
+pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
 sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','main']
 source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
-cfg=json.loads(Path('config.json').read_text())
+cfg=load_config()
 (out/'main.lua').write_text(source)
 lua54.run("""assert(_VERSION=='Lua 5.4')
 local f=assert(loadfile('build/main.lua'))
@@ -35,7 +51,8 @@ for original in source_files:
     dst.write_bytes(phosphor.panel(original.read_bytes()))
     files.append(dst)
 data=pack.build(cfg,files)
-verify(data,files)
-dst=out/'PipBand39.bin'
+verify(data,files,cfg)
+test_phosphor(data)
+dst=out/cfg['artifact']
 dst.write_bytes(data)
 print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())

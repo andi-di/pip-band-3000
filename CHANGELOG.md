@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0 — 2026-12-22
+
+- Consolidate M3.9 as the single green, five-tab release with no external app shortcuts or color configuration.
+- Preserve the native STAT screen, walking animation, one-second decorative pulse cycle, minimal AOD and M3.6 detail fixes. No visual or runtime changes relative to M3.9.
+- Centralize the version, display title and output filename; retain the existing watch face ID.
+- Include palette, alpha, asset inventory, panel bounds, release header and click callback checks in the normal build.
+- Record retired branches and preserve their commit history without merging their source trees.
+- Host checks passed; device testing of 4.0 remains pending.
+
 ## M3.9
 
 - Remove all native app actions, hit images and related compiler logic. Preserve the M3.6 detail fixes.

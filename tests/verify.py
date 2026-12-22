@@ -1,5 +1,4 @@
 from struct import unpack_from
-from pathlib import Path
 from compiler.pack import require
 
 def image(raw,multiple):
@@ -43,8 +42,10 @@ def tables(p,h,ranges):
             res[key]=p[start:start+size]
     return res
 
-def verify(p,files):
+def verify(p,files,cfg):
     require(p[:4]==bytes.fromhex('5aa53412') and p[28:31]==bytes([2,0,4]),'header')
+    for pos,key in ((40,'id'),(104,'title')):
+        require(p[pos:pos+64]==cfg[key].encode().ljust(64,b'\0'),'release '+key)
     start=unpack_from('<I',p,32)[0]
     end=start+12+unpack_from('<I',p,start+8)[0]
     image(p[start:end],False)

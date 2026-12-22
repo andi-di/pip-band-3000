@@ -1,4 +1,4 @@
-# Pip-Band 3000 M3.9
+# Pip-Band 3000 — 4.0
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -20,23 +20,28 @@ From the repository root, run
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand39.bin** through Notify for Xiaomi. This build reuses the M3.3 ID. Keep a working build available for rollback.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates release metadata, the asset inventory, resource references, palettes and image geometry. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand-4.0.bin** through Notify for Xiaomi. The watch face keeps ID `894156965` so it can replace the existing installation. Keep a working build available for rollback.
 
-Tests verify menu navigation, tab geometry, resource integrity and the absence of native app actions.
+Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the absence of native app actions. The build also runs the phosphor consistency test automatically. Only the version title differs from the M3.9 reference binary; its runtime, images and layouts are unchanged.
 
-## M3 device notes
+## Device verification
+
+Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 detail layout and layering were accepted on the device. The native shortcut experiments were not reliable. Version 4.0 passed host-side checks; installation and operation of this specific binary still require a device test. The simulations do not measure battery life or reproduce the firmware touch dispatcher.
+
+## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
 - Fitness values are read-only. Only the five navigation tabs handle taps.
-- Native time, animations and minimal AOD are preserved.
+- Native time, animations and minimal AOD (time and date) are preserved. No new runtime timers are added.
+- One green phosphor theme is used throughout. There is no style configuration or external app shortcut.
 
 ## Architecture
 
-- `config.json` holds the nine-digit watch face ID and display name.
+- `config.json` holds the version and nine-digit watch face ID. The compiler derives the display name and output filename from the version.
 - `native/stat/` and `native/aod/` define native widget positions, data sources and resource references. Anchor order sets the drawing order. Numeric widget positions depend on alignment.
 - `assets/native/` contains Xiaomi RLE resources for digits, animation frames and the preview. Image lists can contain multiple frames.
 - `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
-- `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. Run `python3 -m tests.test_phosphor` after building to verify the packed graphics. Detail bars interpolate from a secondary accent to the highlight.
+- `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
 - `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. The daily level starts at 1 and increases every 1,000 steps.
@@ -45,4 +50,4 @@ Tests verify menu navigation, tab geometry, resource integrity and the absence o
 
 ## Project history
 
-Pip-Band 3000 was originally called Wastelink. The native layouts and graphics were recovered from the working M1 build. The M2 project contains all inputs required to build the watch face. The original artwork generators and unprocessed source images are outside this repository.
+Pip-Band 3000 was originally called Wastelink. The native layouts and graphics were recovered from the working M1 build. The M2 project contains all inputs required to build the watch face. The original artwork generators and unprocessed source images are outside this repository. See [retired development branches](docs/retired-branches.md) for the discarded experiments and preserved commit history.

@@ -4,7 +4,11 @@ local function new(parent,o)
   o.parent=parent
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
-  function o:onClicked(fn) tabs[#tabs+1]=fn end
+  if mode=="basic" then
+    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn end
+  else
+    function o:onClicked(fn) tabs[#tabs+1]=fn end
+  end
   function o:set(t)
     writes=writes+1
     for k,v in pairs(t) do self[k]=v end
@@ -12,7 +16,7 @@ local function new(parent,o)
   table.insert(objs,o)
   return o
 end
-package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2},Image=new,Label=new,Font=function(_,s)return s end}
+package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(_,s)return s end}
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)

@@ -2,6 +2,7 @@
 from pathlib import Path
 from struct import unpack_from
 from compiler.phosphor import RAMP,decode
+from compiler.config import load_config
 from tests.verify import tables
 
 def frames(raw):
@@ -16,9 +17,10 @@ def check_pixels(a,b):
     assert a[1::4]==b[1::4] and a[3::4]==b[3::4]
     assert b[0::4]==b[2::4]==b[1::4].translate(bytes(c[0] for c in RAMP))
 
-def test_phosphor():
+def test_phosphor(data=None):
     import json
-    data=Path('build/PipBand39.bin').read_bytes()
+    if data is None:
+        data=Path('build',load_config()['artifact']).read_bytes()
     preview=unpack_from('<I',data,32)[0]
     images={'assets/native/preview.rle':data[preview:preview+12+unpack_from('<I',data,preview+8)[0]]}
     for screen,h in [('stat',168),('aod',256)]:
