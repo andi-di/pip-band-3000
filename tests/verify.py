@@ -34,7 +34,7 @@ def tables(p,h,ranges):
     for k in range(10):
         n,t=unpack_from('<II',p,h+8+8*k)
         if not n: continue
-        require(k in [0,2,3,4,5,7,9],'unexpected table')
+        require(k in [0,2,3,4,5,7],'unexpected table')
         ranges.append((t,t+n*16))
         for i in range(n):
             key,zero,start,size=unpack_from('<IIII',p,t+16*i)
@@ -53,8 +53,7 @@ def verify(p,files):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-6:]==[9,9,9,9,9,5],"detail panel above native buttons")
-        hits={}
+            require(layers[-1]==5 and 9 not in layers,'internal navigation only')
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
         assets=[]
@@ -73,17 +72,6 @@ def verify(p,files):
                 target,n,ms,repeats=unpack_from('<IHHI',r)
                 require(sizes[target]==n and n in (21,7) and ms=={21:100,7:143}[n] and not repeats,'animation')
                 refs.add(target)
-            elif kind==9:
-                name,action,z,target,height,width=unpack_from('<40sIIIHH',r)
-                require(len(r)==56 and name.rstrip(b"\0") in (b"calories",b"hrm",b"sleep",b"stress",b"steps"),'shortcut name')
-                require(not z and target in sizes and width>0 and height>0,'shortcut target')
-                require(unpack_from("<HH",data[target],4)==(width,height),"hit image dimensions")
-                anchor=next(unpack_from('<IhhII',a) for k,a in data.items() if k>>24==0 and unpack_from('<I',a)[0]==key)
-                require(anchor[1]+width<=336 and anchor[2]+height<=480 and anchor[2]>=82,'shortcut hit bounds')
-                x,y=anchor[1:3]
-                hits[name.rstrip(b"\0")]=(x,y,x+width,y+height)
-                require(action=={b"calories":0x11330001,b"hrm":0x10530001,b"sleep":0x10c30001,b"stress":0x10330001,b"steps":0x11330001}[name.rstrip(b"\0")],'shortcut action')
-                refs.add(target)
             elif kind==5:
                 f=files[len(assets)]
                 length=int.from_bytes(r[:3],'little')
@@ -96,11 +84,6 @@ def verify(p,files):
                     v=unpack_from('<I',raw)[0]
                     require(v&1023==5 and len(raw)==4+4*((v>>10)&2047)*(v>>21),'LVGL bitmap')
                 assets.append(f.name)
-        if h==168:
-            for name,x,y in [(b"calories",47,191),(b"hrm",289,191),(b"sleep",47,315),
-                             (b"stress",289,315),(b"steps",180,392)]:
-                require([k for k,(l,t,r,b) in hits.items() if l<=x<r and t<=y<b]==[name],"STAT hit target")
-        require(sum(k>>24==9 for k in data)==(5 if h==168 else 0),'shortcut count')
         require(len(assets)==(len(files) if h==168 else 0),'embedded files')
         require(refs=={k for k in data if k>>24 not in [0,5] or k==5<<24},'dangling resource')
     last=0

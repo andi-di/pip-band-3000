@@ -1,5 +1,10 @@
 # Changelog
 
+## M3.9
+
+- Remove all native app actions, hit images and related compiler logic. Preserve the M3.6 detail fixes.
+- D1 hardware result: 13 readable objects, zero exact matches. No click flags were changed.
+
 ## M3.6
 
 - Keep pooled artwork behind values and meters across tab transitions.

@@ -1,4 +1,4 @@
-# Pip-Band 3000 M3.6
+# Pip-Band 3000 M3.9
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -20,15 +20,15 @@ From the repository root, run
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand36.bin** through Notify for Xiaomi. This build reuses the M3.3 ID. Keep a working build available for rollback.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand39.bin** through Notify for Xiaomi. This build reuses the M3.3 ID. Keep a working build available for rollback.
 
-Host tests verify navigation, tab geometry, native target positions, resource integrity and layer order. Check that the five shortcuts launch on STAT and do not intercept taps on detail pages on firmware 2.1.59. Native event dispatch cannot be simulated here.
+Tests verify menu navigation, tab geometry, resource integrity and the absence of native app actions.
 
 ## M3 device notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- The five STAT shortcuts use native actions for activity (calories and steps), heart rate, sleep and stress. Both activity shortcuts point to the same activity app.
-- The walking animation, layouts and minimal AOD are preserved. The Lua host sits above five transparent native actions with matching bitmap and target dimensions.
+- Fitness values are read-only. Only the five navigation tabs handle taps.
+- Native time, animations and minimal AOD are preserved.
 
 ## Architecture
 
@@ -40,7 +40,7 @@ Host tests verify navigation, tab geometry, native target positions, resource in
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
 - `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. The daily level starts at 1 and increases every 1,000 steps.
-- `lua/navigation.lua` and `lua/main.lua` handle taps and display state. The build combines the modules into one Lua chunk in a fixed order. STAT limits the Lua root to the header to avoid obstructing native touch targets; detail pages expand it to full screen. Native shortcut routing must still be verified on the device.
+- `lua/navigation.lua` and `lua/main.lua` handle internal navigation and display state.
 - `compiler/` contains the packer and Lua runtime interface. `tests/` checks navigation, updates, missing values, subscription handling and resource integrity.
 
 ## Project history
