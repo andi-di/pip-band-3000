@@ -1,30 +1,42 @@
-# Pip-Band 3000 M2 für Xiaomi Smart Band 9 Pro
+# Pip-Band 3000 M2
 
-Diese Fassung behält die native Hauptseite und das Always-on-Display. Die fünf Tabs schalten innerhalb des Zifferblatts um. STAT enthält keine zusätzlichen App-Shortcuts mehr. Beim Ausschalten oder erneuten Aufwecken kehrt die Navigation zu STAT zurück.
+An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
-## Bauen
+| Tab | Contents |
+| --- | --- |
+| STAT | Time, date, battery, activity, pulse, stress, sleep score and walking animation |
+| SPECIAL | Seven attributes with labels, measured values and progress bars |
+| DATA | Steps, daily level, goal progress, distance, calories and active minutes |
+| ENV | Weather, temperature range, sunrise and sunset |
+| SYS | Battery, charging, Bluetooth, next alarm and Do Not Disturb |
 
-Getestet unter Linux mit Python 3.12 und der 64-Bit-Laufzeitbibliothek Lua 5.4. Python braucht keine externen Pakete. Lua muss 64-Bit-Ganzzahlen und Double verwenden. Unter Debian und Ubuntu heißt das Bibliothekspaket liblua5.4-0. Bei Bedarf LUA54 auf den absoluten Pfad der Bibliothek setzen. Das ausführbare Lua-Programm allein reicht nicht aus.
+## Build and test
 
-Im Projektverzeichnis ausführen
+The offline build uses Python 3.12 and the Lua 5.4 shared library with 64-bit integers and double precision. No pip packages are needed. On Debian or Ubuntu, install `liblua5.4-0`. Set `LUA54` to the absolute path of the shared library if automatic discovery fails.
 
-    python3 build.py
+From the repository root, run
 
-Der Build funktioniert offline und benötigt keine frühere Version. Er erzeugt build/main.lua, build/out.lua und nach bestandenen Prüfungen build/Pip-Band-3000-M2.bin. Nur die BIN mit Notify installieren. Bei einem fehlgeschlagenen Build keine ältere Datei aus build verwenden. M1 als Rückfallversion behalten. Der Testfall unavailable simuliert absichtlich ein fehlendes Datenmodul.
+```sh
+python3 build.py
+```
 
-## Aufbau
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. After a successful build, install **build/Pip-Band-3000-M2.bin** through Notify for Xiaomi. Keep a working version available for rollback. Files under `assets/` are build inputs, including the individual .bin files.
 
-- config.json enthält die neunstellige ID und den Titel.
-- native/stat und native/aod enthalten die Positionen, Datenquellen und Zuordnungen. Die Reihenfolge der Anker bestimmt die Zeichenreihenfolge. Die Koordinaten numerischer Widgets beziehen sich auf die konfigurierte Textausrichtung.
-- assets/native enthält die originalen binären Bildressourcen aus M1 einschließlich Ziffernfolgen, Animationen und Vorschaubild. Diese RLE-Dateien enthalten einen Xiaomi-Ressourcenkopf. Bildlisten enthalten mehrere Frames.
-- assets/panels.json ordnet Ausschnitte der statischen Menüseiten ihren Positionen zu. assets/panels und assets/weather enthalten LVGL-Bilder mit vier Byte Header und BGRA-Pixeln. Beim Zuschneiden wurden nur gleichförmige Rand- und Leerflächen entfernt. Die freien Bereiche haben jetzt eine einheitliche dunkle Füllung. Statische Texte sind Teil der Bilder.
-- lua/theme.lua bündelt Laufzeitfarben, Schrift, Displaymaße, Tabgrenzen und die Bezugsgrößen für Level und Distanz. Änderungen hier färben eingebettete Grafiken nicht um.
-- lua/ui.lua verwendet Bilder, Texte und Balkensegmente wieder. Die Zahl der LVGL-Objekte wächst nur bis zum bisher größten Bedarf. Das kann nach der ersten Benutzung mehr Objekte im Speicher halten als eine einzelne kleine Seite.
-- lua/datasource.lua verwaltet Werte und Abos. Erst beim Aufruf einer Detailseite werden benötigte Quellen angemeldet. Sind pause und resume sowie Tokens verfügbar, werden nicht benötigte Abos pausiert. Sonst bleiben sie registriert und aktualisieren nur den Zwischenspeicher. Ein unveränderter Wert löst keine neue Anzeige aus. Ein pausierter Wert kann bis zum nächsten Ereignis den letzten Stand zeigen.
-- lua/pages enthält die Ansichten. SPECIAL verwendet Kalorienziel, SpO₂, Distanz relativ zu 10 km, Schlafscore, 100 minus Stress, Aktivitätsziel und Schrittziel. Die Attribute sind spielerische Anzeigen. DATAs Level beginnt bei 1 und steigt je 1000 Tagesschritte.
-- lua/navigation.lua und lua/main.lua steuern Tabs und Bildschirmzustand. Die Module werden in der von build.py festgelegten Reihenfolge zu einem einzigen Lua-Chunk verbunden. Kein Dateisystemzugriff auf dem Band ist dafür erforderlich.
-- compiler enthält den eigenständigen Packer und die Anbindung an Lua. tests prüft Navigation, Messwertänderungen, fehlende Werte, die Fälle mit und ohne Abo-Pausen und den gepackten Container. Fehler werden über print protokolliert, soweit die Firmware dies unterstützt.
+The tests simulate LVGL and device data. Verify touch input, sleep and wake transitions, sensor values and battery usage on the band. Firmware 2.1.59 was used for M1. The renamed M2 build still needs a hardware test.
 
-## Herkunft und Grenzen
+## Architecture
 
-Die frühere Arbeitskopie wurde bei der automatischen Bereinigung entfernt. Die nativen Layouts und Assets wurden aus der getesteten M1 wiedergewonnen. Lua und Build wurden anhand des dokumentierten Entwicklungsstands neu erstellt. Das Projekt enthält alle Eingaben für M2, jedoch keine alten Grafikgeneratoren oder unbearbeiteten Ausgangsbilder. Ein Hardwaretest auf Firmware 2.1.59 steht aus. Die Tests simulieren LVGL und die Datenquelle, ohne Laufzeit, Speicherverbrauch oder Akkulaufzeit auf dem Band zu messen.
+- `config.json` holds the nine-digit watch face ID and display name.
+- `native/stat/` and `native/aod/` define native widget positions, data sources and resource references. Anchor order sets the drawing order. Numeric widget positions depend on alignment.
+- `assets/native/` contains Xiaomi RLE resources for digits, animation frames and the preview. Image lists can contain multiple frames.
+- `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
+- `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. Embedded graphics have their own colors.
+- `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
+- `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
+- `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. The daily level starts at 1 and increases every 1,000 steps.
+- `lua/navigation.lua` and `lua/main.lua` handle taps and display state. The build combines the modules into one Lua chunk in a fixed order.
+- `compiler/` contains the packer and Lua runtime interface. `tests/` checks navigation, updates, missing values, subscription handling and resource integrity.
+
+## Project history
+
+Pip-Band 3000 was originally called Wastelink. The native layouts and graphics were recovered from the working M1 build. The M2 project contains all inputs required to build the watch face. The original artwork generators and unprocessed source images are outside this repository.

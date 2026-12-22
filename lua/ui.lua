@@ -1,0 +1,72 @@
+-- Reuse LVGL objects across all pages. Reset only the layout on navigation.
+local fonts,images,labels,cells={},{},{},{}
+local ni,nl,nc=0,0,0
+local function visible(slot,on)
+  if slot.on==on then return end
+  if on then slot.obj:clear_flag(flags.HIDDEN) else slot.obj:add_flag(flags.HIDDEN) end
+  slot.on=on
+end
+local function resetUI()
+  for _,pool in ipairs({images,labels,cells}) do
+    for _,slot in ipairs(pool) do visible(slot,false) end
+  end
+  ni,nl,nc=0,0,0
+end
+local function image(x,y,file)
+  ni=ni+1
+  local slot=images[ni]
+  local src=(SCRIPT_PATH or "")..file
+  if not slot then
+    slot={obj=lv.Image(panel,{x=x,y=y,src=src}),on=true}
+    images[ni]=slot
+  else
+    slot.obj:set{x=x,y=y,src=src}
+  end
+  slot.file=file
+  visible(slot,true)
+  return function(name)
+    if slot.file~=name then
+      slot.obj:set{src=(SCRIPT_PATH or "")..name}
+      slot.file=name
+    end
+  end
+end
+local function text(x,y,w,size,align)
+  nl=nl+1
+  if fonts[size]==nil then
+    local ok,f=safe("font",function() return lv.Font(theme.font,size) end)
+    fonts[size]=ok and f or false
+  end
+  local props={x=x,y=y,w=w,text="--",text_color=theme.color,text_align=align or 2}
+  if fonts[size] then props.text_font=fonts[size] end
+  local slot=labels[nl]
+  if not slot then
+    slot={obj=lv.Label(panel,props),on=true}
+    labels[nl]=slot
+  else slot.obj:set(props) end
+  visible(slot,true)
+  local last="--"
+  return function(s)
+    if s~=last then slot.obj:set{text=s}; last=s end
+  end
+end
+local function meter(x,y,w,h,n)
+  local first=nc
+  for i=1,n do
+    nc=nc+1
+    local left=x+((i-1)*w)//n
+    local width=w//n-2
+    if not cells[nc] then
+      cells[nc]={obj=box(panel,left,y,width,h,255,theme.color),on=true}
+    else cells[nc].obj:set{x=left,y=y,w=width,h=h} end
+    visible(cells[nc],false)
+  end
+  local last=0
+  return function(pct)
+    local fill=math.max(0,math.min(n,math.floor((pct or 0)*n/100+0.5)))
+    for i=math.min(last,fill)+1,math.max(last,fill) do
+      visible(cells[first+i],i<=fill)
+    end
+    last=fill
+  end
+end
