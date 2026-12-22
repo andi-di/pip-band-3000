@@ -45,6 +45,10 @@ def tables(p,h,ranges):
 
 def verify(p,files):
     require(p[:4]==bytes.fromhex('5aa53412') and p[28:31]==bytes([2,0,4]),'header')
+    expected=['out.lua']+['p%d.bin'%i for i in range(2,6)]+['w%d.bin'%i for i in range(5)]
+    require([f.name for f in files]==expected,'M1 Lua resource order')
+    for f in files[1:5]:
+        require(unpack_from('<I',f.read_bytes())[0]==5+(336<<10)+(480<<21),'full page')
     start=unpack_from('<I',p,32)[0]
     end=start+12+unpack_from('<I',p,start+8)[0]
     image(p[start:end],False)

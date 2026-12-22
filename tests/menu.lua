@@ -29,7 +29,7 @@ local function has(s)
   for _,o in ipairs(objs) do if not o.hidden and o.text==s then return true end end
 end
 local function send(k,v) cb[k](nil,v*256) end
-assert(loadfile('build/out.lua'))()
+assert(loadfile('build/compat/out.lua'))()
 assert(#tabs==5 and not next(cb))
 local panel=objs[2]
 assert(panel.hidden and objs[1].h==82)
