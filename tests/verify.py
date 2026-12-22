@@ -53,7 +53,7 @@ def verify(p,files):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-6:]==[5,9,9,9,9,9],"native buttons above Lua")
+            require(layers[-6:]==[9,9,9,9,9,5],"detail panel above native buttons")
         hits={}
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}

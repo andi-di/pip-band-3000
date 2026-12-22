@@ -18,7 +18,7 @@ def check_pixels(a,b):
 
 def test_phosphor():
     import json
-    data=Path('build/PipBand35.bin').read_bytes()
+    data=Path('build/PipBand36.bin').read_bytes()
     preview=unpack_from('<I',data,32)[0]
     images={'assets/native/preview.rle':data[preview:preview+12+unpack_from('<I',data,preview+8)[0]]}
     for screen,h in [('stat',168),('aod',256)]:

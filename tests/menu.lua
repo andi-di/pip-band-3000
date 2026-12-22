@@ -2,8 +2,8 @@ local tabs,cb,active,objs={},{},{},{}
 local writes=0
 local function new(parent,o)
   o.parent=parent
-  function o:clear_flag(f) if f==1 then self.hidden=false end end
-  function o:add_flag(f) if f==1 then self.hidden=true end end
+  function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
+  function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   function o:onClicked(fn) tabs[#tabs+1]=fn end
   function o:set(t)
     writes=writes+1
@@ -33,7 +33,7 @@ assert(loadfile('build/out.lua'))()
 assert(#tabs==5 and not next(cb))
 local right=0
 for i=1,5 do
-  local target=objs[2+i]
+  local target=objs[3+i]
   assert(target.x==right and target.y==0 and target.h==82)
   right=right+target.w
 end
@@ -56,6 +56,8 @@ if mode~='unavailable' then
   tabs[3]()
   send('healthStepCount',6842)
   assert(has('LVL 7'))
+  send('healthStepCount',999999)
+  assert(has('999999'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
@@ -66,14 +68,31 @@ if mode~='unavailable' then
   tabs[5]()
   send('systemStatusBattery',78)
   assert(has('78%'))
+  local function checkLayer(expected)
+    local fill=0
+    for _,obj in ipairs(objs) do
+      if obj.src then assert(obj.parent==objs[3]) end
+      if obj.text then assert(obj.parent==panel) end
+      if obj.y==177 and obj.h==27 and not obj.hidden then
+        assert(obj.parent==panel)
+        fill=fill+1
+      end
+    end
+    assert(fill==expected)
+  end
+  checkLayer(14)
+  send('systemStatusBattery',0)
+  checkLayer(0)
+  send('systemStatusBattery',100)
+  checkLayer(18)
   tabs[2]()
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 end
 assert(#objs==count)
 ScreenStateChangedCB('ON','OFF','test')

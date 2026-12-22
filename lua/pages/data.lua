@@ -1,5 +1,5 @@
 pages[3]=function()
-  local big,level,xp=text(22,111,210,47,0),text(22,210,120,18,0),text(165,210,147,18)
+  local big,level,xp=text(22,115,216,44,0),text(22,210,120,18,0),text(165,210,147,18)
   local bar=meter(24,190,290,13,25)
   local goal,dist,cal,active=text(165,262,147,19),text(165,313,147,19),text(165,364,147,19),text(165,415,147,19)
   observe({"steps"},function()

@@ -1,5 +1,7 @@
 -- Reuse LVGL objects across all pages. Reset only the layout on navigation.
 local fonts,images,labels,cells={},{},{},{}
+-- Keep all pooled images behind labels and meters, regardless of tab order.
+local artwork=box(panel,0,0,theme.width,theme.height,0)
 local ni,nl,nc=0,0,0
 local function visible(slot,on)
   if slot.on==on then return end
@@ -17,7 +19,7 @@ local function image(x,y,file)
   local slot=images[ni]
   local src=(SCRIPT_PATH or "")..file
   if not slot then
-    slot={obj=lv.Image(panel,{x=x,y=y,src=src}),on=true}
+    slot={obj=lv.Image(artwork,{x=x,y=y,src=src}),on=true}
     images[ni]=slot
   else
     slot.obj:set{x=x,y=y,src=src}

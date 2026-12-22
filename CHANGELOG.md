@@ -1,5 +1,11 @@
 # Changelog
 
+## M3.6
+
+- Keep pooled artwork behind values and meters across tab transitions.
+- Align SYS values and reserve space for six digits on DATA.
+- Place the detail touch layer above STAT shortcuts. Device routing remains unverified.
+
 ## M3.5
 
 - Normalize native and Lua graphics using one phosphor ramp while preserving frame indices, intensity and alpha.

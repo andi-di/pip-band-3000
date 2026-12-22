@@ -21,7 +21,8 @@ local function box(parent,x,y,w,h,opacity,color)
   return obj
 end
 local root=box(nil,0,0,theme.width,theme.tabHeight,0)
-root:add_flag(flags.EVENT_BUBBLE)
+-- The transparent header must not claim touches in the native STAT area.
+root:clear_flag(flags.EVENT_BUBBLE)
 local panel=box(root,0,0,theme.width,theme.height,255)
 panel:add_flag(flags.CLICKABLE)
 panel:add_flag(flags.HIDDEN)
