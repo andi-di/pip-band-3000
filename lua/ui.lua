@@ -50,6 +50,16 @@ local function text(x,y,w,size,align)
     if s~=last then slot.obj:set{text=s}; last=s end
   end
 end
+local function gradient(i,n)
+  local t=(i-1)/math.max(1,n-1)
+  local color=0
+  for _,shift in ipairs({16,8,0}) do
+    local a=(theme.secondary>>shift)&255
+    local b=(theme.color>>shift)&255
+    color=color|(math.floor(a+(b-a)*t+0.5)<<shift)
+  end
+  return color
+end
 local function meter(x,y,w,h,n)
   local first=nc
   for i=1,n do
@@ -57,8 +67,8 @@ local function meter(x,y,w,h,n)
     local left=x+((i-1)*w)//n
     local width=w//n-2
     if not cells[nc] then
-      cells[nc]={obj=box(panel,left,y,width,h,255,theme.color),on=true}
-    else cells[nc].obj:set{x=left,y=y,w=width,h=h} end
+      cells[nc]={obj=box(panel,left,y,width,h,255,gradient(i,n)),on=true}
+    else cells[nc].obj:set{x=left,y=y,w=width,h=h,bg_color=gradient(i,n)} end
     visible(cells[nc],false)
   end
   local last=0

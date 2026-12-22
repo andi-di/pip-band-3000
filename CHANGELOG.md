@@ -1,5 +1,14 @@
 # Changelog
 
+## Pip-Band 3000 M3
+
+- Use the existing native STAT highlight as the reference for runtime colors and generate Green, Amber, Ice and White editions at build time.
+- Give detail-page meter segments a consistent secondary-to-primary progression.
+- Extend menu hit areas to 82 pixels and shrink the Lua root on STAT to expose native shortcut areas.
+- Restore native activity, pulse, sleep and stress shortcuts on STAT.
+- Slow the decorative pulse cycle to approximately one second without changing the walking animation.
+- Validate four editions, native shortcut records, palette geometry and menu state transitions on the host. Hardware verification remains pending; native edit-mode color selection is not implemented.
+
 ## Pip-Band 3000 M2
 
 - Rename Wastelink to Pip-Band 3000 while retaining the M2 watch face ID.

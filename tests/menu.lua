@@ -32,9 +32,9 @@ local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
 assert(#tabs==5 and not next(cb))
 local panel=objs[2]
-assert(panel.hidden)
+assert(panel.hidden and objs[1].h==82)
 tabs[2]()
-assert(not panel.hidden)
+assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   assert(not cb.systemStatusBattery)
   send('healthSleepScore',86)
@@ -63,14 +63,14 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)) end
+for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)) end
+  for n=1,5 do tabs[n](); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 end
 assert(#objs==count)
 ScreenStateChangedCB('ON','OFF','test')
 ScreenStateChangedCB('OFF','ON','test')
-assert(panel.hidden)
+assert(panel.hidden and objs[1].h==82)
 if mode=='full' then assert(not next(active)) end
 print(mode,'OK',count,'objects after warmup and 100 additional taps')

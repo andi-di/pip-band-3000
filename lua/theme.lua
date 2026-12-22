@@ -1,6 +1,6 @@
 local theme = {
-  color=0x68ff89, background=0x030b06, font="MiSans-Regular",
-  width=336, height=480, tabs={0,69,154,219,272,336}, tabHeight=61,
+  color=0x75ff94, secondary=0x38a65d, background=0x030b06, font="MiSans-Regular",
+  width=336, height=480, tabs={0,69,154,219,272,336}, tabHeight=82,
   levelSteps=1000, distanceMax=10
 }
 local lv = require("lvgl")
@@ -20,7 +20,7 @@ local function box(parent,x,y,w,h,opacity,color)
   obj:clear_flag(flags.CLICKABLE)
   return obj
 end
-local root=box(nil,0,0,theme.width,theme.height,0)
+local root=box(nil,0,0,theme.width,theme.tabHeight,0)
 root:add_flag(flags.EVENT_BUBBLE)
 local panel=box(root,0,0,theme.width,theme.height,255)
 panel:add_flag(flags.CLICKABLE)

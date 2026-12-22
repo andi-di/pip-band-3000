@@ -3,12 +3,14 @@ local function home()
   panel:add_flag(flags.HIDDEN)
   watchers={}
   current=1
+  root:set{h=theme.tabHeight}
   syncSources()
 end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
   panel:add_flag(flags.HIDDEN)
+  root:set{h=theme.height}
   watchers={}
   resetUI()
   for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1]) end
