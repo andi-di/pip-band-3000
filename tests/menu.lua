@@ -1,7 +1,13 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
+local host={clickable=true}
+function host:clear_flag(f) if f==2 then self.clickable=false end end
+local screen={}
+
 local function new(parent,o)
   o.parent=parent
+  function o:get_parent() return self.parent or host end
+  function o:get_screen() return screen end
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   function o:onClicked(fn) tabs[#tabs+1]=fn end
@@ -90,20 +96,21 @@ if mode~='unavailable' then
   assert(active.healthSleepScore)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
-local shield=objs[#objs]
--- Find the independent shield even when other pages grew the object pools.
-for _,o in ipairs(objs) do if not o.parent and o.y==130 then shield=o end end
-assert(shield.clickable and shield.bg_opa==0 and shield.y+shield.h==374)
-for _,n in ipairs({1,2,3,4,5,1,5}) do
+-- Model the firmware host above the four native action rectangles.
+local function target(x,y)
+  if not panel.hidden and panel.clickable then return "detail" end
+  if objs[1].clickable and y<objs[1].h or host.clickable then return "host" end
+  if (x<94 or x>=242) and y>=130 and y<374 then return "native" end
+  return "none"
+end
+for _,n in ipairs({1,2,1,3,1,4,1,5,1}) do
   tabs[n]()
-  assert(shield.hidden==(n==1))
   for _,x in ipairs({47,289}) do
     for _,y in ipairs({191,315}) do
-      local blocked=not shield.hidden and x>=shield.x and x<shield.x+shield.w and y>=shield.y and y<shield.y+shield.h
-      assert(blocked==(n~=1))
-      if blocked then tabs[6]() end
+      assert(target(x,y)==(n==1 and "native" or "detail"))
     end
   end
+  assert(target(180,392)==(n==1 and "none" or "detail"))
 end
 local count=#objs
 for i=1,20 do
@@ -113,6 +120,6 @@ assert(#objs==count)
 ScreenStateChangedCB('ON','OFF','test')
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
-assert(shield.hidden)
+assert(not host.clickable)
 if mode=='full' then assert(not next(active)) end
 print(mode,'OK',count,'objects after warmup and 100 additional taps')

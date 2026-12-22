@@ -53,7 +53,7 @@ def verify(p,files):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-5:]==[5,9,9,9,9],"four native STAT actions")
+            require(layers[-5:]==[9,9,9,9,5],"detail panel above four actions")
         hits={}
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}

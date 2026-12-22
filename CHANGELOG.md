@@ -1,5 +1,9 @@
 # Changelog
 
+## M3.8
+
+- Remove the ineffective M3.7 shield. Restore the M3.6 detail layer and clear the Lua host click flag. Hardware testing remains pending.
+
 ## M3.7
 
 - Restore native STAT action order and remove the duplicate steps target.

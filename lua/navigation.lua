@@ -1,26 +1,18 @@
-local current=1
--- Create the shield only after the native STAT buttons have been mounted.
--- A separate top-level object avoids clipping by the header or artwork.
-local shield
-local function guardDetails()
-  if not shield then
-    shield=box(nil,0,130,theme.width,244,0)
-    shield:clear_flag(flags.EVENT_BUBBLE)
-    shield:add_flag(flags.CLICKABLE)
-    local function consume() end
-    if shield.onClicked then shield:onClicked(consume)
-    else shield:onevent(lv.EVENT.SHORT_CLICKED,consume) end
-  end
-  shield:clear_flag(flags.HIDDEN)
-  pcall(function() if shield.move_foreground then shield:move_foreground() end end)
+-- Leave the enclosing host transparent to taps outside Lua controls.
+local function releaseHost()
+  local host=root:get_parent()
+  if not host or host==root then return end
+  if root.get_screen and host==root:get_screen() then return end
+  host:clear_flag(flags.CLICKABLE)
 end
+local current=1
 local function home()
-  if shield then shield:add_flag(flags.HIDDEN) end
   panel:add_flag(flags.HIDDEN)
   watchers={}
   current=1
   root:clear_flag(flags.CLICKABLE)
   root:set{h=theme.tabHeight}
+  safe("host touch",releaseHost)
   syncSources()
 end
 local function switch(n)
@@ -38,7 +30,6 @@ local function switch(n)
   syncSources()
   current=n
   panel:clear_flag(flags.HIDDEN)
-  guardDetails()
 end
 local buttons={}
 local function mount()
