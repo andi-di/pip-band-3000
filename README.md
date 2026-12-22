@@ -1,4 +1,4 @@
-# Pip-Band 3000 — 4.0
+# Pip-Band 3000
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -10,6 +10,10 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Battery, charging, Bluetooth, next alarm and Do Not Disturb |
 
+## Development workflow
+
+Use short-lived feature, fix or chore branches, a release candidate, host checks, owner device acceptance and a pull request before merging functional changes into `main`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full process and [AGENTS.md](AGENTS.md) for the project rules.
+
 ## Build and test
 
 The offline build uses Python 3.12 and the Lua 5.4 shared library with 64-bit integers and double precision. No pip packages are needed. On Debian or Ubuntu, install `liblua5.4-0`. Set `LUA54` to the absolute path of the shared library if automatic discovery fails.
@@ -17,10 +21,13 @@ The offline build uses Python 3.12 and the Lua 5.4 shared library with 64-bit in
 From the repository root, run
 
 ```sh
+python3 -m unittest tests.test_config
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates release metadata, the asset inventory, resource references, palettes and image geometry. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand-4.0.bin** through Notify for Xiaomi. The watch face keeps ID `894156965` so it can replace the existing installation. Keep a working build available for rollback.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates release metadata, the asset inventory, resource references, palettes and image geometry. The `unavailable` test intentionally logs a missing data module. Install the generated `build/PipBand-<version>.bin` through Notify for Xiaomi. The current published release is 4.0 (`PipBand-4.0.bin`). The watch face keeps ID `894156965` so it can replace the existing installation. Keep a working build available for rollback.
+
+For a candidate build, run `python3 build.py --rc 1`. The output is named with the `-rc.1` suffix and can be tested before merging. New releases use major.minor.patch versioning; the 4.0 artifact name and header are retained for reproducibility. GitHub Actions runs the metadata tests, builds and compares the output twice, then uploads one verified BIN.
 
 Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the absence of native app actions. The build also runs the phosphor consistency test automatically. Only the version title differs from the M3.9 reference binary; its runtime, images and layouts are unchanged.
 

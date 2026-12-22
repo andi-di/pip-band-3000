@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — development infrastructure
+
+- Define the branch, preview, candidate, device acceptance, pull request and release workflow in CONTRIBUTING.md and AGENTS.md.
+- Support semantic release versions and numbered release candidates without changing the published 4.0 binary or watch face ID.
+- Add metadata tests, a pull request checklist and CI for validation, reproducibility and BIN artifacts.
+- No runtime, visuals or packed resources changed; the existing 4.0 binary remains byte-identical.
+
 ## 4.0 — 2026-12-22
 
 - Consolidate M3.9 as the single green, five-tab release with no external app shortcuts or color configuration.
