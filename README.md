@@ -1,4 +1,4 @@
-# Pip-Band 3000 M3.6
+# Pip-Band 3000 M3.7
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -20,15 +20,15 @@ From the repository root, run
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand36.bin** through Notify for Xiaomi. This build reuses the M3.3 ID. Keep a working build available for rollback.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. Install **build/PipBand37.bin** through Notify for Xiaomi. This build reuses the M3.3 ID. Keep a working build available for rollback.
 
-Host tests verify navigation, tab geometry, native target positions, resource integrity and layer order. Check that the five shortcuts launch on STAT and do not intercept taps on detail pages on firmware 2.1.59. Native event dispatch cannot be simulated here.
+Host tests verify navigation, tab geometry, native target positions, resource integrity and layer order. Check that the four shortcuts launch on STAT and do not intercept taps on detail pages on firmware 2.1.59. Native event dispatch cannot be simulated here.
 
 ## M3 device notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- The five STAT shortcuts use native actions for activity (calories and steps), heart rate, sleep and stress. Both activity shortcuts point to the same activity app.
-- The walking animation, layouts and minimal AOD are preserved. The Lua host sits above five transparent native actions with matching bitmap and target dimensions.
+- The four STAT shortcuts open activity, heart rate, sleep and stress. Steps are read-only.
+- The walking animation, layouts and minimal AOD are preserved. A lazy transparent touch shield covers the detail body over four native action areas with matching bitmap and target dimensions.
 
 ## Architecture
 

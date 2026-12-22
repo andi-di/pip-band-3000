@@ -36,6 +36,6 @@ for original in source_files:
     files.append(dst)
 data=pack.build(cfg,files)
 verify(data,files)
-dst=out/'PipBand36.bin'
+dst=out/'PipBand37.bin'
 dst.write_bytes(data)
 print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())

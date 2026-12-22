@@ -90,6 +90,21 @@ if mode~='unavailable' then
   assert(active.healthSleepScore)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+local shield=objs[#objs]
+-- Find the independent shield even when other pages grew the object pools.
+for _,o in ipairs(objs) do if not o.parent and o.y==130 then shield=o end end
+assert(shield.clickable and shield.bg_opa==0 and shield.y+shield.h==374)
+for _,n in ipairs({1,2,3,4,5,1,5}) do
+  tabs[n]()
+  assert(shield.hidden==(n==1))
+  for _,x in ipairs({47,289}) do
+    for _,y in ipairs({191,315}) do
+      local blocked=not shield.hidden and x>=shield.x and x<shield.x+shield.w and y>=shield.y and y<shield.y+shield.h
+      assert(blocked==(n~=1))
+      if blocked then tabs[6]() end
+    end
+  end
+end
 local count=#objs
 for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
@@ -98,5 +113,6 @@ assert(#objs==count)
 ScreenStateChangedCB('ON','OFF','test')
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
+assert(shield.hidden)
 if mode=='full' then assert(not next(active)) end
 print(mode,'OK',count,'objects after warmup and 100 additional taps')

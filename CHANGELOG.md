@@ -1,5 +1,10 @@
 # Changelog
 
+## M3.7
+
+- Restore native STAT action order and remove the duplicate steps target.
+- Mount a transparent detail shield on first navigation and hide it on STAT and wake. Firmware stacking remains to be verified.
+
 ## M3.6
 
 - Keep pooled artwork behind values and meters across tab transitions.

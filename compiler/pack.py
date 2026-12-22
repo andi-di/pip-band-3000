@@ -61,10 +61,10 @@ def build(cfg,assets):
         tables=native(name)
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
-            # Let the full-screen detail panel intercept taps above the STAT buttons.
+            # Keep the four native actions above the initial Lua host on STAT.
             anchors=tables[0]
             actions=[a for a in anchors if a[3]==9]
-            tables[0]=[a for a in anchors if a[3]!=9]+actions+[pack('<IhhII',5<<24,0,0,0,0)]
+            tables[0]=[a for a in anchors if a[3]!=9]+[pack('<IhhII',5<<24,0,0,0,0)]+actions
         h=168+88*screen
         loc=[]
         for k,records in enumerate(tables):

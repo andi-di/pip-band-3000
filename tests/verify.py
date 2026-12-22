@@ -53,7 +53,7 @@ def verify(p,files):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-6:]==[9,9,9,9,9,5],"detail panel above native buttons")
+            require(layers[-5:]==[5,9,9,9,9],"four native STAT actions")
         hits={}
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
@@ -75,14 +75,14 @@ def verify(p,files):
                 refs.add(target)
             elif kind==9:
                 name,action,z,target,height,width=unpack_from('<40sIIIHH',r)
-                require(len(r)==56 and name.rstrip(b"\0") in (b"calories",b"hrm",b"sleep",b"stress",b"steps"),'shortcut name')
+                require(len(r)==56 and name.rstrip(b"\0") in (b"calories",b"hrm",b"sleep",b"stress"),'shortcut name')
                 require(not z and target in sizes and width>0 and height>0,'shortcut target')
                 require(unpack_from("<HH",data[target],4)==(width,height),"hit image dimensions")
                 anchor=next(unpack_from('<IhhII',a) for k,a in data.items() if k>>24==0 and unpack_from('<I',a)[0]==key)
                 require(anchor[1]+width<=336 and anchor[2]+height<=480 and anchor[2]>=82,'shortcut hit bounds')
                 x,y=anchor[1:3]
                 hits[name.rstrip(b"\0")]=(x,y,x+width,y+height)
-                require(action=={b"calories":0x11330001,b"hrm":0x10530001,b"sleep":0x10c30001,b"stress":0x10330001,b"steps":0x11330001}[name.rstrip(b"\0")],'shortcut action')
+                require(action=={b"calories":0x11330001,b"hrm":0x10530001,b"sleep":0x10c30001,b"stress":0x10330001}[name.rstrip(b"\0")],'shortcut action')
                 refs.add(target)
             elif kind==5:
                 f=files[len(assets)]
@@ -97,10 +97,11 @@ def verify(p,files):
                     require(v&1023==5 and len(raw)==4+4*((v>>10)&2047)*(v>>21),'LVGL bitmap')
                 assets.append(f.name)
         if h==168:
+            require(all(b<=375 for l,t,r,b in hits.values()),"steps must be read-only")
             for name,x,y in [(b"calories",47,191),(b"hrm",289,191),(b"sleep",47,315),
-                             (b"stress",289,315),(b"steps",180,392)]:
+                             (b"stress",289,315)]:
                 require([k for k,(l,t,r,b) in hits.items() if l<=x<r and t<=y<b]==[name],"STAT hit target")
-        require(sum(k>>24==9 for k in data)==(5 if h==168 else 0),'shortcut count')
+        require(sum(k>>24==9 for k in data)==(4 if h==168 else 0),'shortcut count')
         require(len(assets)==(len(files) if h==168 else 0),'embedded files')
         require(refs=={k for k in data if k>>24 not in [0,5] or k==5<<24},'dangling resource')
     last=0
