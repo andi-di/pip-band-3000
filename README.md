@@ -1,4 +1,4 @@
-# Pip-Band 3000 M3.2 experimental native styles
+# Pip-Band 3000 M3.3 native styles candidate
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
 
@@ -20,13 +20,13 @@ From the repository root, run
 python3 build.py
 ```
 
-The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. The only installable output is **build/PipBand32.bin** (10,038,849 bytes). Keep a working fallback and check available storage first. Device support is unconfirmed. Stop if Notify reports a compatibility warning.
+The build combines the Lua modules, compiles the result, simulates menu interactions and validates the packed resources. The `unavailable` test intentionally logs a missing data module. The only installable output is **build/PipBand33.bin** (5,031,173 bytes). Keep a working fallback and check available storage first. Device support is unconfirmed. Stop if Notify reports a compatibility warning.
 
-## Native style experiment
+## Native styles
 
-The file uses one ID, five 88-byte slot headers, and subversion 6. The assumed order is Green, shared green AOD, Amber, Ice and White. Every regular slot has its own preview, Lua chunk, images and native touch targets. This assumes the firmware resolves identically named Lua files per slot. The header flag, slot interpretation, settings gear and persistence have not been verified on firmware 2.1.59.
+M3.2 hardware feedback confirmed the native picker and STAT color changes. Detail views stayed white. M3.3 retains the slot order and ID, and gives every Lua entry point and image a globally unique name. The four styles share a green AOD. Detail graphics use LVGL indexed 8-bit images with 256 BGRA palette entries. Source images remain full color.
 
-On the band, check the edit icon, the four previews, every tab after changing color, and the selected style after waking. Host checks cover resource integrity and simulated Lua navigation only.
+The build checks unique paths, resource boundaries and simulated menu navigation for every style. Device checks pending for M3.3 include script entry point resolution, indexed decoding, weather icon changes and color persistence after waking.
 
 ## Architecture
 

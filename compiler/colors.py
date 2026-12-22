@@ -76,3 +76,23 @@ def color_native(raw, target):
         frames.append(encode(image))
     body = (b''.join(pack('<I', len(f)) for f in frames) if mode == 4 else b'') + b''.join(frames)
     return raw[:8] + pack('<I', len(body)) + body
+
+def indexed_panel(raw, target):
+    """LVGL v8 indexed 8-bit. Group opaque CRT pixels by green intensity."""
+    header = unpack_from('<I', raw)[0]
+    count = ((header >> 10) & 2047) * (header >> 21)
+    if header & 1023 != 5 or len(raw) != 4+4*count or raw[7::4] != b'\xff'*count:
+        raise ValueError('Expected opaque BGRA panel')
+    indices = raw[5::4]
+    sums = [[0,0,0] for _ in range(256)]
+    for b,g,r in zip(raw[4::4],indices,raw[6::4]):
+        row = sums[g]
+        row[0] += r
+        row[1] += b
+        row[2] += 1
+    palette = bytearray()
+    for g,(red,blue,n) in enumerate(sums):
+        rgb = (round(red/n),g,round(blue/n)) if n else (0,0,0)
+        r,g,b = shade(rgb,target)
+        palette.extend((b,g,r,255))
+    return pack('<I',(header & ~1023) | 10) + palette + indices

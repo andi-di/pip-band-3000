@@ -48,6 +48,7 @@ def verify(p,variants):
     require(unpack_from('<I',p,32)[0]==unpack_from('<I',p,172)[0],'default preview')
     ranges=[(0,608)]
     previews=set()
+    paths=set()
     for i,style in enumerate([variants[0],None,*variants[1:]]):
         h=168+88*i
         files=style[1] if style else []
@@ -88,6 +89,8 @@ def verify(p,variants):
                 refs.add(target)
             elif kind==5:
                 f=files[len(assets)]
+                require(f.name not in paths,"duplicate global Lua path")
+                paths.add(f.name)
                 length=int.from_bytes(r[:3],'little')
                 off=20+r[3]
                 raw=r[off:]
@@ -96,7 +99,7 @@ def verify(p,variants):
                     require(raw[:15]==bytes.fromhex('1b4c7561540019930d0a1a0a040808'),'Lua ABI')
                 else:
                     v=unpack_from('<I',raw)[0]
-                    require(v&1023==5 and len(raw)==4+4*((v>>10)&2047)*(v>>21),'LVGL bitmap')
+                    require(v&1023==10 and len(raw)==1028+((v>>10)&2047)*(v>>21),'LVGL bitmap')
                 assets.append(f.name)
         require(sum(k>>24==9 for k in data)==(5 if style else 0),'shortcut count')
         require(len(assets)==len(files),'embedded files')

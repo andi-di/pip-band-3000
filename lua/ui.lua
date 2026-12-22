@@ -15,7 +15,7 @@ end
 local function image(x,y,file)
   ni=ni+1
   local slot=images[ni]
-  local src=(SCRIPT_PATH or "")..file
+  local src=(SCRIPT_PATH or "")..assetPrefix..file
   if not slot then
     slot={obj=lv.Image(panel,{x=x,y=y,src=src}),on=true}
     images[ni]=slot
@@ -26,7 +26,7 @@ local function image(x,y,file)
   visible(slot,true)
   return function(name)
     if slot.file~=name then
-      slot.obj:set{src=(SCRIPT_PATH or "")..name}
+      slot.obj:set{src=(SCRIPT_PATH or "")..assetPrefix..name}
       slot.file=name
     end
   end

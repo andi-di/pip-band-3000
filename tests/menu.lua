@@ -1,11 +1,20 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
 local function new(parent,o)
+  local function check(t)
+    if t.src then
+      assert(t.src:sub(1,#SCRIPT_PATH+1)==SCRIPT_PATH..prefix)
+      assert(io.open(t.src,"rb")):close()
+    end
+    if t.text_color then assert(t.text_color==expectedColor) end
+  end
+  check(o)
   o.parent=parent
   function o:clear_flag(f) if f==1 then self.hidden=false end end
   function o:add_flag(f) if f==1 then self.hidden=true end end
   function o:onClicked(fn) tabs[#tabs+1]=fn end
   function o:set(t)
+    check(t)
     writes=writes+1
     for k,v in pairs(t) do self[k]=v end
   end
@@ -29,7 +38,7 @@ local function has(s)
   for _,o in ipairs(objs) do if not o.hidden and o.text==s then return true end end
 end
 local function send(k,v) cb[k](nil,v*256) end
-assert(loadfile('build/out.lua'))()
+assert(loadfile(SCRIPT_PATH..prefix..'out.lua'))()
 assert(#tabs==5 and not next(cb))
 local panel=objs[2]
 assert(panel.hidden and objs[1].h==82)
