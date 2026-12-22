@@ -1,5 +1,9 @@
 # Changelog
 
+## M3.5
+
+- Normalize native and Lua graphics using one phosphor ramp while preserving frame indices, intensity and alpha.
+
 ## M3.4
 
 - Return to a single green build and the standard Lua entry point.

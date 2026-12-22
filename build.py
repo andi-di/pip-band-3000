@@ -1,6 +1,6 @@
 from pathlib import Path
 import json,os,hashlib
-from compiler import lua54,pack
+from compiler import lua54,pack,phosphor
 from tests.verify import verify
 
 os.chdir(Path(__file__).resolve().parent)
@@ -17,7 +17,7 @@ for page in ('2','3','4','5'):
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
 source_files.extend(Path('assets/weather/w%d.bin'%n) for n in range(5))
 sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','main']
-source='local backgrounds={'+','.join(backgrounds)+'}\n'
+source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
 cfg=json.loads(Path('config.json').read_text())
@@ -29,9 +29,13 @@ out:write(string.dump(f,true))
 out:close()""")
 for mode in ('full','basic','unavailable'):
     lua54.run("mode='"+mode+"';dofile('tests/menu.lua')")
-files=[out/'out.lua',*source_files]
+files=[out/'out.lua']
+for original in source_files:
+    dst=out/original.name
+    dst.write_bytes(phosphor.panel(original.read_bytes()))
+    files.append(dst)
 data=pack.build(cfg,files)
 verify(data,files)
-dst=out/'PipBand34.bin'
+dst=out/'PipBand35.bin'
 dst.write_bytes(data)
 print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())
