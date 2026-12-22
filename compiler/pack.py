@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from struct import pack,pack_into
-from compiler.colors import color_native
+
 
 def require(test,reason):
     if not test:
@@ -13,7 +13,16 @@ def asset_record(name,body):
     require(len(encoded)<256 and len(body)<1<<24,'Lua asset too large')
     return pack('<I16x',len(body)|(len(encoded)<<24))+encoded+body
 
-def native(name, color):
+def hit_image(w,h):
+    """Fully transparent indexed image matching the native action bounds."""
+    count=1024+w*h
+    runs,tail=divmod(count,127)
+    body=pack('<II',0x5aa521e0,count*16+1)+bytes([127,0])*runs
+    if tail:
+        body+=bytes([tail,0])
+    return pack('<BBBBHHI',16,4,0,0,w,h,len(body))+body
+
+def native(name):
     tables=[[] for _ in range(10)]
     for item in json.loads(Path('native',name,'layout.json').read_text()):
         ident=int(item['id'],16)
@@ -22,7 +31,7 @@ def native(name, color):
         if k==0:
             raw=pack('<IhhII',int(item['ref'],16),item['x'],item['y'],0,0)
         elif k in (2,3):
-            raw=color_native(Path(item['asset']).read_bytes(),color)
+            raw=Path(item['asset']).read_bytes() if 'asset' in item else hit_image(item['width'],item['height'])
         elif k==4:
             raw=pack('<IHHI',int(item['ref'],16),item['frames'],item['interval'],item['repeat'])
         elif k==7:
@@ -37,7 +46,7 @@ def native(name, color):
         tables[k].append(raw)
     return tables
 
-def build(cfg,assets,color):
+def build(cfg,assets):
     data=bytearray(344)
     data[:8]=bytes.fromhex('5aa5341200000100')
     pack_into('<I',data,16,2048)
@@ -48,10 +57,13 @@ def build(cfg,assets,color):
         require(0<len(s)<64,'Invalid '+key)
         data[pos:pos+len(s)]=s
     for screen,name in enumerate(('stat','aod')):
-        tables=native(name,color)
+        tables=native(name)
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
-            tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
+            # Keep the transparent native buttons above the Lua host.
+            anchors=tables[0]
+            actions=[a for a in anchors if a[3]==9]
+            tables[0]=[a for a in anchors if a[3]!=9]+[pack('<IhhII',5<<24,0,0,0,0)]+actions
         h=168+88*screen
         loc=[]
         for k,records in enumerate(tables):
@@ -62,7 +74,7 @@ def build(cfg,assets,color):
             if k==2 and not screen:
                 for pos in (32,h+4):
                     pack_into('<I',data,pos,len(data))
-                data.extend(color_native(Path('assets/native/preview.rle').read_bytes(),color))
+                data.extend(Path('assets/native/preview.rle').read_bytes())
             for i,raw in enumerate(tables[k]):
                 pack_into('<IIII',data,loc[k]+16*i,k<<24|i,0,len(data),len(raw))
                 data.extend(raw)

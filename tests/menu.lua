@@ -31,6 +31,13 @@ end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
 assert(#tabs==5 and not next(cb))
+local right=0
+for i=1,5 do
+  local target=objs[2+i]
+  assert(target.x==right and target.y==0 and target.h==82)
+  right=right+target.w
+end
+assert(right==336)
 local panel=objs[2]
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()

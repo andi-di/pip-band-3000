@@ -143,7 +143,18 @@
   },
   {
     "id": "0x2000001",
-    "asset": "assets/native/shortcut-hit.rle"
+    "width": 94,
+    "height": 123
+  },
+  {
+    "id": "0x2000002",
+    "width": 94,
+    "height": 120
+  },
+  {
+    "id": "0x2000003",
+    "width": 316,
+    "height": 49
   },
   {
     "id": "0x3000000",
@@ -484,7 +495,7 @@
     "id": "0x9000002",
     "name": "sleep",
     "action": "0x10c30001",
-    "ref": "0x2000001",
+    "ref": "0x2000002",
     "width": 94,
     "height": 120
   },
@@ -492,7 +503,7 @@
     "id": "0x9000003",
     "name": "stress",
     "action": "0x10330001",
-    "ref": "0x2000001",
+    "ref": "0x2000002",
     "width": 94,
     "height": 120
   },
@@ -500,7 +511,7 @@
     "id": "0x9000004",
     "name": "steps",
     "action": "0x11330001",
-    "ref": "0x2000001",
+    "ref": "0x2000003",
     "width": 316,
     "height": 49
   }

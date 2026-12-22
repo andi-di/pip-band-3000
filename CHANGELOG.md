@@ -1,5 +1,11 @@
 # Changelog
 
+## M3.4
+
+- Return to a single green build and the standard Lua entry point.
+- Place native shortcuts after the Lua host and match image sizes to action bounds.
+- Validate tap geometry, tab coverage and layer order. Device testing is pending.
+
 ## Pip-Band 3000 M3
 
 - Use the existing native STAT highlight as the reference for runtime colors and generate Green, Amber, Ice and White editions at build time.
