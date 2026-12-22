@@ -1,10 +1,19 @@
 from pathlib import Path
+import argparse
 import json,os,hashlib
 from struct import unpack_from
 from compiler import lua54,pack,phosphor
 from compiler.config import load_config
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
+
+parser=argparse.ArgumentParser(description='Build and validate Pip-Band 3000.')
+parser.add_argument('--rc',type=int,metavar='N',help='Build release candidate N instead of the release')
+args=parser.parse_args()
+try:
+    cfg=load_config(args.rc)
+except ValueError as exc:
+    parser.error(str(exc))
 
 os.chdir(Path(__file__).resolve().parent)
 out=Path('build')
@@ -36,7 +45,6 @@ sections=['theme','ui','datasource','pages/special','pages/data','pages/environm
 source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
-cfg=load_config()
 (out/'main.lua').write_text(source)
 lua54.run("""assert(_VERSION=='Lua 5.4')
 local f=assert(loadfile('build/main.lua'))
