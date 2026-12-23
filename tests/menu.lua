@@ -24,6 +24,7 @@ package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BU
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
+  if not next(cb) then assert(k=='healthStepCount') end
   cb[k]=f;active[k]=true
   return k
 end
@@ -38,7 +39,22 @@ local function has(s)
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
-assert(#tabs==5 and not next(cb))
+assert(#tabs==5)
+local function checkAwake()
+  if mode=='unavailable' then assert(not next(cb)); return end
+  local count=0
+  for k in pairs(cb) do assert(active[k],k); count=count+1 end
+  assert(count==23,count)
+end
+checkAwake()
+if mode~='unavailable' then
+  local before=writes
+  send('healthStepCount',3480)
+  send('healthSleepScore',82)
+  send('weatherCurrentTemperature',9)
+  send('systemStatusBattery',85)
+  assert(writes==before)
+end
 local right=0
 for i=1,5 do
   local target=objs[3+i]
@@ -75,6 +91,7 @@ end
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()
 checkTypography(7)
+if mode~='unavailable' then assert(has('82/100')) end
 assert(has('09:07'))
 if mode~='unavailable' then
   cb.timeHour(nil,21)
@@ -93,13 +110,16 @@ end
 local date=os.date
 os.date=nil
 tabs[3]()
+if mode~='unavailable' then
+  assert(has('LVL 04') and has('WANDERER') and has('480 / 1000 XP'))
+end
 assert(has('--:--'))
 os.date=date
 tabs[2]()
 assert(has('09:07'))
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
-  assert(not cb.systemStatusBattery)
+  checkAwake()
   send('healthSleepScore',86)
   assert(has('86/100'))
   local before=writes
@@ -167,14 +187,6 @@ if mode~='unavailable' then
   for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthExerciseDuration'}) do
     assert(active[key])
   end
-  -- DATA uses the four fitness sources plus the shared clock.
-  if mode=='full' then
-    local expected={timeHour=true,timeMinute=true,healthStepCount=true,
-      healthStepProgress=true,healthStepKiloMeter=true,healthExerciseDuration=true}
-    for key in pairs(active) do assert(expected[key],key) end
-    for key in pairs(expected) do assert(active[key],key) end
-  end
-  assert(not cb.systemStatusBattery)
   -- Keep the new visible controls below the existing header and inside the screen.
   for _,obj in ipairs(objs) do
     if not obj.hidden and (obj.text or (obj.parent==panel and not obj.src)) and obj.x and obj.y and obj.w and obj.y>=117 then
@@ -184,12 +196,13 @@ if mode~='unavailable' then
   end
   send('healthStepCount',999999)
   assert(has('LVL 1000') and not has('LVL 1001'))
-  if mode=='full' then assert(not active.healthSleepScore) end
+  checkAwake()
   before=writes
   send('healthSleepScore',77)
   assert(writes==before)
   tabs[4]()
   checkTypography(8)
+  assert(has('9°C'))
   local function solar(rh,rm,sh,sm,scale)
     cb.weatherCurrentSunRiseHour(nil,rh*scale)
     cb.weatherCurrentSunRiseMinute(nil,rm*scale)
@@ -210,6 +223,7 @@ if mode~='unavailable' then
   assert(has('-4°C'))
   tabs[5]()
   checkTypography(13)
+  assert(has('85%'))
   assert(not cb.appAlarmHour and not cb.appAlarmMinute and not cb.systemStatusCharge)
   assert(has('PIP-BAND OS') and has(expectedVersion))
   assert(not has('NEXT ALARM') and not has('CHARGING'))
@@ -277,6 +291,7 @@ for n=2,5 do
   tabs[1]() -- A delayed tap cannot change the remembered page.
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
+  checkAwake()
   assert(has(localClock))
   if mode~='unavailable' then
     local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
@@ -293,7 +308,7 @@ ScreenStateChangedCB('ON','OFF','test')
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
-if mode=='full' then assert(not next(active)) end
+checkAwake()
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
 -- Terminal controls are allocated lazily after the five standard tabs.
@@ -304,6 +319,7 @@ end
 local function nap()
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
+  if mode=='full' then assert(not next(active)) end
   -- Repeated sleep callbacks and delayed touch events must be harmless.
   simulatedTime=simulatedTime+2
   ScreenStateChangedCB('OFF','OFF','test')
@@ -311,6 +327,7 @@ local function nap()
   tabs[5](); press(1)
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and objs[1].clickable)
+  checkAwake()
   assert(objs[4].hidden)
 end
 local function enter()

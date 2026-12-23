@@ -17,7 +17,6 @@ local function home()
   current=1
   root:clear_flag(flags.CLICKABLE)
   root:set{h=theme.tabHeight}
-  syncSources()
 end
 local function switch(n)
   if current==n then return end
@@ -32,7 +31,6 @@ local function switch(n)
   local time=text(222,71,90,20)
   observe({"hour","minute"},function() time(detailTime()) end)
   pages[n]()
-  syncSources()
   current=n
   panel:clear_flag(flags.HIDDEN)
 end
@@ -42,7 +40,6 @@ local function route(i)
   if taps==3 then
     current=6
     watchers={}
-    syncSources()
     for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
     scanlines(6)
     boot()

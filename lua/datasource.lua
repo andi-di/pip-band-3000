@@ -68,20 +68,27 @@ local function subscribe(key)
     function(_,v) receive(key,v) end)
   if ok then subscriptions[key]={token=token} end
 end
-local function syncSources()
-  if not available then return end
-  for key,sub in pairs(subscriptions) do
-    if sub.token~=nil and sub.token~=false and dm.pause and dm.resume then
-      if not watchers[key] and not sub.paused then
-        local ok,r=safe("pause "..key,dm.pause,sub.token)
-        sub.paused=ok and r~=false
-      elseif watchers[key] and sub.paused then
-        local ok,r=safe("resume "..key,dm.resume,sub.token)
-        sub.paused=not ok or r==false
-      end
-    end
+-- Subscribe once per session. Only visible pages install rendering callbacks.
+local function syncSource(key,awake)
+  local sub=subscriptions[key]
+  if not sub then
+    if awake then subscribe(key) end
+    return
   end
-  for key in pairs(watchers) do
-    if not subscriptions[key] then subscribe(key) end
+  if sub.token==nil or sub.token==false or not dm.pause or not dm.resume then return end
+  if awake and sub.paused then
+    local ok,r=safe("resume "..key,dm.resume,sub.token)
+    sub.paused=not ok or r==false
+  elseif not awake and not sub.paused then
+    local ok,r=safe("pause "..key,dm.pause,sub.token)
+    sub.paused=ok and r~=false
+  end
+end
+local function syncSources(awake)
+  if not available then return end
+  -- Level, rank and XP all depend on the first step count.
+  syncSource("steps",awake)
+  for key in pairs(keys) do
+    if key~="steps" then syncSource(key,awake) end
   end
 end

@@ -48,7 +48,7 @@ Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 de
 
 SPECIAL, DATA, ENV, SYS and the terminal draw each dynamic label at four offsets within a 2 × 2 pixel square. All copies use the existing MiSans-Regular font and share one update callback. A generated 168 × 60 transparent tile darkens every third row over the text layer. Each screen reuses the same tile and pooled non-interactive widgets. Terminal menu labels are centered inside the existing touch targets. The native STAT layout is unchanged.
 
-The scanline tile uses about 40 KiB. The 4.5.0 simulation reaches 173 objects. No timers or subscriptions were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
+The scanline tile uses about 40 KiB. The 4.5.0 simulation reaches 173 objects. No new timers or data sources were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
 
 ## Detail contrast and time sources
 
@@ -73,7 +73,7 @@ SYS and the terminal display the base version from config.json, including during
 - `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
 - `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
-- `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
+- `lua/datasource.lua` requests the existing 23 sources on startup, steps first. While awake, callbacks cache values even on STAT and only update visible fields. Subscriptions pause on sleep and resume on wake when the firmware supports tokens and both operations. Otherwise callbacks can continue to update the cache. This may increase battery use. Cached readings can be stale until refreshed. Missing readings still use placeholders until the first valid event.
 - `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. The XP bar resets at each level boundary. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
 - `lua/navigation.lua` and `lua/main.lua` handle internal navigation and display state.
 - `compiler/` contains the packer and Lua runtime interface. `tests/` checks navigation, updates, missing values, subscription handling and resource integrity.

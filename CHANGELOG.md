@@ -2,6 +2,7 @@
 
 ## 4.5.0 — DATA and SYS artwork (candidate)
 
+- Request detail data on startup, prioritize steps and resume cached sources on wake without polling.
 - Split the SYS fusion core into two independently named tiles to avoid a repeated upper section on hardware.
 - Set image bounds when reusing panels, reinforce the fusion core contacts and add portrait margins.
 - Show a portrait beside the level, rank and XP bar. Remove the next-level number.

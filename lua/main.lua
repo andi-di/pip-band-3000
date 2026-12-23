@@ -11,6 +11,7 @@ local function wallTime()
 end
 
 mount()
+syncSources(true)
 function ScreenStateChangedCB(pre,now,reason)
   if now~="ON" then
     if displaySleeping then return end
@@ -23,11 +24,12 @@ function ScreenStateChangedCB(pre,now,reason)
     root:clear_flag(flags.CLICKABLE)
     root:set{h=theme.tabHeight}
     watchers={}
-    syncSources()
+    syncSources(false)
     return
   end
   if not displaySleeping then return end
   displaySleeping=false
+  syncSources(true)
   local nowTime=wallTime()
   local elapsed=sleepStarted and nowTime and nowTime-sleepStarted
   sleepStarted=nil
