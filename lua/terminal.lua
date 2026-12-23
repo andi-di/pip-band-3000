@@ -2,7 +2,8 @@ local controls={}
 local menu,radio,difficulty,game,archive
 local station,message,secret=1,1,nil
 local animation,epoch=nil,0
-resetSecret=function() secret=nil end
+local finishBootOnWake=false
+resetSecret=function() secret=nil; finishBootOnWake=false end
 clearTerminal=function()
   epoch=epoch+1
   if animation then
@@ -12,6 +13,24 @@ clearTerminal=function()
   for _,slot in ipairs(controls) do
     slot.action=nil
     visible(slot,false)
+  end
+end
+suspendTerminal=function()
+  -- Cancel an interrupted boot instead of running an animation in sleep.
+  -- All other pages keep their closures, including the current puzzle.
+  finishBootOnWake=animation~=nil
+  if finishBootOnWake then
+    clearTerminal()
+  else
+    for _,slot in ipairs(controls) do visible(slot,false) end
+  end
+end
+resumeTerminal=function()
+  if finishBootOnWake then
+    finishBootOnWake=false
+    menu()
+  else
+    for _,slot in ipairs(controls) do visible(slot,slot.action~=nil) end
   end
 end
 local used
@@ -32,7 +51,7 @@ local function key(x,y,w,h,label,fn)
     slot={obj=box(root,x,y,w,h,0),on=true}
     controls[used]=slot
     local function press()
-      if slot.action and not safe("terminal",slot.action) then home() end
+      if not terminalSleeping and slot.action and not safe("terminal",slot.action) then home() end
     end
     if slot.obj.onClicked then slot.obj:onClicked(press)
     else slot.obj:onevent(lv.EVENT.SHORT_CLICKED,press) end

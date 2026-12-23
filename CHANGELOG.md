@@ -3,6 +3,7 @@
 ## 4.3.0 — Hidden Terminal (candidate)
 
 - Add triple-SYS entry, a skippable boot animation, five text radio stations and three puzzle difficulties.
+- Preserve the terminal session across display sleep; cancel boot on sleep and resume at the menu.
 - Unlock session-only files. Check puzzle solvability at build time and test terminal navigation and sleep handling. Device acceptance pending.
 
 ## 4.1.0 — Quest Update (candidate)

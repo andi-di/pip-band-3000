@@ -1,6 +1,6 @@
 # Pip-Band 3000
 
-An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT.
+An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking the display returns to STAT, unless the hidden terminal is open.
 
 | Tab | Contents |
 | --- | --- |
@@ -12,7 +12,7 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 
 ## Hidden terminal (4.3.0)
 
-Tap SYS three consecutive times. Switching tabs or sleeping resets the sequence. Tap the boot screen to skip the one-shot animation. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. Sleep clears the unlocked file and returns to STAT.
+Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap the boot screen to skip the one-shot animation. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, the terminal and its touch targets are hidden. Waking restores the current screen, radio message, puzzle and unlocked file while the Lua session remains loaded. If sleep interrupts boot, waking goes directly to the menu. EXIT ends the terminal session and returns to SYS. No new timers or display timeout changes.
 
 - Radio is offline text only. PREV/NEXT select one of five fictional stations. TUNE cycles through twenty original messages per station.
 - Hacking is a word puzzle. Select a difficulty and tap a word. The number beside each guess counts letters in the correct position. Toggle GUESS MODE to MARK MODE to flag or unflag candidates with X. Switch back to guess. Easy also rules out inconsistent words automatically.

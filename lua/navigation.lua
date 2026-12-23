@@ -1,9 +1,11 @@
 local current,taps=1,0
 local buttons={}
-local boot,clearTerminal,resetSecret
+local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
+local terminalSleeping=false
 local function leaveTerminal()
   taps=0
   if current==6 then
+    terminalSleeping=false
     clearTerminal()
     resetSecret()
     for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end

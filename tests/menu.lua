@@ -169,6 +169,16 @@ local function press(n)
   assert(tabs[5+n])
   tabs[5+n]()
 end
+local function nap()
+  ScreenStateChangedCB('ON','OFF','test')
+  assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
+  -- Repeated sleep callbacks and delayed touch events must be harmless.
+  ScreenStateChangedCB('OFF','OFF','test')
+  tabs[5](); press(1)
+  ScreenStateChangedCB('OFF','ON','test')
+  assert(not panel.hidden and objs[1].h==480 and objs[1].clickable)
+  assert(objs[4].hidden)
+end
 local function enter()
   tabs[5](); tabs[5](); tabs[5]()
 end
@@ -177,7 +187,11 @@ assert(not objs[4].hidden)
 tabs[1]()
 enter()
 assert(has('SECRET TERMINAL') and objs[4].hidden)
+nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
+press(1)
+press(3); press(2); press(2)
+nap(); assert(has('92.1 MHz') and has('TRANSMISSION 03 / 20'))
 press(1)
 for station=1,5 do
   for n=1,20 do
@@ -191,13 +205,14 @@ press(4)
 local oldRandom=math.random
 math.random=function(a,b) return b and a or a end
 for i=1,3 do
-  press(2); press(i)
+  press(2); nap(); assert(has('TERMINAL HACKING')); press(i)
   local count=4+2*i
   press(count+1); assert(has('[ MARK MODE ]'))
-  press(1); press(1); press(count+1)
-  press(1)
+  press(1); nap(); assert(has('[ MARK MODE ]')); press(1); press(count+1)
+  press(1); nap()
   assert(has(i==1 and 'EASY   /   4 TRIES' or (i==2 and 'NORMAL   /   3 TRIES' or 'HARD   /   3 TRIES')))
   press(count); assert(has('ACCESS GRANTED'))
+  nap(); assert(has('ACCESS GRANTED'))
   press(1); assert(has('[03] READ FILE'))
 end
 press(2); press(3)
@@ -220,12 +235,18 @@ assert(has('BYPASSING SECURITY...'))
 ScreenStateChangedCB('ON','OFF','test')
 assert(anim.stopped)
 anim.exec_cb(panel,18)
-assert(panel.hidden and not objs[4].hidden)
+assert(panel.hidden and objs[4].hidden)
+ScreenStateChangedCB('OFF','ON','test')
+assert(has('SECRET TERMINAL') and not panel.hidden)
+press(4)
 enter()
 anim.exec_cb(panel,15); assert(has('WARRANTY VOIDED'))
 anim.exec_cb(panel,18); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(4)
+ScreenStateChangedCB('ON','OFF','test')
+ScreenStateChangedCB('OFF','ON','test')
+assert(panel.hidden and not objs[4].hidden)
 local limit=#objs
 for i=1,10 do enter(); press(1); press(4) end
 assert(#objs==limit)
