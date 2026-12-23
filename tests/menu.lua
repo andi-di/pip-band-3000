@@ -245,6 +245,21 @@ if mode~='unavailable' then
   assert(active.healthSleepScore)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+local function checkIcon(page,src,x,y,w,h)
+  tabs[page]()
+  for _,o in ipairs(objs) do
+    if not o.hidden and o.src==src then
+      assert(o.x==x and o.y==y and o.w==w and o.h==h)
+      return
+    end
+  end
+  error("missing icon: "..src)
+end
+for _,previous in ipairs({3,4}) do
+  tabs[previous]()
+  checkIcon(5,"p5_1.bin",33,115,70,174)
+  checkIcon(3,"p3_1.bin",233,119,76,96)
+end
 local count=#objs
 for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end

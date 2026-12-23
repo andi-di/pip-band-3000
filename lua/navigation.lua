@@ -27,7 +27,7 @@ local function switch(n)
   root:add_flag(flags.CLICKABLE)
   watchers={}
   resetUI()
-  for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1]) end
+  for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1],piece[4],piece[5]) end
   scanlines(n)
   local time=text(222,71,90,20)
   observe({"hour","minute"},function() time(detailTime()) end)

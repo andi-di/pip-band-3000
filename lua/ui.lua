@@ -37,15 +37,17 @@ local function resetUI()
   end
   ni,nl,nc=0,0,0
 end
-local function image(x,y,file)
+local function image(x,y,file,w,h)
   ni=ni+1
   local slot=images[ni]
   local src=(SCRIPT_PATH or "")..file
+  -- A pooled image can retain its previous dimensions after a source change.
+  local props={x=x,y=y,src=src,w=w,h=h}
   if not slot then
-    slot={obj=lv.Image(artwork,{x=x,y=y,src=src}),on=true}
+    slot={obj=lv.Image(artwork,props),on=true}
     images[ni]=slot
   else
-    slot.obj:set{x=x,y=y,src=src}
+    slot.obj:set(props)
   end
   slot.file=file
   visible(slot,true)

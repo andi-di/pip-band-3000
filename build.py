@@ -32,7 +32,7 @@ for page in ('2','3','4','5'):
         pack.require(header&1023==5 and ((header>>10)&2047,header>>21)==(w,h),'panel dimensions: '+name)
         pack.require(0<=x and 0<=y and x+w<=336 and y+h<=480,'panel bounds: '+name)
         source_files.append(asset)
-        lines.append('{"%s",%d,%d}'%(name,x,y))
+        lines.append('{"%s",%d,%d,%d,%d}'%(name,x,y,w,h))
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
 source_files.extend(Path('assets/weather/w%d.bin'%n) for n in range(5))
 native_files={Path('assets/native/preview.rle')}
