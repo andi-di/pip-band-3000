@@ -1,5 +1,5 @@
 local theme = {
-  color=phosphor.primary, secondary=phosphor.secondary, background=phosphor.background, font="MiSans-Regular",
+  color=phosphor.primary, secondary=phosphor.secondary, background=phosphor.background,
   width=336, height=480, tabs={0,69,154,219,272,336}, tabHeight=82,
   levelSteps=1000, distanceMax=10
 }

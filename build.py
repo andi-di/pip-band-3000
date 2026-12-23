@@ -2,7 +2,7 @@ from pathlib import Path
 import argparse
 import json,os,hashlib
 from struct import unpack_from
-from compiler import lua54,pack,phosphor
+from compiler import lua54,pack,phosphor,detail_font
 from compiler.config import load_config
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
@@ -44,7 +44,7 @@ source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('asset
 pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
 sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']
-source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
+source=phosphor.lua_colors()+detail_font.lua_data()+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
 (out/'main.lua').write_text(source)
@@ -53,12 +53,19 @@ local f=assert(loadfile('build/main.lua'))
 local out=assert(io.open('build/out.lua','wb'))
 out:write(string.dump(f,true))
 out:close()""")
+generated,static=detail_font.resources()
+(out/'detail_inventory.lua').write_text(detail_font.inventory(generated,static))
 for mode in ('full','basic','unavailable'):
     lua54.run("mode='"+mode+"';dofile('tests/menu.lua')")
 files=[out/'out.lua']
 for original in source_files:
     dst=out/original.name
     dst.write_bytes(phosphor.panel(original.read_bytes()))
+    files.append(dst)
+for name,raw in generated.items():
+    pack.require(name not in {f.name for f in files}, "duplicate generated font asset")
+    dst=out/name
+    dst.write_bytes(phosphor.panel(raw))
     files.append(dst)
 data=pack.build(cfg,files)
 verify(data,files,cfg)

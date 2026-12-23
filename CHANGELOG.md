@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.4.0 — Matched Detail Typography (candidate)
+
+- Replace fine firmware labels on detail pages and hidden terminal with proportional bold glyphs visually matched to the existing static artwork. Use primary and secondary text sizes, subtle baked scanlines and no intentional pixel damage.
+- Align the detail-page clock with the heading and right rule, and align measured values with the existing captions. Preserve STAT, AOD, panel graphics, meter geometry and navigation.
+- Build from checked-in compressed glyph masks; reuse image objects and leave timers and subscriptions unchanged. Device acceptance, memory and power checks remain pending.
+
 ## 4.3.0 — Hidden Terminal (candidate)
 
 - Add triple-SYS entry, a boot animation that ignores extra SYS taps but can be skipped via the content area, five text radio stations and three puzzle difficulties.

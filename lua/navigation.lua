@@ -28,7 +28,7 @@ local function switch(n)
   watchers={}
   resetUI()
   for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1]) end
-  local time=text(222,69,90,20)
+  local time=text(220,76,94,20)
   observe({"hour","minute"},function() time(clock("hour","minute")) end)
   pages[n]()
   syncSources()

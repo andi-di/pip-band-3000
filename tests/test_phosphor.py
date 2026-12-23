@@ -2,6 +2,7 @@
 from pathlib import Path
 from struct import unpack_from
 from compiler.phosphor import RAMP,decode
+from compiler.detail_font import resources
 from compiler.config import load_config
 from tests.verify import tables
 
@@ -23,6 +24,8 @@ def test_phosphor(data=None):
         data=Path('build',load_config()['artifact']).read_bytes()
     preview=unpack_from('<I',data,32)[0]
     images={'assets/native/preview.rle':data[preview:preview+12+unpack_from('<I',data,preview+8)[0]]}
+    generated,_=resources()
+    seen=set()
     for screen,h in [('stat',168),('aod',256)]:
         records=tables(data,h,[])
         for item in json.loads(Path('native',screen,'layout.json').read_text()):
@@ -32,10 +35,15 @@ def test_phosphor(data=None):
             if key>>24!=5 or key==5<<24:
                 continue
             name=r[25:20+r[3]].decode()
-            original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
+            if name in generated:
+                original=generated[name]
+                seen.add(name)
+            else:
+                original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
             raw=r[20+r[3]:]
             assert raw[:4]==original[:4]
             check_pixels(original[4:],raw[4:])
+    assert seen==set(generated)
     for name,raw in images.items():
         src=Path(name).read_bytes()
         assert src[:8]==raw[:8]

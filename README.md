@@ -19,6 +19,12 @@ Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal
 - Each of nine shuffled groups has a winning strategy within the displayed attempts. A win opens a random file, accessible via READ FILE during this session.
 - Device verification pending for animation timing, tap routing, font widths and power use. No new polling, recurring timers or data sources.
 
+## Matched detail typography (4.4.0 candidate)
+
+STAT, AOD, the installer preview, all original panel graphics and animations are unchanged. The four detail pages and hidden terminal use proportional DejaVu Sans Bold glyphs, selected by comparing the original baked captions. Small secondary values use a 15 px face; primary headings, clock and important values use larger faces. The header clock aligns with the existing title and right rule. Values on SPECIAL, ENV and SYS align with their static labels. Terminal paragraph wrapping uses measured widths instead of character counts.
+
+The checked-in compressed grayscale masks make builds independent of system fonts. The optional authoring script `scripts/prepare_detail_font.py` requires Pillow and the original DejaVu Sans Bold font (see [license](docs/dejavu-font-license.txt)). The build creates proportional image resources and reusable static labels. Image slots are pooled across pages; stable values do not trigger image writes. No polling, timer or subscription changes. The additional packed resources and live image objects require target-device responsiveness and power validation.
+
 ## Development workflow
 
 Use short-lived feature, fix or chore branches, a release candidate, host checks, owner device acceptance and a pull request before merging functional changes into `main`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full process and [AGENTS.md](AGENTS.md) for the project rules.
@@ -57,8 +63,8 @@ Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 de
 - `native/stat/` and `native/aod/` define native widget positions, data sources and resource references. Anchor order sets the drawing order. Numeric widget positions depend on alignment.
 - `assets/native/` contains Xiaomi RLE resources for digits, animation frames and the preview. Image lists can contain multiple frames.
 - `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
-- `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
-- `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
+- `lua/theme.lua` defines runtime colors, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
+- `lua/ui.lua` reuses text glyph images, background images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
 - `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
 - `lua/navigation.lua` and `lua/main.lua` handle internal navigation and display state.

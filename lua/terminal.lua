@@ -35,13 +35,13 @@ resumeTerminal=function()
 end
 local used
 local function line(y,s,size)
-  text(19,y,298,size or 18,0)(s)
+  text(19,y,298,size or 15,0)(s)
 end
 local function begin(name)
   clearTerminal()
   resetUI()
   used=0
-  line(21,name,21)
+  line(25,name,20)
   meter(18,56,300,2,1)(100)
 end
 local function key(x,y,w,h,label,fn)
@@ -60,7 +60,7 @@ local function key(x,y,w,h,label,fn)
   slot.obj:set{x=x,y=y,w=w,h=h}
   slot.action=fn
   visible(slot,true)
-  text(x,y+(h-24)//2,w,17,1)(label)
+  if label~="" then text(x,y+(h-11)//2,w,15,1)(label) end
 end
 local function back(fn)
   key(12,407,312,62,"[ BACK ]",fn)
@@ -68,13 +68,13 @@ end
 local function paragraph(y,s)
   local row=""
   for word in s:gmatch("%S+") do
-    if #row+#word>23 then line(y,row,17); y=y+25; row="" end
+    if row~="" and measure(codes(row.." "..word),15)>298 then line(y,row,15); y=y+25; row="" end
     row=row=="" and word or row.." "..word
   end
-  line(y,row,17)
+  line(y,row,15)
 end
 menu=function()
-  begin("PIP-BAND OS         4.3.0")
+  begin("PIP-BAND OS         4.4.0")
   line(75,"SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
@@ -87,10 +87,10 @@ end
 radio=function()
   begin("WASTELAND RADIO")
   local s=stations[station]
-  text(12,70,312,32,1)(s[1].." MHz")
-  text(12,117,312,18,1)(s[2])
+  text(12,70,312,26,1)(s[1].." MHz")
+  text(12,117,312,15,1)(s[2])
   meter(19,153,298,9,25)(station*20)
-  line(177,string.format("TRANSMISSION %02d / 20",message),16)
+  line(177,string.format("TRANSMISSION %02d / 20",message),15)
   paragraph(205,s[message+2])
   local function tune(delta)
     station=(station-1+delta)%#stations+1
@@ -116,8 +116,8 @@ archive=function()
 end
 difficulty=function()
   begin("TERMINAL HACKING")
-  line(76,"Match letters in position.",17)
-  line(103,"Mark mode crosses out words.",16)
+  line(76,"Match letters in position.",15)
+  line(103,"Mark mode crosses out words.",15)
   for i,d in ipairs(puzzles) do
     key(12,142+(i-1)*83,312,75,d[1].."  /  "..d[2].." TRIES",function() game(i) end)
   end
@@ -170,8 +170,8 @@ game=function(i)
 end
 boot=function()
   begin("PIP-BAND INDUSTRIES")
-  line(68,"PERSONAL COMPUTING SYSTEM",16)
-  local cursor=text(19,109,298,17,0)
+  line(68,"PERSONAL COMPUTING SYSTEM",15)
+  local cursor=text(19,109,298,15,0)
   local bar=meter(19,313,298,11,20)
   local id,last=epoch,-1
   local events={{5,148,"MEMORY CHECK....... OK"},{6,179,"RADIO MODULE....... OK"},
@@ -185,7 +185,7 @@ boot=function()
     if tick>=18 then animation=nil; menu(); return end
     cursor("INITIALIZING SYSTEM"..(tick%2==0 and "_" or ""))
     for _,e in ipairs(events) do
-      if last<e[1] and tick>=e[1] then line(e[2],e[3],17) end
+      if last<e[1] and tick>=e[1] then line(e[2],e[3],15) end
     end
     if tick>=10 then bar((tick-9)*20) end
     last=tick

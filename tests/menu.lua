@@ -1,9 +1,22 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
+local inventory=dofile('build/detail_inventory.lua')
+local function checkSrc(src)
+  if src and src:find("^df") then assert(inventory[src],"Missing glyph: "..src) end
+end
+local originalPrint=print
+print=function(...)
+  local first=select(1,...)
+  if type(first)=="string" and first:find("^Pip%-Band 3000:") then
+    assert(mode=="unavailable" and first:find("dataman"),first)
+  end
+  originalPrint(...)
+end
 local simulatedTime=1000
 os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
+  checkSrc(o.src)
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -12,6 +25,7 @@ local function new(parent,o)
     function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
   end
   function o:set(t)
+    checkSrc(t.src)
     writes=writes+1
     for k,v in pairs(t) do self[k]=v end
   end
@@ -31,8 +45,34 @@ if mode=='full' then
 end
 if mode~='unavailable' then package.loaded.dataman=dm
 else package.preload.dataman=function() error('mock unavailable') end end
+local function rows()
+  local lines={}
+  for _,o in ipairs(objs) do
+    local entry=not o.hidden and o.src and inventory[o.src]
+    if entry then
+      assert(o.x>=0 and o.x+entry.w<=336 and o.y>=0 and o.y+entry.h<=480,"glyph bounds")
+      lines[o.y]=lines[o.y] or {}
+      table.insert(lines[o.y],{x=o.x,w=entry.w,s=entry.s})
+    end
+  end
+  local result={}
+  for y,line in pairs(lines) do
+    table.sort(line,function(a,b)return a.x<b.x end)
+    local current
+    for _,part in ipairs(line) do
+      if current and current.x+current.w==part.x then
+        current.s=current.s..part.s;current.w=current.w+part.w
+      else
+        if current then assert(current.x+current.w<=part.x,"text overlap") end
+        current={x=part.x,w=part.w,y=y,s=part.s}
+        result[#result+1]=current
+      end
+    end
+  end
+  return result
+end
 local function has(s)
-  for _,o in ipairs(objs) do if not o.hidden and o.text==s then return true end end
+  for _,r in ipairs(rows()) do if r.s==s then return true end end
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
@@ -56,20 +96,20 @@ if mode~='unavailable' then
   send('healthSleepScore',86)
   assert(writes==before)
   send('healthSleepScore',87)
-  assert(writes==before+1)
+  assert(writes>before)
   cb.healthSleepScore(nil,2147483647)
   assert(not has('87/100'))
   tabs[3]()
   send('healthStepCount',6842)
   assert(has('LVL 07') and has('EXPLORER') and has('6842 XP'))
-  local function at(x,y,s)
-    for _,obj in ipairs(objs) do
-      if not obj.hidden and obj.x==x and obj.y==y and obj.text==s then return true end
+  local function at(x,y,s,w)
+    for _,r in ipairs(rows()) do
+      if r.y>=y-4 and r.y<=y+4 and r.x>=x and r.x+r.w<=x+(w or 180) and r.s==s then return true end
     end
   end
   local function checkQuests(count,step,exercise,explore)
-    assert(at(246,229,count))
-    assert(at(20,254,step) and at(20,296,exercise) and at(20,338,explore))
+    assert(at(246,232,count,70))
+    assert(at(20,257,step,36) and at(20,299,exercise,36) and at(20,341,explore,36))
   end
   assert(has('DAILY QUESTS'))
   checkQuests('--','--','--','--')
@@ -100,7 +140,7 @@ if mode~='unavailable' then
     assert(has(string.format('LVL %02d',case[2])) and has(case[3]))
   end
   cb.healthStepCount(nil,2147483647)
-  assert(at(20,137,'--') and at(202,118,'--') and at(188,148,'--') and at(166,201,'--'))
+  assert(at(20,141,'--') and at(202,121,'--',114) and at(188,152,'--',128) and at(166,204,'--'))
   send('healthStepCount',0)
   assert(has('LVL 01') and has('0 XP'))
   for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthCalorie','healthExerciseDuration'}) do
@@ -118,11 +158,16 @@ if mode~='unavailable' then
   for _,obj in ipairs(objs) do
     if not obj.hidden and obj.parent==panel and obj.x and obj.y and obj.w and obj.y>=117 then
       assert(obj.x>=0 and obj.x+obj.w<=336)
-      assert(obj.y+(obj.h or obj.text_font*1.35)<=480)
+      assert(obj.y+(obj.h or 0)<=480)
     end
   end
   send('healthStepCount',999999)
   assert(has('999999'))
+  send('healthExerciseDuration',1440)
+  send('healthStepKiloMeter',500)
+  send('healthStepProgress',5000)
+  send('healthCalorie',30000)
+  assert(has('1440/30 MIN') and has('500.0/3 KM') and has('5000%') and has('30000 kcal'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
@@ -130,14 +175,30 @@ if mode~='unavailable' then
   tabs[4]()
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
+  send('weatherCurrentTemperature',-80)
+  send('weatherTodayTemperatureMax',65)
+  send('weatherTodayTemperatureMin',-80)
+  send('weatherCurrentSunRiseHour',8); send('weatherCurrentSunRiseMinute',12)
+  send('weatherCurrentSunSetHour',16); send('weatherCurrentSunSetMinute',33)
+  assert(has('-80°C') and has('65° / -80°') and has('08:12') and has('16:33'))
+  for _,r in ipairs(rows()) do
+    if r.s=='65° / -80°' then assert(r.x+r.w==312 and r.y==323) end
+    if r.s=='08:12' then assert(r.x+r.w==312 and r.y==373) end
+    if r.s=='16:33' then assert(r.x+r.w==312 and r.y==423) end
+  end
   tabs[5]()
   send('systemStatusBattery',78)
   assert(has('78%'))
+  send('systemStatusBluetooth',1); send('AppAlarmHour',7); send('AppAlarmMinute',30)
+  assert(has('ONLINE') and has('07:30'))
+  for _,r in ipairs(rows()) do
+    if r.s=='ONLINE' then assert(r.x+r.w==312 and r.y==253) end
+    if r.s=='07:30' then assert(r.x+r.w==312 and r.y==308) end
+  end
   local function checkLayer(expected)
     local fill=0
     for _,obj in ipairs(objs) do
-      if obj.src then assert(obj.parent==objs[3]) end
-      if obj.text then assert(obj.parent==panel) end
+      if obj.src then assert(obj.parent==(inventory[obj.src] and panel or objs[3])) end
       if obj.y==177 and obj.h==27 and not obj.hidden then
         assert(obj.parent==panel)
         fill=fill+1
@@ -153,8 +214,20 @@ if mode~='unavailable' then
   tabs[2]()
   assert(has('77/100'))
   assert(active.healthSleepScore)
+  send('timeHour',20); send('timeMinute',47)
+  for n=2,5 do
+    tabs[n]()
+    local found=false
+    for _,r in ipairs(rows()) do
+      if r.s=='20:47' then assert(r.x+r.w==314 and r.y==76); found=true end
+    end
+    assert(found,'header clock alignment')
+  end
+  tabs[2]()
+
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n]() end
 local count=#objs
 for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
@@ -223,6 +296,7 @@ for station=1,5 do
   for n=1,20 do
     assert(has(string.format('TRANSMISSION %02d / 20',n)))
     press(2)
+    rows()
   end
   press(3)
 end

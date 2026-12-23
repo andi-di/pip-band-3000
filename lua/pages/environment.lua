@@ -1,7 +1,7 @@
 pages[4]=function()
   local icon=image(25,120,"w4.bin")
-  local big,desc=text(143,149,173,51),text(12,242,312,21,1)
-  local range,rise,set=text(146,312,166,19),text(146,362,166,19),text(146,412,166,19)
+  local big,desc=text(143,154,173,38),text(12,246,312,20,1)
+  local range,rise,set=text(146,323,166,15),text(146,373,166,15),text(146,423,166,15)
   observe({"weather"},function()
     local c=val("weather",99)
     local i,name=4,"--"
