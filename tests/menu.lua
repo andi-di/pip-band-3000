@@ -7,9 +7,9 @@ local function new(parent,o)
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
-    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn end
+    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn; self.tap=fn end
   else
-    function o:onClicked(fn) tabs[#tabs+1]=fn end
+    function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
   end
   function o:set(t)
     writes=writes+1
@@ -255,7 +255,21 @@ function panel:Anim(spec)
   function spec:stop() self.stopped=true end
   return spec
 end
+local function tapAt(x,y)
+  for i=#objs,1,-1 do
+    local o=objs[i]
+    if o.tap and o.clickable and not o.hidden and o.x<=x and x<o.x+o.w
+      and o.y<=y and y<o.y+o.h then
+      o.tap()
+      return
+    end
+  end
+end
 enter()
+-- Extra SYS taps at the same coordinates cannot hit the boot skip control.
+tapAt(300,41); tapAt(300,81); tabs[5]()
+assert(has('PIP-BAND INDUSTRIES') and not has('SECRET TERMINAL'))
+assert(not anim.stopped)
 anim.exec_cb(panel,11)
 assert(has('BYPASSING SECURITY...'))
 ScreenStateChangedCB('ON','OFF','test')
@@ -266,6 +280,11 @@ ScreenStateChangedCB('OFF','ON','test')
 assert(has('SECRET TERMINAL') and not panel.hidden)
 press(4)
 enter()
+tapAt(168,240)
+assert(has('SECRET TERMINAL') and anim.stopped)
+press(4)
+enter()
+tapAt(300,41)
 anim.exec_cb(panel,15); assert(has('WARRANTY VOIDED'))
 anim.exec_cb(panel,18); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)

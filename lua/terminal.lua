@@ -191,7 +191,9 @@ boot=function()
     last=tick
   end
   frame(nil,0)
-  key(0,0,336,480,"",menu)
+  -- Ignore extra taps in the original tab strip after triple SYS entry.
+  -- A deliberate tap in the content area can still skip the animation.
+  key(0,theme.tabHeight,theme.width,theme.height-theme.tabHeight,"",menu)
   local ok=pcall(function()
     animation=panel:Anim{run=false,start_value=0,end_value=18,time=1800,
       repeat_count=1,path="linear",exec_cb=frame}
