@@ -21,7 +21,7 @@ Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal
 
 ## CRT typography (4.4.0)
 
-Original 5×7 pixel glyphs with baked scanlines and sparse dim phosphor spots replace the lettering across the watch face. Native STAT and AOD digit and text frames retain their original dimensions, sources and order. The compiler repaints only declared text regions in existing panels and the installer preview; other artwork, meters and animation frames are retained. The AOD glyphs are constrained to the original integrated pixel luminance.
+Original 5×7 pixel glyphs replace the lettering across the watch face. Small glyphs use reinforced strokes and solid phosphor, medium glyphs retain subtle scanlines, and large glyphs retain baked scanlines and sparse dim spots. Clock separators use balanced square dots. Native STAT and AOD digit and text frames retain their original dimensions, sources and order. The compiler repaints only declared text regions in existing panels and the installer preview; other artwork, meters and animation frames are retained. The AOD glyphs are constrained to the original integrated pixel luminance.
 
 Lua uses pooled LVGL images for changing glyphs; only changed paths and positions are written. Fixed DATA labels and boot messages are pre-rendered once at build time. Long quest values use a compact glyph size when needed. No new timers, polling or data subscriptions. RC.2 confirmed static and changing custom glyphs on the target band. RC.3 integrates typography throughout; device memory, responsiveness and energy use are not yet measured. The temporary font test menu is removed.
 

@@ -4,6 +4,7 @@
 
 - Original VGA-inspired bitmap text with pre-rendered scanlines and subtle phosphor wear across native STAT, AOD, the five tabs and hidden terminal.
 - RC.1 showed that only MiSans Regular and Medium rendered among the tested firmware fonts. RC.2 custom bitmap static and dynamic samples accepted on target hardware; remove the diagnostic for RC.3.
+- RC.4 reinforces small text, removes wear from small glyphs, softens medium scanlines and aligns square clock separators on STAT, AOD and Lua pages. RC.3 hardware feedback prompted the legibility revision.
 - Retain native data bindings, screen layout, animation frames, meter graphics, touch routing and sleep behavior. Constrain AOD glyph luminance to the original frames.
 - Pre-render static DATA labels and boot messages; reuse pooled glyph images for dynamic values and longer text. No additional polling, subscriptions or timers. Complete integration awaits device acceptance.
 

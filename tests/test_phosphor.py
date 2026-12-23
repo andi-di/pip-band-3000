@@ -3,7 +3,7 @@ from pathlib import Path
 from struct import unpack_from
 from compiler.phosphor import RAMP,decode
 from compiler.config import load_config
-from compiler.bitmap_font import glyph_assets
+from compiler.bitmap_font import GLYPHS, glyph_assets, glyph_pixels
 from compiler import typography
 from tests.verify import tables
 
@@ -32,7 +32,30 @@ def outside_rectangles(before,after,w,h,stride,fields):
             pos=max(pos,right)
 
 
+def check_glyph_legibility():
+    for cw,ch in ((9,12),(12,16),(18,24)):
+        gw,gh=cw*5//6,ch*7//8
+        for char in "B8R0":
+            pixels={(x,y):g for x,y,g in glyph_pixels(char,cw,ch)}
+            original={(x,y) for y in range(gh) for x in range(gw)
+                      if GLYPHS[char][y*7//gh] & (16 >> (x*5//gw))}
+            assert original <= pixels.keys()
+            assert len(pixels)>=len(original),(char,cw,ch)
+            if ch<=18:
+                assert len(pixels)>len(original),(char,cw,ch)
+            assert min(pixels.values()) >= (255 if ch<=18 else 238)
+            assert len(pixels)<gw*gh
+    for cw,ch in ((9,12),(12,16),(18,64),(14,56)):
+        dots={(x,y) for x,y,g in glyph_pixels(":",cw,ch) if g==255}
+        rows=sorted({y for x,y in dots})
+        dot=max(1,min(cw//2,ch//8))
+        assert len(rows)==2*dot and len(dots)==2*dot*dot
+        assert rows[dot]>rows[dot-1]+1
+        assert all(sum(y==r for x,y in dots)==dot for r in rows)
+
+
 def test_phosphor(data=None):
+    check_glyph_legibility()
     import json
     if data is None:
         data=Path('build',load_config()['artifact']).read_bytes()
@@ -66,7 +89,7 @@ def test_phosphor(data=None):
         source=Path(name).read_bytes()
         filename=Path(name).name
         src=typography.native(filename,source)
-        fields=typography.STAT_FIELDS if filename=='stat-2-00.rle' else typography.PREVIEW_FIELDS if filename=='preview.rle' else ()
+        fields={'stat-2-00.rle':typography.STAT_FIELDS,'aod-2-00.rle':typography.AOD_FIELDS,'preview.rle':typography.PREVIEW_FIELDS}.get(filename,())
         _,_,_,_,w,h,_=unpack_from('<BBBBHHI',source)
         for old,new in zip(frames(source),frames(src),strict=True):
             assert old[:1024]==new[:1024]

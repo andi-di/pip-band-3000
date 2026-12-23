@@ -6,23 +6,15 @@ retained. No image library is needed by the build.
 """
 from collections import Counter
 from struct import pack, unpack_from
-from compiler.bitmap_font import GLYPHS
+from compiler.bitmap_font import glyph_pixels
 from compiler.phosphor import decode, encode
 
 
-def mask(text, cw, ch):
-    """Yield lit pixels in a cell grid with fixed phosphor imperfections."""
-    gw, gh = cw*5//6, ch*7//8
-    for i, char in enumerate(text):
-        for y in range(gh):
-            gy = y*7//gh
-            for x in range(gw):
-                gx = x*5//gw
-                if GLYPHS[char][gy] & (16 >> gx):
-                    intensity = 212 if (y+1)*7//gh != gy else 255
-                    if (ord(char)*13+x*17+y*19)%37 == 0:
-                        intensity = min(intensity,174)
-                    yield i*cw+x,y,intensity
+def mask(text,cw,ch):
+    """Use exactly the same glyph generator as the Lua bitmaps."""
+    for i,char in enumerate(text):
+        for x,y,g in glyph_pixels(char,cw,ch):
+            yield i*cw+x,y,g
 
 
 # Rectangles in local bitmap coordinates: (left, top, right, bottom),
@@ -68,12 +60,15 @@ for i,(name,desc) in enumerate((
     ]
 
 STAT_FIELDS=tabs()+[
+    field((158,54,178,123),":",18,64,"center"),
     field((24,216,72,235),"KCAL",10,14),
     field((267,216,312,235),"BPM",10,14),
     field((24,340,72,359),"REST",10,14),
     field((264,340,315,359),"RADS",10,14),
     field((279,434,305,455),"%",12,16,"center"),
 ]
+
+AOD_FIELDS=[field((155,188,171,251),":",14,56,"center")]
 
 # The installer preview has a different resolution and fixed sample data.
 PREVIEW_FIELDS=[
@@ -140,7 +135,7 @@ def closest(palette,g,a=255,effective=False):
 
 
 def native(name,raw):
-    fields=STAT_FIELDS if name=="stat-2-00.rle" else PREVIEW_FIELDS if name=="preview.rle" else None
+    fields={"stat-2-00.rle":STAT_FIELDS,"aod-2-00.rle":AOD_FIELDS,"preview.rle":PREVIEW_FIELDS}.get(name)
     values=DIGIT_FILES.get(name)
     if fields is None and values is None:
         return raw
@@ -167,8 +162,10 @@ def native(name,raw):
         dark_frame=[j for j in pixels if palette[4*j+1]<=24 and palette[4*j+3]>=240]
         background=Counter(dark_frame).most_common(1)[0][0] if dark_frame else closest(palette,0,0)
         for (x0,y0,x1,y1),text,cw,ch,x,y in regions:
-            old_energy=sum(palette[4*pixels[yy*w+xx]+1]*palette[4*pixels[yy*w+xx]+3]
-                           for yy in range(y0,y1) for xx in range(x0,x1)) if aod else 0
+            def region_energy():
+                return sum(palette[4*pixels[yy*w+xx]+1]*palette[4*pixels[yy*w+xx]+3]
+                           for yy in range(y0,y1) for xx in range(x0,x1))
+            old_energy=region_energy() if aod else 0
             points=list(mask(text,cw,ch))
             # Keep AOD luminance constrained to the old glyph's integrated
             # brightness (and never use a brighter pixel than before).
@@ -177,18 +174,18 @@ def native(name,raw):
                 start=yy*w+x0;end=yy*w+x1
                 row=pixels[start:end]
                 dark=[j for j in row if palette[4*j+1]<=24 and palette[4*j+3]>=240]
-                fill=closest(palette,0,0) if aod else (Counter(dark).most_common(1)[0][0] if dark else background)
+                fill=closest(palette,0,0) if aod and values is not None else (Counter(dark).most_common(1)[0][0] if dark else background)
                 pixels[start:end]=bytes((fill,))*(x1-x0)
             for dx,dy,g in points:
                 pixels[(y+dy)*w+x+dx]=closest(palette,g*level//255,effective=aod)
             if aod:
                 # Quantization can round upwards; dim further if needed.
-                energy=sum(palette[4*j+1]*palette[4*j+3] for j in pixels)
+                energy=region_energy()
                 while energy>old_energy and level>0:
                     level-=1
                     for dx,dy,g in points:
                         pixels[(y+dy)*w+x+dx]=closest(palette,g*level//255,effective=True)
-                    energy=sum(palette[4*j+1]*palette[4*j+3] for j in pixels)
+                    energy=region_energy()
                 assert energy<=old_energy
         encoded.append(encode(palette+pixels))
     body=(b"".join(pack("<I",len(f)) for f in encoded) if mode==4 else b"")+b"".join(encoded)

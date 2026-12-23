@@ -50,31 +50,93 @@ GLYPHS = {
 }
 
 
+def weight_line(line, target):
+    """Widen thin runs by one pixel without closing internal counters.
+
+    Two blank pixels are retained between strokes when thickening. At tiny
+    sizes a narrow counter takes priority over heavier weight.
+    """
+    out=list(line)
+    x=0
+    while x<len(line):
+        if not line[x]:
+            x+=1
+            continue
+        start=x
+        while x<len(line) and line[x]:
+            x+=1
+        if x-start>=target:
+            continue
+        for direction,pos in ((1,x),(-1,start-1)):
+            if not 0<=pos<len(out) or out[pos]:
+                continue
+            end=pos+direction
+            while 0<=end<len(out) and not out[end]:
+                end+=direction
+            gap=abs(end-pos)
+            if not 0<=end<len(out) or gap>=3:
+                out[pos]=True
+                break
+    return out
+
+
+def glyph_pixels(char,cw,ch):
+    """Shared size-aware raster for Lua, native and panel fonts.
+
+    Small glyphs use reinforced strokes and solid phosphor. Mid-size glyphs
+    keep subtle scanlines; only large ones retain sparse dim pixels.
+    """
+    gw,gh=cw*5//6,ch*7//8
+    if char==":":
+        # Square dots at optically balanced positions; centre within the cell.
+        # Large clock colons use a narrower cell than the digits.
+        dot=max(1,min(cw//2,ch//8))
+        x0=(cw-dot)//2
+        for cy in (gh*3//10,gh*7//10):
+            for y in range(cy-dot//2,cy-dot//2+dot):
+                for x in range(x0,x0+dot):
+                    yield x,y,255
+        return
+    grid=[[bool(GLYPHS[char][y*7//gh] & (16 >> (x*5//gw)))
+           for x in range(gw)] for y in range(gh)]
+    if ch<=24:
+        # A compact 8px-wide glyph gets at least two-pixel stems where there
+        # is room. At 10px, reinforce 2px stems without fusing neighbours.
+        grid=[weight_line(row,3 if gw>=10 else 2) for row in grid]
+        cols=[weight_line(col,2) for col in zip(*grid)]
+        grid=list(zip(*cols))
+    for y,row in enumerate(grid):
+        for x,on in enumerate(row):
+            if not on:
+                continue
+            if ch<=18:
+                intensity=255
+            elif ch<=24:
+                intensity=238 if (y+1)*7//gh!=y*7//gh else 255
+            else:
+                intensity=212 if (y+1)*7//gh!=y*7//gh else 255
+                if (ord(char)*13+x*17+y*19)%37==0:
+                    intensity=min(intensity,174)
+            yield x,y,intensity
+
+
+def cell_bitmap(text,cw,ch):
+    w,h=len(text)*cw,ch
+    if not text or w>336:
+        raise ValueError("Invalid bitmap text or size")
+    pixels=bytearray(w*h*4)
+    for i,char in enumerate(text):
+        for x,y,g in glyph_pixels(char,cw,ch):
+            p=4*(y*w+i*cw+x)
+            pixels[p:p+4]=bytes((g,g,g,255))
+    return pack("<I",5 | w<<10 | h<<21)+pixels
+
+
 def bitmap(text, scale):
     """LVGL v8 true-color-alpha bitmap (same format as panel assets)."""
-    if not text or scale not in (2, 3, 4, 5):
-        raise ValueError("Invalid bitmap text or size")
-    w, h = len(text)*6*scale, 8*scale
-    if w > 336:
-        raise ValueError("Bitmap text exceeds screen width")
-    pixels = bytearray(w*h*4)
-    for i, char in enumerate(text):
-        for gy, row in enumerate(GLYPHS[char]):
-            for gx in range(5):
-                if not row & (16 >> gx):
-                    continue
-                for dy in range(scale):
-                    for dx in range(scale):
-                        # Scanline and sparse dim phosphor spots are part of
-                        # the bitmap, never computed on the device.
-                        intensity = 212 if dy == scale-1 else 255
-                        if (ord(char)*13 + (gx*scale+dx)*17 + (gy*scale+dy)*19) % 37 == 0:
-                            intensity = min(intensity, 174)
-                        x = (i*6+gx)*scale+dx
-                        y = gy*scale+dy
-                        p = 4*(y*w+x)
-                        pixels[p:p+4] = bytes((intensity, intensity, intensity, 255))
-    return pack("<I", 5 | w << 10 | h << 21) + pixels
+    if scale not in (2,3,4,5):
+        raise ValueError("Invalid bitmap size")
+    return cell_bitmap(text,6*scale,8*scale)
 
 
 def glyph_name(char, scale):
@@ -94,14 +156,8 @@ def static_assets():
     return {f"crt_s{i:02d}.bin": bitmap(s, 2) for i,s in enumerate(STATIC)}
 
 def compact(char):
-    """9x12 cell, nearest-neighbor reduction for long numeric fields only."""
-    full=bitmap(char,2)[4:]
-    raw=bytearray()
-    for y in range(12):
-        for x in range(9):
-            i=4*((y*16//12)*12+x*12//9)
-            raw.extend(full[i:i+4])
-    return pack("<I",5 | 9<<10 | 12<<21)+raw
+    """Native 9x12 cell, reinforced instead of downsampling a larger glyph."""
+    return cell_bitmap(char,9,12)
 
 
 def glyph_assets():
