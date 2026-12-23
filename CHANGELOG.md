@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.0 — Hidden Terminal (candidate)
+
+- Add triple-SYS entry, a boot animation that ignores extra SYS taps but can be skipped via the content area, five text radio stations and three puzzle difficulties.
+- Restore tabs and terminal sessions after display sleep shorter than five seconds. Return to STAT after longer sleep. Cancel interrupted boot and preserve the session if the firmware clock is unavailable.
+- Unlock session-only files. Check puzzle solvability at build time and test terminal navigation and sleep handling. Device acceptance pending.
+
 ## 4.1.0 — Quest Update (candidate)
 
 - Add daily XP, six ranks and three daily quests to DATA using existing fitness data.

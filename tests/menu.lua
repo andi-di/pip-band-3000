@@ -1,13 +1,15 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
+local simulatedTime=1000
+os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
-    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn end
+    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn; self.tap=fn end
   else
-    function o:onClicked(fn) tabs[#tabs+1]=fn end
+    function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
   end
   function o:set(t)
     writes=writes+1
@@ -158,8 +160,153 @@ for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 end
 assert(#objs==count)
+-- Short sleep restores every regular tab, long sleep returns to STAT.
+for n=2,5 do
+  tabs[n]()
+  ScreenStateChangedCB('ON','OFF','test')
+  assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
+  if mode=='full' then assert(not next(active)) end
+  simulatedTime=simulatedTime+4
+  tabs[1]() -- A delayed tap cannot change the remembered page.
+  ScreenStateChangedCB('OFF','ON','test')
+  assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
+  if mode~='unavailable' then
+    local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
+    assert(active[expected])
+  end
+  ScreenStateChangedCB('ON','OFF','test')
+  simulatedTime=simulatedTime+3
+  ScreenStateChangedCB('OFF','AOD','test')
+  simulatedTime=simulatedTime+2
+  ScreenStateChangedCB('AOD','ON','test')
+  assert(panel.hidden and not objs[4].hidden and objs[1].h==82)
+end
 ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
 if mode=='full' then assert(not next(active)) end
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
+
+-- Terminal controls are allocated lazily after the five standard tabs.
+local function press(n)
+  assert(tabs[5+n])
+  tabs[5+n]()
+end
+local function nap()
+  ScreenStateChangedCB('ON','OFF','test')
+  assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
+  -- Repeated sleep callbacks and delayed touch events must be harmless.
+  simulatedTime=simulatedTime+2
+  ScreenStateChangedCB('OFF','OFF','test')
+  simulatedTime=simulatedTime+2
+  tabs[5](); press(1)
+  ScreenStateChangedCB('OFF','ON','test')
+  assert(not panel.hidden and objs[1].h==480 and objs[1].clickable)
+  assert(objs[4].hidden)
+end
+local function enter()
+  tabs[5](); tabs[5](); tabs[5]()
+end
+tabs[5](); tabs[5](); tabs[4](); tabs[5]()
+assert(not objs[4].hidden)
+tabs[1]()
+enter()
+assert(has('SECRET TERMINAL') and objs[4].hidden)
+nap(); assert(has('SECRET TERMINAL'))
+press(3); assert(has('ACCESS RESTRICTED')); press(1)
+press(1)
+press(3); press(2); press(2)
+nap(); assert(has('92.1 MHz') and has('TRANSMISSION 03 / 20'))
+press(1)
+for station=1,5 do
+  for n=1,20 do
+    assert(has(string.format('TRANSMISSION %02d / 20',n)))
+    press(2)
+  end
+  press(3)
+end
+assert(has('88.4 MHz'))
+press(4)
+local oldRandom=math.random
+math.random=function(a,b) return b and a or a end
+for i=1,3 do
+  press(2); nap(); assert(has('TERMINAL HACKING')); press(i)
+  local count=4+2*i
+  press(count+1); assert(has('[ MARK MODE ]'))
+  press(1); nap(); assert(has('[ MARK MODE ]')); press(1); press(count+1)
+  press(1); nap()
+  assert(has(i==1 and 'EASY   /   4 TRIES' or (i==2 and 'NORMAL   /   3 TRIES' or 'HARD   /   3 TRIES')))
+  press(count); assert(has('ACCESS GRANTED'))
+  nap(); assert(has('ACCESS GRANTED'))
+  press(1); assert(has('[03] READ FILE'))
+end
+press(2); press(3)
+for i=1,4 do press(i) end
+assert(has('TERMINAL LOCKED'))
+press(1); press(4); press(4)
+math.random=oldRandom
+assert(not objs[4].hidden)
+local anim
+function panel:Anim(spec)
+  assert(spec.time==1800 and spec.repeat_count==1)
+  anim=spec
+  function spec:start() self.exec_cb(panel,0) end
+  function spec:stop() self.stopped=true end
+  return spec
+end
+local function tapAt(x,y)
+  for i=#objs,1,-1 do
+    local o=objs[i]
+    if o.tap and o.clickable and not o.hidden and o.x<=x and x<o.x+o.w
+      and o.y<=y and y<o.y+o.h then
+      o.tap()
+      return
+    end
+  end
+end
+enter()
+-- Extra SYS taps at the same coordinates cannot hit the boot skip control.
+tapAt(300,41); tapAt(300,81); tabs[5]()
+assert(has('PIP-BAND INDUSTRIES') and not has('SECRET TERMINAL'))
+assert(not anim.stopped)
+anim.exec_cb(panel,11)
+assert(has('BYPASSING SECURITY...'))
+ScreenStateChangedCB('ON','OFF','test')
+assert(anim.stopped)
+anim.exec_cb(panel,18)
+assert(panel.hidden and objs[4].hidden)
+ScreenStateChangedCB('OFF','ON','test')
+assert(has('SECRET TERMINAL') and not panel.hidden)
+press(4)
+enter()
+tapAt(168,240)
+assert(has('SECRET TERMINAL') and anim.stopped)
+press(4)
+enter()
+tapAt(300,41)
+anim.exec_cb(panel,15); assert(has('WARRANTY VOIDED'))
+anim.exec_cb(panel,18); assert(has('SECRET TERMINAL'))
+press(3); assert(has('ACCESS RESTRICTED')); press(1)
+-- A long sleep during a game ends the session.
+press(2); press(1)
+ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
+ScreenStateChangedCB('OFF','ON','test')
+assert(panel.hidden and not objs[4].hidden)
+-- A missing wall clock retains the session without polling.
+enter(); anim.exec_cb(panel,18); press(1)
+local savedTime=os.time
+os.time=nil
+nap(); assert(has('WASTELAND RADIO'))
+os.time=savedTime
+press(4); press(4)
+ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
+ScreenStateChangedCB('OFF','ON','test')
+assert(panel.hidden and not objs[4].hidden)
+local limit=#objs
+for i=1,10 do enter(); press(1); press(4) end
+assert(#objs==limit)
+tabs[1]()
+print(mode,'terminal OK',limit)
