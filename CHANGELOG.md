@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.0 — DATA layout (candidate)
+
+- Show daily level, rank and XP toward the next level above three spaced quest rows.
+- Remove redundant fitness totals and the DATA calorie subscription. Keep quest targets and rank thresholds unchanged.
+
 ## 4.3.0 — Hidden Terminal (candidate)
 
 - Add triple-SYS entry, a boot animation that ignores extra SYS taps but can be skipped via the content area, five text radio stations and three puzzle difficulties.

@@ -6,7 +6,7 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | --- | --- |
 | STAT | Time, date, battery, activity, pulse, stress, sleep score and walking animation |
 | SPECIAL | Seven attributes with labels, measured values and progress bars |
-| DATA | Steps, daily XP, level and rank, three daily quests, goal progress, distance, calories and active minutes |
+| DATA | Daily level and rank, XP toward the next level and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Battery, charging, Bluetooth, next alarm and Do Not Disturb |
 
@@ -60,7 +60,7 @@ Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 de
 - `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
-- `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
+- `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. The XP bar resets at each level boundary. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
 - `lua/navigation.lua` and `lua/main.lua` handle internal navigation and display state.
 - `compiler/` contains the packer and Lua runtime interface. `tests/` checks navigation, updates, missing values, subscription handling and resource integrity.
 

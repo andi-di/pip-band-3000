@@ -62,22 +62,25 @@ local function gradient(i,n)
   end
   return color
 end
-local function meter(x,y,w,h,n)
+local function meter(x,y,w,h,n,track)
   local first=nc
   for i=1,n do
     nc=nc+1
     local left=x+((i-1)*w)//n
     local width=w//n-2
+    local opacity=track and 45 or 255
     if not cells[nc] then
-      cells[nc]={obj=box(panel,left,y,width,h,255,gradient(i,n)),on=true}
-    else cells[nc].obj:set{x=left,y=y,w=width,h=h,bg_color=gradient(i,n)} end
-    visible(cells[nc],false)
+      cells[nc]={obj=box(panel,left,y,width,h,opacity,gradient(i,n)),on=true}
+    else cells[nc].obj:set{x=left,y=y,w=width,h=h,bg_opa=opacity,bg_color=gradient(i,n)} end
+    visible(cells[nc],track or false)
   end
   local last=0
   return function(pct)
     local fill=math.max(0,math.min(n,math.floor((pct or 0)*n/100+0.5)))
     for i=math.min(last,fill)+1,math.max(last,fill) do
-      visible(cells[first+i],i<=fill)
+      local slot=cells[first+i]
+      if track then slot.obj:set{bg_opa=i<=fill and 255 or 45}
+      else visible(slot,i<=fill) end
     end
     last=fill
   end

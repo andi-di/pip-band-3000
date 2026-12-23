@@ -61,15 +61,15 @@ if mode~='unavailable' then
   assert(not has('87/100'))
   tabs[3]()
   send('healthStepCount',6842)
-  assert(has('LVL 07') and has('EXPLORER') and has('6842 XP'))
+  assert(has('LVL 07') and has('EXPLORER') and has('842 / 1000 XP') and has('LVL 08'))
   local function at(x,y,s)
     for _,obj in ipairs(objs) do
       if not obj.hidden and obj.x==x and obj.y==y and obj.text==s then return true end
     end
   end
   local function checkQuests(count,step,exercise,explore)
-    assert(at(246,229,count))
-    assert(at(20,254,step) and at(20,296,exercise) and at(20,338,explore))
+    assert(at(246,238,count))
+    assert(at(20,282,step) and at(20,348,exercise) and at(20,414,explore))
   end
   assert(has('DAILY QUESTS'))
   checkQuests('--','--','--','--')
@@ -91,25 +91,35 @@ if mode~='unavailable' then
   send('healthExerciseDuration',0)
   send('healthStepKiloMeter',0)
   checkQuests('0/3','[ ]','[ ]','[ ]')
-  send('healthCalorie',284)
-  assert(has('284 kcal') and has('0.00 km') and has('0 min'))
+  assert(not has('CALORIES') and not has('DISTANCE') and not has('ACTIVE TIME') and not has('STEPS'))
+  local function filled()
+    local count=0
+    for _,obj in ipairs(objs) do
+      if obj.y==168 and obj.h==12 and not obj.hidden and obj.bg_opa==255 then count=count+1 end
+    end
+    return count
+  end
   for _,case in ipairs({{0,1,'ROOKIE'},{2999,3,'ROOKIE'},{3000,4,'WANDERER'},
                        {6000,7,'EXPLORER'},{9000,10,'SURVIVOR'},
                        {14000,15,'VETERAN'},{19000,20,'LEGEND'}}) do
     send('healthStepCount',case[1])
-    assert(has(string.format('LVL %02d',case[2])) and has(case[3]))
+    assert(at(20,119,string.format('LVL %02d',case[2])) and has(case[3]))
+    assert(at(200,189,string.format('LVL %02d',case[2]+1)))
+    assert(has(string.format('%d / 1000 XP',case[1]%1000)))
+    assert(filled()==(case[1]==2999 and 25 or 0))
   end
   cb.healthStepCount(nil,2147483647)
-  assert(at(20,137,'--') and at(202,118,'--') and at(188,148,'--') and at(166,201,'--'))
+  assert(at(20,119,'--') and at(184,127,'--') and at(20,189,'--') and at(200,189,'--'))
+  assert(filled()==0)
   send('healthStepCount',0)
-  assert(has('LVL 01') and has('0 XP'))
-  for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthCalorie','healthExerciseDuration'}) do
+  assert(has('LVL 01') and has('0 / 1000 XP'))
+  for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthExerciseDuration'}) do
     assert(active[key])
   end
-  -- DATA uses the same five fitness sources plus the shared clock.
+  -- DATA uses the four fitness sources plus the shared clock.
   if mode=='full' then
     local expected={timeHour=true,timeMinute=true,healthStepCount=true,
-      healthStepProgress=true,healthStepKiloMeter=true,healthCalorie=true,healthExerciseDuration=true}
+      healthStepProgress=true,healthStepKiloMeter=true,healthExerciseDuration=true}
     for key in pairs(active) do assert(expected[key],key) end
     for key in pairs(expected) do assert(active[key],key) end
   end
@@ -122,7 +132,7 @@ if mode~='unavailable' then
     end
   end
   send('healthStepCount',999999)
-  assert(has('999999'))
+  assert(has('LVL 1000') and has('LVL 1001'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
