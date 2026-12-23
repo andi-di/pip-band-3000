@@ -257,7 +257,8 @@ local function checkIcon(page,src,x,y,w,h)
 end
 for _,previous in ipairs({3,4}) do
   tabs[previous]()
-  checkIcon(5,"p5_1.bin",33,115,70,174)
+  checkIcon(5,"coretop.bin",33,115,70,87)
+  checkIcon(5,"corebase.bin",33,202,70,87)
   checkIcon(3,"p3_1.bin",233,119,76,96)
 end
 local count=#objs
