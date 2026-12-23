@@ -1,5 +1,7 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
+local simulatedTime=1000
+os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
@@ -158,7 +160,29 @@ for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 end
 assert(#objs==count)
+-- Short sleep restores every regular tab, long sleep returns to STAT.
+for n=2,5 do
+  tabs[n]()
+  ScreenStateChangedCB('ON','OFF','test')
+  assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
+  if mode=='full' then assert(not next(active)) end
+  simulatedTime=simulatedTime+4
+  tabs[1]() -- A delayed tap cannot change the remembered page.
+  ScreenStateChangedCB('OFF','ON','test')
+  assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
+  if mode~='unavailable' then
+    local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
+    assert(active[expected])
+  end
+  ScreenStateChangedCB('ON','OFF','test')
+  simulatedTime=simulatedTime+3
+  ScreenStateChangedCB('OFF','AOD','test')
+  simulatedTime=simulatedTime+2
+  ScreenStateChangedCB('AOD','ON','test')
+  assert(panel.hidden and not objs[4].hidden and objs[1].h==82)
+end
 ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
 if mode=='full' then assert(not next(active)) end
@@ -173,7 +197,9 @@ local function nap()
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
   -- Repeated sleep callbacks and delayed touch events must be harmless.
+  simulatedTime=simulatedTime+2
   ScreenStateChangedCB('OFF','OFF','test')
+  simulatedTime=simulatedTime+2
   tabs[5](); press(1)
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and objs[1].clickable)
@@ -243,8 +269,21 @@ enter()
 anim.exec_cb(panel,15); assert(has('WARRANTY VOIDED'))
 anim.exec_cb(panel,18); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
-press(4)
+-- A long sleep during a game ends the session.
+press(2); press(1)
 ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
+ScreenStateChangedCB('OFF','ON','test')
+assert(panel.hidden and not objs[4].hidden)
+-- A missing wall clock retains the session without polling.
+enter(); anim.exec_cb(panel,18); press(1)
+local savedTime=os.time
+os.time=nil
+nap(); assert(has('WASTELAND RADIO'))
+os.time=savedTime
+press(4); press(4)
+ScreenStateChangedCB('ON','OFF','test')
+simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and not objs[4].hidden)
 local limit=#objs

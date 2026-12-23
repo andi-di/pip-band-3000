@@ -1,15 +1,14 @@
 local current,taps=1,0
 local buttons={}
 local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
-local terminalSleeping=false
+local displaySleeping=false
 local function leaveTerminal()
   taps=0
   if current==6 then
-    terminalSleeping=false
     clearTerminal()
     resetSecret()
-    for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
   end
+  for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
 end
 local function home()
   leaveTerminal()
@@ -37,7 +36,7 @@ local function switch(n)
   panel:clear_flag(flags.HIDDEN)
 end
 local function route(i)
-  if current==6 then return end
+  if displaySleeping or current==6 then return end
   taps=i==5 and taps+1 or 0
   if taps==3 then
     current=6

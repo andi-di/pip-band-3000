@@ -51,7 +51,7 @@ local function key(x,y,w,h,label,fn)
     slot={obj=box(root,x,y,w,h,0),on=true}
     controls[used]=slot
     local function press()
-      if not terminalSleeping and slot.action and not safe("terminal",slot.action) then home() end
+      if not displaySleeping and slot.action and not safe("terminal",slot.action) then home() end
     end
     if slot.obj.onClicked then slot.obj:onClicked(press)
     else slot.obj:onevent(lv.EVENT.SHORT_CLICKED,press) end
