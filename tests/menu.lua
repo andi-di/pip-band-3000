@@ -163,3 +163,71 @@ ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and objs[1].h==82)
 if mode=='full' then assert(not next(active)) end
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
+
+-- Terminal controls are allocated lazily after the five standard tabs.
+local function press(n)
+  assert(tabs[5+n])
+  tabs[5+n]()
+end
+local function enter()
+  tabs[5](); tabs[5](); tabs[5]()
+end
+tabs[5](); tabs[5](); tabs[4](); tabs[5]()
+assert(not objs[4].hidden)
+tabs[1]()
+enter()
+assert(has('SECRET TERMINAL') and objs[4].hidden)
+press(3); assert(has('ACCESS RESTRICTED')); press(1)
+press(1)
+for station=1,5 do
+  for n=1,20 do
+    assert(has(string.format('TRANSMISSION %02d / 20',n)))
+    press(2)
+  end
+  press(3)
+end
+assert(has('88.4 MHz'))
+press(4)
+local oldRandom=math.random
+math.random=function(a,b) return b and a or a end
+for i=1,3 do
+  press(2); press(i)
+  local count=4+2*i
+  press(count+1); assert(has('[ MARK MODE ]'))
+  press(1); press(1); press(count+1)
+  press(1)
+  assert(has(i==1 and 'EASY   /   4 TRIES' or (i==2 and 'NORMAL   /   3 TRIES' or 'HARD   /   3 TRIES')))
+  press(count); assert(has('ACCESS GRANTED'))
+  press(1); assert(has('[03] READ FILE'))
+end
+press(2); press(3)
+for i=1,4 do press(i) end
+assert(has('TERMINAL LOCKED'))
+press(1); press(4); press(4)
+math.random=oldRandom
+assert(not objs[4].hidden)
+local anim
+function panel:Anim(spec)
+  assert(spec.time==1800 and spec.repeat_count==1)
+  anim=spec
+  function spec:start() self.exec_cb(panel,0) end
+  function spec:stop() self.stopped=true end
+  return spec
+end
+enter()
+anim.exec_cb(panel,11)
+assert(has('BYPASSING SECURITY...'))
+ScreenStateChangedCB('ON','OFF','test')
+assert(anim.stopped)
+anim.exec_cb(panel,18)
+assert(panel.hidden and not objs[4].hidden)
+enter()
+anim.exec_cb(panel,15); assert(has('WARRANTY VOIDED'))
+anim.exec_cb(panel,18); assert(has('SECRET TERMINAL'))
+press(3); assert(has('ACCESS RESTRICTED')); press(1)
+press(4)
+local limit=#objs
+for i=1,10 do enter(); press(1); press(4) end
+assert(#objs==limit)
+tabs[1]()
+print(mode,'terminal OK',limit)

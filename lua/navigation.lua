@@ -1,5 +1,16 @@
-local current=1
+local current,taps=1,0
+local buttons={}
+local boot,clearTerminal,resetSecret
+local function leaveTerminal()
+  taps=0
+  if current==6 then
+    clearTerminal()
+    resetSecret()
+    for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
+  end
+end
 local function home()
+  leaveTerminal()
   panel:add_flag(flags.HIDDEN)
   watchers={}
   current=1
@@ -23,7 +34,17 @@ local function switch(n)
   current=n
   panel:clear_flag(flags.HIDDEN)
 end
-local buttons={}
+local function route(i)
+  if current==6 then return end
+  taps=i==5 and taps+1 or 0
+  if taps==3 then
+    current=6
+    watchers={}
+    syncSources()
+    for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
+    boot()
+  else switch(i) end
+end
 local function mount()
   for i=1,5 do
     local x=theme.tabs[i]
@@ -31,7 +52,7 @@ local function mount()
     buttons[i]=button
     button:add_flag(flags.CLICKABLE)
     local function tap()
-      if not safe("tab "..i,switch,i) then home() end
+      if not safe("tab "..i,route,i) then home() end
     end
     if button.onClicked then button:onClicked(tap)
     else button:onevent(lv.EVENT.SHORT_CLICKED,tap) end

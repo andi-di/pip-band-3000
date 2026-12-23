@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.3.0 — Hidden Terminal (candidate)
+
+- Add triple-SYS entry, a skippable boot animation, five text radio stations and three puzzle difficulties.
+- Unlock session-only files. Check puzzle solvability at build time and test terminal navigation and sleep handling. Device acceptance pending.
+
 ## 4.1.0 — Quest Update (candidate)
 
 - Add daily XP, six ranks and three daily quests to DATA using existing fitness data.

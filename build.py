@@ -6,6 +6,7 @@ from compiler import lua54,pack,phosphor
 from compiler.config import load_config
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
+from tests.test_terminal import verify_puzzles
 
 parser=argparse.ArgumentParser(description='Build and validate Pip-Band 3000.')
 parser.add_argument('--rc',type=int,metavar='N',help='Build release candidate N instead of the release')
@@ -18,6 +19,7 @@ except ValueError as exc:
 os.chdir(Path(__file__).resolve().parent)
 out=Path('build')
 out.mkdir(exist_ok=True)
+verify_puzzles()
 panels=json.loads(Path('assets/panels.json').read_text())
 pack.require(set(panels)=={'2','3','4','5'},'detail page manifest')
 backgrounds=[]
@@ -41,7 +43,7 @@ for screen in ('stat','aod'):
 source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('assets/panels.json')}
 pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
-sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','main']
+sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']
 source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
