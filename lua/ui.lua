@@ -29,9 +29,8 @@ local function scanlines(page)
   end
 end
 local function resetUI()
-  for _,pair in ipairs(labels) do
-    visible(pair[1],false)
-    visible(pair[2],false)
+  for _,group in ipairs(labels) do
+    for _,slot in ipairs(group) do visible(slot,false) end
   end
   for _,pool in ipairs({images,cells}) do
     for _,slot in ipairs(pool) do visible(slot,false) end
@@ -63,24 +62,23 @@ local function text(x,y,w,size,align)
     local ok,f=safe("font",function() return lv.Font(theme.font,size) end)
     fonts[size]=ok and f or false
   end
-  -- One pixel of horizontal overstrike, inside the original label bounds.
-  local pair=labels[nl] or {}
-  labels[nl]=pair
-  for i=1,2 do
-    local props={x=x+i-1,y=y,w=w-1,text="--",text_color=theme.color,text_align=align or 2}
+  -- Overstrike a 2 by 2 pixel square without increasing the font size.
+  local group=labels[nl] or {}
+  labels[nl]=group
+  for i=1,4 do
+    local props={x=x+(i-1)%2,y=y+(i-1)//2,w=w-1,text="--",text_color=theme.color,text_align=align or 2}
     if fonts[size] then props.text_font=fonts[size] end
-    if not pair[i] then
+    if not group[i] then
       local obj=lv.Label(ink,props)
       obj:clear_flag(flags.CLICKABLE)
-      pair[i]={obj=obj,on=true}
-    else pair[i].obj:set(props) end
-    visible(pair[i],true)
+      group[i]={obj=obj,on=true}
+    else group[i].obj:set(props) end
+    visible(group[i],true)
   end
   local last="--"
   return function(s)
     if s~=last then
-      pair[1].obj:set{text=s}
-      pair[2].obj:set{text=s}
+      for _,slot in ipairs(group) do slot.obj:set{text=s} end
       last=s
     end
   end

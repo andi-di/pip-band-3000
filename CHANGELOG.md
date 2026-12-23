@@ -1,7 +1,9 @@
 # Changelog
 
-## 4.4.0 — DATA layout and detail typography (candidate)
+## 4.4.0 — DATA, typography and always-on display (candidate)
 
+- Center terminal menu labels and reinforce horizontal strokes across all detail screens.
+- Center the AOD clock, align its separators and add a dim green Vault-Tec emblem and wordmark.
 - Strengthen dynamic text and add tiled CRT scanlines across detail screens and the terminal. Align the clock, values, quest rows and terminal controls.
 - Show daily level, rank and XP toward the next level above three spaced quest rows.
 - Remove redundant fitness totals and the DATA calorie subscription. Keep quest targets and rank thresholds unchanged.

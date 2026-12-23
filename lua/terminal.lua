@@ -33,6 +33,7 @@ resumeTerminal=function()
     for _,slot in ipairs(controls) do visible(slot,slot.action~=nil) end
   end
 end
+local center,right=2,3
 local used
 local function line(y,s,size)
   text(19,y,298,size or 18,0)(s)
@@ -60,7 +61,7 @@ local function key(x,y,w,h,label,fn)
   slot.obj:set{x=x,y=y,w=w,h=h}
   slot.action=fn
   visible(slot,true)
-  text(x,y+(h-21)//2,w,17,1)(label)
+  text(x,y+(h-21)//2,w,17,center)(label)
 end
 local function back(fn)
   key(12,407,312,62,"[ BACK ]",fn)
@@ -75,8 +76,8 @@ local function paragraph(y,s)
 end
 menu=function()
   begin("PIP-BAND OS")
-  text(228,21,89,21)("4.4.0")
-  line(75,"SECRET TERMINAL")
+  text(228,21,89,21,right)("4.4.0")
+  text(12,75,312,18,center)("SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
   key(12,288,312,82,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
@@ -88,8 +89,8 @@ end
 radio=function()
   begin("WASTELAND RADIO")
   local s=stations[station]
-  text(12,70,312,32,1)(s[1].." MHz")
-  text(12,117,312,18,1)(s[2])
+  text(12,70,312,32,center)(s[1].." MHz")
+  text(12,117,312,18,center)(s[2])
   meter(19,153,298,9,25)(station*20)
   line(177,string.format("TRANSMISSION %02d / 20",message),16)
   paragraph(205,s[message+2])

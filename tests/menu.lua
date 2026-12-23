@@ -57,10 +57,11 @@ local function checkTypography(expected)
       elseif o.text then
         assert(o.parent.parent==panel and o.clickable==false)
         assert(o.x>=0 and o.x+o.w<=336 and o.y>=0 and o.y+o.text_font*1.35<=480)
-        if first then
-          assert(first.x+1==o.x and first.y==o.y and first.w==o.w)
+        local offset=labels%4
+        if offset>0 then
+          assert(first.x+offset%2==o.x and first.y+offset//2==o.y and first.w==o.w)
           assert(first.text==o.text and first.text_font==o.text_font)
-          first=nil
+          if offset==3 then first=nil end
         else first=o end
         labels=labels+1
       end
@@ -80,7 +81,7 @@ if mode~='unavailable' then
   send('healthSleepScore',86)
   assert(writes==before)
   send('healthSleepScore',87)
-  assert(writes==before+2)
+  assert(writes==before+4)
   cb.healthSleepScore(nil,2147483647)
   assert(not has('87/100'))
   tabs[3]()
@@ -253,6 +254,14 @@ tabs[1]()
 enter()
 assert(has('SECRET TERMINAL') and objs[4].hidden)
 checkTypography(16)
+local centered=0
+for _,o in ipairs(objs) do
+  if o.text and not o.hidden and o.y>=75 then
+    assert(o.text_align==2 and o.w==311 and (o.x==12 or o.x==13))
+    centered=centered+1
+  end
+end
+assert(centered==5*4)
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)

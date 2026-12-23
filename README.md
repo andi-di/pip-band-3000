@@ -46,15 +46,15 @@ Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 de
 
 ## Detail typography (4.4.0 candidate)
 
-SPECIAL, DATA, ENV, SYS and the terminal draw each dynamic label twice with a one-pixel horizontal offset. Both copies use the existing MiSans-Regular font and share one update callback. A generated 168 × 60 transparent tile darkens every third row over the text layer. Each screen reuses the same tile and pooled non-interactive widgets. The native STAT and AOD layouts are unchanged.
+SPECIAL, DATA, ENV, SYS and the terminal draw each dynamic label at four offsets within a 2 × 2 pixel square. All copies use the existing MiSans-Regular font and share one update callback. A generated 168 × 60 transparent tile darkens every third row over the text layer. Each screen reuses the same tile and pooled non-interactive widgets. Terminal menu labels are centered inside the existing touch targets. The native STAT layout is unchanged.
 
-The effect adds about 40 KiB to the candidate and increases the simulated peak from 112 to 145 objects. No timers or subscriptions were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
+The effect adds about 40 KiB to the candidate and increases the simulated peak from 112 to 177 objects. No timers or subscriptions were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
 
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
 - Fitness values are read-only. Outside the hidden terminal only the five navigation tabs handle taps.
-- Native time, animations and minimal AOD (time and date) are preserved. No new runtime timers are added.
+- The native AOD keeps live time and date with a centered colon and a static dim green Vault-Tec emblem and wordmark. Check power use on the band as the logo lights additional pixels. No new runtime timers are added.
 - One green phosphor theme is used throughout. There is no style configuration or external app shortcut.
 
 ## Architecture
