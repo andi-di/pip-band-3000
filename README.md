@@ -44,6 +44,12 @@ Tests verify menu navigation, tab geometry, both click callback interfaces, subs
 
 Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 detail layout and layering were accepted on the device. The native shortcut experiments were not reliable. Version 4.0 passed host-side checks; installation and operation of this specific binary still require a device test. The 4.1.0 quest layout also requires owner device acceptance. The simulations do not measure battery life or reproduce the firmware touch dispatcher.
 
+## Detail typography (4.4.0 candidate)
+
+SPECIAL, DATA, ENV, SYS and the terminal draw each dynamic label twice with a one-pixel horizontal offset. Both copies use the existing MiSans-Regular font and share one update callback. A generated 168 × 60 transparent tile darkens every third row over the text layer. Each screen reuses the same tile and pooled non-interactive widgets. The native STAT and AOD layouts are unchanged.
+
+The effect adds about 40 KiB to the candidate and increases the simulated peak from 112 to 145 objects. No timers or subscriptions were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
+
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.

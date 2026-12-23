@@ -60,6 +60,9 @@ for original in source_files:
     dst=out/original.name
     dst.write_bytes(phosphor.panel(original.read_bytes()))
     files.append(dst)
+tile=out/'crt.bin'
+tile.write_bytes(phosphor.scanlines())
+files.append(tile)
 data=pack.build(cfg,files)
 verify(data,files,cfg)
 test_phosphor(data)

@@ -21,6 +21,12 @@ def pixels(raw):
     result[2::4]=sides
     return bytes(result)
 
+def scanlines():
+    """One half-width LVGL tile, repeated without seams every 60 pixels."""
+    header = pack('<I', 5 | (168 << 10) | (60 << 21))
+    dark = RAMP[12] + bytes([56])
+    return header + (dark * 168 + bytes(168 * 4 * 2)) * 20
+
 def panel(raw):
     return raw[:4]+pixels(raw[4:])
 

@@ -8,8 +8,32 @@ local function visible(slot,on)
   if on then slot.obj:clear_flag(flags.HIDDEN) else slot.obj:add_flag(flags.HIDDEN) end
   slot.on=on
 end
+-- Keep new labels below the scanlines even when the pool grows in the terminal.
+local ink
+local tiles={}
+local function scanlines(page)
+  if not ink then ink=box(panel,0,0,theme.width,theme.height,0) end
+  for i=0,15 do
+    local x,y=(i%2)*168,(i//2)*60
+    -- The static title and left-hand labels already include their own CRT effect.
+    local show=page==6 or (x==168 and y>=60) or
+      (page==3 and y>=120) or (page==4 and y==240)
+    local slot=tiles[i]
+    if show and not slot then
+      local obj=lv.Image(panel,{x=x,y=y,src=(SCRIPT_PATH or "").."crt.bin"})
+      obj:clear_flag(flags.CLICKABLE)
+      slot={obj=obj,on=true}
+      tiles[i]=slot
+    end
+    if slot then visible(slot,show) end
+  end
+end
 local function resetUI()
-  for _,pool in ipairs({images,labels,cells}) do
+  for _,pair in ipairs(labels) do
+    visible(pair[1],false)
+    visible(pair[2],false)
+  end
+  for _,pool in ipairs({images,cells}) do
     for _,slot in ipairs(pool) do visible(slot,false) end
   end
   ni,nl,nc=0,0,0
@@ -39,17 +63,26 @@ local function text(x,y,w,size,align)
     local ok,f=safe("font",function() return lv.Font(theme.font,size) end)
     fonts[size]=ok and f or false
   end
-  local props={x=x,y=y,w=w,text="--",text_color=theme.color,text_align=align or 2}
-  if fonts[size] then props.text_font=fonts[size] end
-  local slot=labels[nl]
-  if not slot then
-    slot={obj=lv.Label(panel,props),on=true}
-    labels[nl]=slot
-  else slot.obj:set(props) end
-  visible(slot,true)
+  -- One pixel of horizontal overstrike, inside the original label bounds.
+  local pair=labels[nl] or {}
+  labels[nl]=pair
+  for i=1,2 do
+    local props={x=x+i-1,y=y,w=w-1,text="--",text_color=theme.color,text_align=align or 2}
+    if fonts[size] then props.text_font=fonts[size] end
+    if not pair[i] then
+      local obj=lv.Label(ink,props)
+      obj:clear_flag(flags.CLICKABLE)
+      pair[i]={obj=obj,on=true}
+    else pair[i].obj:set(props) end
+    visible(pair[i],true)
+  end
   local last="--"
   return function(s)
-    if s~=last then slot.obj:set{text=s}; last=s end
+    if s~=last then
+      pair[1].obj:set{text=s}
+      pair[2].obj:set{text=s}
+      last=s
+    end
   end
 end
 local function gradient(i,n)

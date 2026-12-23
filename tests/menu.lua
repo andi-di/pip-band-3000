@@ -45,8 +45,32 @@ for i=1,5 do
 end
 assert(right==336)
 local panel=objs[2]
+local function checkTypography(expected)
+  local tiles,labels=0,0
+  local first
+  for _,o in ipairs(objs) do
+    if not o.hidden then
+      if o.src=='crt.bin' then
+        assert(o.parent==panel and o.clickable==false)
+        assert(o.x%168==0 and o.y%60==0 and o.x<=168 and o.y<=420)
+        tiles=tiles+1
+      elseif o.text then
+        assert(o.parent.parent==panel and o.clickable==false)
+        assert(o.x>=0 and o.x+o.w<=336 and o.y>=0 and o.y+o.text_font*1.35<=480)
+        if first then
+          assert(first.x+1==o.x and first.y==o.y and first.w==o.w)
+          assert(first.text==o.text and first.text_font==o.text_font)
+          first=nil
+        else first=o end
+        labels=labels+1
+      end
+    end
+  end
+  assert(tiles==expected and not first and labels>0)
+end
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()
+checkTypography(7)
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   assert(not cb.systemStatusBattery)
@@ -56,10 +80,11 @@ if mode~='unavailable' then
   send('healthSleepScore',86)
   assert(writes==before)
   send('healthSleepScore',87)
-  assert(writes==before+1)
+  assert(writes==before+2)
   cb.healthSleepScore(nil,2147483647)
   assert(not has('87/100'))
   tabs[3]()
+  checkTypography(13)
   send('healthStepCount',6842)
   assert(has('LVL 07') and has('EXPLORER') and has('842 / 1000 XP') and has('LVL 08'))
   local function at(x,y,s)
@@ -126,7 +151,7 @@ if mode~='unavailable' then
   assert(not cb.systemStatusBattery)
   -- Keep the new visible controls below the existing header and inside the screen.
   for _,obj in ipairs(objs) do
-    if not obj.hidden and obj.parent==panel and obj.x and obj.y and obj.w and obj.y>=117 then
+    if not obj.hidden and (obj.text or (obj.parent==panel and not obj.src)) and obj.x and obj.y and obj.w and obj.y>=117 then
       assert(obj.x>=0 and obj.x+obj.w<=336)
       assert(obj.y+(obj.h or obj.text_font*1.35)<=480)
     end
@@ -138,16 +163,20 @@ if mode~='unavailable' then
   send('healthSleepScore',77)
   assert(writes==before)
   tabs[4]()
+  checkTypography(8)
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
   tabs[5]()
+  checkTypography(7)
   send('systemStatusBattery',78)
   assert(has('78%'))
   local function checkLayer(expected)
     local fill=0
     for _,obj in ipairs(objs) do
-      if obj.src then assert(obj.parent==objs[3]) end
-      if obj.text then assert(obj.parent==panel) end
+      if obj.src=='crt.bin' then
+        assert(obj.parent==panel and obj.clickable==false)
+      elseif obj.src then assert(obj.parent==objs[3]) end
+      if obj.text then assert(obj.parent.parent==panel) end
       if obj.y==177 and obj.h==27 and not obj.hidden then
         assert(obj.parent==panel)
         fill=fill+1
@@ -223,6 +252,7 @@ assert(not objs[4].hidden)
 tabs[1]()
 enter()
 assert(has('SECRET TERMINAL') and objs[4].hidden)
+checkTypography(16)
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)
@@ -231,6 +261,7 @@ nap(); assert(has('92.1 MHz') and has('TRANSMISSION 03 / 20'))
 press(1)
 for station=1,5 do
   for n=1,20 do
+    checkTypography(16)
     assert(has(string.format('TRANSMISSION %02d / 20',n)))
     press(2)
   end

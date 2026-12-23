@@ -32,6 +32,12 @@ def test_phosphor(data=None):
             if key>>24!=5 or key==5<<24:
                 continue
             name=r[25:20+r[3]].decode()
+            if name=='crt.bin':
+                tile=r[20+r[3]:]
+                assert unpack_from('<I',tile)[0]==5 | (168<<10) | (60<<21)
+                assert tile[7::4]==(bytes([56])*168+bytes(336))*20
+                check_pixels(tile[4:],tile[4:])
+                continue
             original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
             raw=r[20+r[3]:]
             assert raw[:4]==original[:4]

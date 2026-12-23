@@ -60,7 +60,7 @@ local function key(x,y,w,h,label,fn)
   slot.obj:set{x=x,y=y,w=w,h=h}
   slot.action=fn
   visible(slot,true)
-  text(x,y+(h-24)//2,w,17,1)(label)
+  text(x,y+(h-21)//2,w,17,1)(label)
 end
 local function back(fn)
   key(12,407,312,62,"[ BACK ]",fn)
@@ -74,7 +74,8 @@ local function paragraph(y,s)
   line(y,row,17)
 end
 menu=function()
-  begin("PIP-BAND OS         4.3.0")
+  begin("PIP-BAND OS")
+  text(228,21,89,21)("4.4.0")
   line(75,"SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
