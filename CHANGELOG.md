@@ -1,10 +1,16 @@
 # Changelog
 
-## 4.3.0 — Hidden Terminal (candidate)
+## 4.4.0 — CRT Typography (experimental candidate)
+
+- Temporary font probe under the hidden terminal: compare regular, medium, bold and UNSCII candidates with the same green sample string; report unavailable handles and rejected styles.
+- No changes to the regular tabs, native STAT/AOD assets, timers, subscriptions or display timeout. A returned font handle is not proof of the requested typeface; hardware comparison is required.
+- Remove the diagnostic before the final typography release.
+
+## 4.3.0 — Hidden Terminal (released 2026-12-23)
 
 - Add triple-SYS entry, a boot animation that ignores extra SYS taps but can be skipped via the content area, five text radio stations and three puzzle difficulties.
 - Restore tabs and terminal sessions after display sleep shorter than five seconds. Return to STAT after longer sleep. Cancel interrupted boot and preserve the session if the firmware clock is unavailable.
-- Unlock session-only files. Check puzzle solvability at build time and test terminal navigation and sleep handling. Device acceptance pending.
+- Unlock session-only files. Check puzzle solvability at build time and test terminal navigation and sleep handling. RC.9 accepted on hardware; final release differs only in the version title.
 
 ## 4.1.0 — Quest Update (candidate)
 

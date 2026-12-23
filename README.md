@@ -19,6 +19,10 @@ Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal
 - Each of nine shuffled groups has a winning strategy within the displayed attempts. A win opens a random file, accessible via READ FILE during this session.
 - Device verification pending for animation timing, tap routing, font widths and power use. No new polling, recurring timers or data sources.
 
+## Temporary typography probe (4.4.0 candidate)
+
+Open the hidden terminal with three SYS taps and select [04] FONT TEST. Compare the same sample in three MiSans font weights, two UNSCII family sizes and two built-in UNSCII candidates. Unsupported handles or rejected styles are shown explicitly. A visible sample may still be a firmware fallback; report the actual appearance. This diagnostic is not intended for the final release. Normal tabs and native resources remain unchanged.
+
 ## Development workflow
 
 Use short-lived feature, fix or chore branches, a release candidate, host checks, owner device acceptance and a pull request before merging functional changes into `main`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full process and [AGENTS.md](AGENTS.md) for the project rules.

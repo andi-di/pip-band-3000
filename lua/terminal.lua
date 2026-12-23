@@ -1,5 +1,5 @@
 local controls={}
-local menu,radio,difficulty,game,archive
+local menu,radio,difficulty,game,archive,fontProbe
 local station,message,secret=1,1,nil
 local animation,epoch=nil,0
 local finishBootOnWake=false
@@ -74,15 +74,54 @@ local function paragraph(y,s)
   line(y,row,17)
 end
 menu=function()
-  begin("PIP-BAND OS         4.3.0")
+  begin("PIP-BAND OS         4.4.0")
   line(75,"SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
-  key(12,288,312,82,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
+  key(12,288,312,75,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
   key(12,407,312,62,"[ EXIT ]",function()
     leaveTerminal()
     switch(5)
   end)
+  key(12,366,312,39,"[04] FONT TEST",fontProbe)
+end
+-- Temporary diagnostic: no new font assets, timers or subscriptions.
+-- A returned handle may still name a firmware fallback; compare visually.
+local probeFonts={}
+fontProbe=function()
+  begin("FIRMWARE FONT TEST")
+  local candidates={
+    {"MiSans Regular 16",function() return lv.Font("MiSans-Regular",16) end},
+    {"MiSans Medium 16",function() return lv.Font("MiSans-Medium",16) end},
+    {"MiSans Bold 16",function() return lv.Font("MiSans-Bold",16) end},
+    {"unscii family 16",function() return lv.Font("unscii",16) end},
+    {"unscii family 24",function() return lv.Font("unscii",24) end},
+    {"UNSCII builtin 16",function() return lv.BUILTIN_FONT.UNSCII_16 end},
+    {"UNSCII builtin 8",function() return lv.BUILTIN_FONT.UNSCII_8 end}
+  }
+  for i,candidate in ipairs(candidates) do
+    local y=64+(i-1)*48
+    line(y,candidate[1],14)
+    local sample=text(19,y+18,298,16,0)
+    local obj=labels[nl].obj
+    if probeFonts[i]==nil then
+      local ok,font=pcall(candidate[2])
+      probeFonts[i]=ok and font and font~=0 and font or false
+    end
+    local font=probeFonts[i]
+    if not font then
+      sample("-- NOT AVAILABLE --")
+    else
+      local applied=pcall(function() obj:set{text_font=font} end)
+      if applied then
+        sample("AaZz 0123456789 []:°")
+      else
+        if fonts[16] then pcall(function() obj:set{text_font=fonts[16]} end) end
+        sample("-- STYLE ERROR --")
+      end
+    end
+  end
+  back(menu)
 end
 radio=function()
   begin("WASTELAND RADIO")
