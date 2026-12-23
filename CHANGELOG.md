@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.5.0 — DATA and SYS artwork (candidate)
+
+- Show a portrait beside the level, rank and XP bar. Remove the next-level number.
+- Add a vertical fusion core with battery percentage, Bluetooth, Do Not Disturb and the build version. Remove alarm and charging subscriptions.
+- Handle integer and fixed-point clock fields and use local device time when clock events are incomplete.
+
 ## 4.4.0 — DATA, typography and always-on display (candidate)
 
 - Reduce dynamic text brightness and lift ENV and SYS lettering without brightening panel backgrounds.

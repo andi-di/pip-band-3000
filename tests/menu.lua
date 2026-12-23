@@ -1,6 +1,8 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
 local simulatedTime=1000
+local localClock="09:07"
+os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
@@ -73,6 +75,28 @@ end
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()
 checkTypography(7)
+assert(has('09:07'))
+if mode~='unavailable' then
+  cb.timeHour(nil,21)
+  assert(has('09:07'))
+  cb.timeMinute(nil,52)
+  assert(has('21:52'))
+  send('timeHour',23)
+  send('timeMinute',59)
+  assert(has('23:59'))
+  send('timeHour',0)
+  send('timeMinute',0)
+  assert(has('00:00'))
+  cb.timeHour(nil,2147483647)
+  assert(has('09:07'))
+end
+local date=os.date
+os.date=nil
+tabs[3]()
+assert(has('--:--'))
+os.date=date
+tabs[2]()
+assert(has('09:07'))
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   assert(not cb.systemStatusBattery)
@@ -88,7 +112,7 @@ if mode~='unavailable' then
   tabs[3]()
   checkTypography(13)
   send('healthStepCount',6842)
-  assert(has('LVL 07') and has('EXPLORER') and has('842 / 1000 XP') and has('LVL 08'))
+  assert(has('LVL 07') and has('EXPLORER') and has('842 / 1000 XP') and not has('LVL 08'))
   local function at(x,y,s)
     for _,obj in ipairs(objs) do
       if not obj.hidden and obj.x==x and obj.y==y and obj.text==s then return true end
@@ -122,7 +146,7 @@ if mode~='unavailable' then
   local function filled()
     local count=0
     for _,obj in ipairs(objs) do
-      if obj.y==168 and obj.h==12 and not obj.hidden and obj.bg_opa==255 then count=count+1 end
+      if obj.y==184 and obj.h==10 and not obj.hidden and obj.bg_opa==255 then count=count+1 end
     end
     return count
   end
@@ -130,13 +154,13 @@ if mode~='unavailable' then
                        {6000,7,'EXPLORER'},{9000,10,'SURVIVOR'},
                        {14000,15,'VETERAN'},{19000,20,'LEGEND'}}) do
     send('healthStepCount',case[1])
-    assert(at(20,119,string.format('LVL %02d',case[2])) and has(case[3]))
-    assert(at(200,189,string.format('LVL %02d',case[2]+1)))
+    assert(at(20,111,string.format('LVL %02d',case[2])) and has(case[3]))
+    assert(not has(string.format('LVL %02d',case[2]+1)))
     assert(has(string.format('%d / 1000 XP',case[1]%1000)))
-    assert(filled()==(case[1]==2999 and 25 or 0))
+    assert(filled()==(case[1]==2999 and 16 or 0))
   end
   cb.healthStepCount(nil,2147483647)
-  assert(at(20,119,'--') and at(184,127,'--') and at(20,189,'--') and at(200,189,'--'))
+  assert(at(20,111,'--') and at(20,152,'--') and at(20,197,'--'))
   assert(filled()==0)
   send('healthStepCount',0)
   assert(has('LVL 01') and has('0 / 1000 XP'))
@@ -159,7 +183,7 @@ if mode~='unavailable' then
     end
   end
   send('healthStepCount',999999)
-  assert(has('LVL 1000') and has('LVL 1001'))
+  assert(has('LVL 1000') and not has('LVL 1001'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
@@ -185,19 +209,16 @@ if mode~='unavailable' then
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
   tabs[5]()
-  checkTypography(7)
-  assert(at(183,302,'--:--'))
-  send('appAlarmHour',6)
-  send('appAlarmMinute',5)
-  assert(at(183,302,'06:05'))
-  cb.appAlarmHour(nil,0)
-  cb.appAlarmMinute(nil,0)
-  assert(at(183,302,'00:00'))
-  cb.appAlarmMinute(nil,2147483647)
-  assert(at(183,302,'--:--'))
-  cb.appAlarmHour(nil,7)
-  cb.appAlarmMinute(nil,35)
-  assert(at(183,302,'07:35'))
+  checkTypography(13)
+  assert(not cb.appAlarmHour and not cb.appAlarmMinute and not cb.systemStatusCharge)
+  assert(has('PIP-BAND OS') and has(expectedVersion))
+  assert(not has('NEXT ALARM') and not has('CHARGING'))
+  send('systemStatusBluetooth',1)
+  send('systemStatusDisturb',0)
+  assert(has('ONLINE') and has('OFF'))
+  send('systemStatusBluetooth',0)
+  send('systemStatusDisturb',1)
+  assert(has('OFFLINE') and has('ON'))
   send('systemStatusBattery',78)
   assert(has('78%'))
   local function checkLayer(expected)
@@ -207,18 +228,18 @@ if mode~='unavailable' then
         assert(obj.parent==panel and obj.clickable==false)
       elseif obj.src then assert(obj.parent==objs[3]) end
       if obj.text then assert(obj.parent.parent==panel) end
-      if obj.y==177 and obj.h==27 and not obj.hidden then
+      if obj.y==249 and obj.h==13 and obj.bg_opa==255 and not obj.hidden then
         assert(obj.parent==panel)
         fill=fill+1
       end
     end
     assert(fill==expected)
   end
-  checkLayer(14)
+  checkLayer(16)
   send('systemStatusBattery',0)
   checkLayer(0)
   send('systemStatusBattery',100)
-  checkLayer(18)
+  checkLayer(21)
   tabs[2]()
   assert(has('77/100'))
   assert(active.healthSleepScore)
@@ -235,10 +256,12 @@ for n=2,5 do
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
   if mode=='full' then assert(not next(active)) end
+  localClock="09:0"..n
   simulatedTime=simulatedTime+4
   tabs[1]() -- A delayed tap cannot change the remembered page.
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
+  assert(has(localClock))
   if mode~='unavailable' then
     local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
     assert(active[expected])
@@ -281,7 +304,7 @@ tabs[5](); tabs[5](); tabs[4](); tabs[5]()
 assert(not objs[4].hidden)
 tabs[1]()
 enter()
-assert(has('SECRET TERMINAL') and objs[4].hidden)
+assert(has('SECRET TERMINAL') and objs[4].hidden and has(expectedVersion))
 checkTypography(16)
 local centered=0
 for _,o in ipairs(objs) do

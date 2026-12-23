@@ -7,8 +7,8 @@ local keys={
  hi="weatherTodayTemperatureMax",lo="weatherTodayTemperatureMin",
  rh="weatherCurrentSunRiseHour",rm="weatherCurrentSunRiseMinute",
  sh="weatherCurrentSunSetHour",sm="weatherCurrentSunSetMinute",
- bt="systemStatusBluetooth",bat="systemStatusBattery",charge="systemStatusCharge",
- dnd="systemStatusDisturb",ah="appAlarmHour",am="appAlarmMinute"
+ bt="systemStatusBluetooth",bat="systemStatusBattery",
+ dnd="systemStatusDisturb"
 }
 local available,dm=safe("dataman",require,"dataman")
 local values,subscriptions,watchers={},{},{}
@@ -25,6 +25,15 @@ local function clock(h,m)
   if a and b then return string.format("%02d:%02d",math.floor(a),math.floor(b)) end
   return "--:--"
 end
+-- Some firmware versions delay the first clock event after resume.
+local function detailTime()
+  local value=clock("hour","minute")
+  if value~="--:--" or not os or type(os.date)~="function" then return value end
+  local ok,s=pcall(os.date,"%H:%M")
+  if ok and type(s)=="string" and s:match("^%d%d:%d%d$") and
+     tonumber(s:sub(1,2))<24 and tonumber(s:sub(4,5))<60 then return s end
+  return value
+end
 local function km(v)
   return v and string.format("%.2f km",v) or "--"
 end
@@ -37,7 +46,7 @@ local function observe(list,fn)
   fn()
 end
 -- Only these discrete clock components may arrive as plain integers.
-local timeLimit={rh=23,rm=59,sh=23,sm=59,ah=23,am=59}
+local timeLimit={rh=23,rm=59,sh=23,sm=59,hour=23,minute=59}
 local function receive(key,raw)
   local v
   if type(raw)=="number" and raw~=2147483647 then

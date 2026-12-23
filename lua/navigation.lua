@@ -30,7 +30,7 @@ local function switch(n)
   for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1]) end
   scanlines(n)
   local time=text(222,71,90,20)
-  observe({"hour","minute"},function() time(clock("hour","minute")) end)
+  observe({"hour","minute"},function() time(detailTime()) end)
   pages[n]()
   syncSources()
   current=n

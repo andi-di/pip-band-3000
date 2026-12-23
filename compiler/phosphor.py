@@ -30,16 +30,12 @@ def scanlines():
 # Keep the dark CRT texture intact. Ramp up to 30% gain only on lettering.
 LABEL_GAIN = bytes(min(255, round(g * (1 + 0.30 * max(0, min(1, (g-24)/40)))))
                    for g in range(256))
-LABEL_PANELS = {'p4_2.bin', 'p4_3.bin', 'p4_4.bin', 'p5_1.bin',
-                'p5_2.bin', 'p5_3.bin', 'p5_4.bin', 'p5_5.bin'}
+LABEL_PANELS = {'p4_2.bin', 'p4_3.bin', 'p4_4.bin'}
 
 def panel(raw, name):
     body = bytearray(raw[4:])
     if name in LABEL_PANELS:
-        # FUSION CORE shares its bitmap with the battery meter.
-        width = (unpack_from('<I', raw)[0] >> 10) & 2047
-        end = 38 * width * 4 if name == 'p5_1.bin' else len(body)
-        body[1:end:4] = body[1:end:4].translate(LABEL_GAIN)
+        body[1::4] = body[1::4].translate(LABEL_GAIN)
     return raw[:4]+pixels(body)
 
 def decode(raw):
