@@ -1,11 +1,11 @@
 # Changelog
 
-## 4.4.0 — CRT Typography (experimental candidate)
+## 4.4.0 — CRT Typography (candidate)
 
-- RC.1 firmware font comparison: only MiSans Regular and Medium rendered on the target band; tested UNSCII candidates did not.
-- RC.2 temporary original CRT bitmap probe: static 16/24-pixel samples and manually changing 16/32-pixel glyphs, with baked scanlines and sparse dim spots.
-- No changes to the regular tabs, native STAT/AOD assets, timers, subscriptions or display timeout. Generated images use the existing LVGL bitmap format.
-- Remove the diagnostic before the final typography release; device comparison and performance testing pending.
+- Original VGA-inspired bitmap text with pre-rendered scanlines and subtle phosphor wear across native STAT, AOD, the five tabs and hidden terminal.
+- RC.1 showed that only MiSans Regular and Medium rendered among the tested firmware fonts. RC.2 custom bitmap static and dynamic samples accepted on target hardware; remove the diagnostic for RC.3.
+- Retain native data bindings, screen layout, animation frames, meter graphics, touch routing and sleep behavior. Constrain AOD glyph luminance to the original frames.
+- Pre-render static DATA labels and boot messages; reuse pooled glyph images for dynamic values and longer text. No additional polling, subscriptions or timers. Complete integration awaits device acceptance.
 
 ## 4.3.0 — Hidden Terminal (released 2026-12-23)
 

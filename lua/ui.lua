@@ -1,18 +1,18 @@
 -- Reuse LVGL objects across all pages. Reset only the layout on navigation.
-local fonts,images,labels,cells={},{},{},{}
+local images,glyphs,cells={},{},{}
 -- Keep all pooled images behind labels and meters, regardless of tab order.
 local artwork=box(panel,0,0,theme.width,theme.height,0)
-local ni,nl,nc=0,0,0
+local ni,ng,nc=0,0,0
 local function visible(slot,on)
-  if slot.on==on then return end
+  if not slot.obj or slot.on==on then return end
   if on then slot.obj:clear_flag(flags.HIDDEN) else slot.obj:add_flag(flags.HIDDEN) end
   slot.on=on
 end
 local function resetUI()
-  for _,pool in ipairs({images,labels,cells}) do
+  for _,pool in ipairs({images,glyphs,cells}) do
     for _,slot in ipairs(pool) do visible(slot,false) end
   end
-  ni,nl,nc=0,0,0
+  ni,ng,nc=0,0,0
 end
 local function image(x,y,file)
   ni=ni+1
@@ -33,23 +33,62 @@ local function image(x,y,file)
     end
   end
 end
-local function text(x,y,w,size,align)
-  nl=nl+1
-  if fonts[size]==nil then
-    local ok,f=safe("font",function() return lv.Font(theme.font,size) end)
-    fonts[size]=ok and f or false
+-- Bitmap slots are pooled independently of background images. No glyph
+-- rasterization occurs on the band; only changed paths/positions are written.
+local function glyphSlot()
+  ng=ng+1
+  if not glyphs[ng] then glyphs[ng]={} end
+  return glyphs[ng]
+end
+local function paint(slot,x,y,file)
+  local src=(SCRIPT_PATH or "")..file
+  if not slot.obj then
+    slot.obj=lv.Image(panel,{x=x,y=y,src=src})
+    slot.obj:clear_flag(flags.CLICKABLE)
+    slot.obj:clear_flag(flags.SCROLLABLE)
+    slot.on=true
+  else
+    local props={}
+    if slot.file~=file then props.src=src end
+    if slot.x~=x then props.x=x end
+    if slot.y~=y then props.y=y end
+    if next(props) then slot.obj:set(props) end
   end
-  local props={x=x,y=y,w=w,text="--",text_color=theme.color,text_align=align or 2}
-  if fonts[size] then props.text_font=fonts[size] end
-  local slot=labels[nl]
-  if not slot then
-    slot={obj=lv.Label(panel,props),on=true}
-    labels[nl]=slot
-  else slot.obj:set(props) end
+  slot.x,slot.y,slot.file=x,y,file
   visible(slot,true)
-  local last="--"
+end
+local function text(x,y,w,size,align,compact)
+  local slots={}
+  local last
+  local normalHeight=size>=40 and 40 or size>=30 and 32 or size>=24 and 24 or 16
   return function(s)
-    if s~=last then slot.obj:set{text=s}; last=s end
+    if s==last then return end
+    last=s
+    local chars={}
+    -- Only ASCII and the degree symbol occur in watchface strings; do
+    -- not rely on the optional firmware utf8 library.
+    local j=1
+    while j<=#s do
+      local c=s:byte(j)
+      if c==194 and s:byte(j+1)==176 then c=176; j=j+1 end
+      assert(c<128 or c==176,"Unsupported bitmap character")
+      chars[#chars+1]=c
+      j=j+1
+    end
+    local h=normalHeight
+    if compact and h==16 and #chars*12>w then h=12 end
+    local advance=h*3//4
+    local top=y+math.max(0,(size-h)//2)
+    local width=#chars*advance
+    assert(width<=w,"Bitmap text overflow: "..s)
+    local left=x+(align==0 and 0 or align==1 and (w-width)//2 or w-width)
+    local whole=h==16 and staticGlyphs[s]
+    local n=whole and 1 or #chars
+    for i=1,n do
+      if not slots[i] then slots[i]=glyphSlot() end
+      paint(slots[i],left+(i-1)*advance,top,whole or string.format("crt_g%d_%02x.bin",h,chars[i]))
+    end
+    for i=n+1,#slots do visible(slots[i],false) end
   end
 end
 local function gradient(i,n)

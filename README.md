@@ -19,9 +19,11 @@ Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal
 - Each of nine shuffled groups has a winning strategy within the displayed attempts. A win opens a random file, accessible via READ FILE during this session.
 - Device verification pending for animation timing, tap routing, font widths and power use. No new polling, recurring timers or data sources.
 
-## Temporary typography probe (4.4.0 candidate)
+## CRT typography (4.4.0)
 
-Open the hidden terminal with three SYS taps and select [04] FONT TEST. RC.1 showed that MiSans Regular and Medium render, but the tested UNSCII variants do not. RC.2 replaces that probe with original pre-rendered 16/24-pixel text lines and pooled 16/32-pixel glyphs whose image sources change only when tapping NEXT SAMPLE. The scanline and sparse dim spots are baked into the bitmaps; no new timers or data subscriptions. Normal tabs and native resources remain unchanged. The diagnostic is not intended for the final release.
+Original 5×7 pixel glyphs with baked scanlines and sparse dim phosphor spots replace the lettering across the watch face. Native STAT and AOD digit and text frames retain their original dimensions, sources and order. The compiler repaints only declared text regions in existing panels and the installer preview; other artwork, meters and animation frames are retained. The AOD glyphs are constrained to the original integrated pixel luminance.
+
+Lua uses pooled LVGL images for changing glyphs; only changed paths and positions are written. Fixed DATA labels and boot messages are pre-rendered once at build time. Long quest values use a compact glyph size when needed. No new timers, polling or data subscriptions. RC.2 confirmed static and changing custom glyphs on the target band. RC.3 integrates typography throughout; device memory, responsiveness and energy use are not yet measured. The temporary font test menu is removed.
 
 ## Development workflow
 
@@ -61,7 +63,7 @@ Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 de
 - `native/stat/` and `native/aod/` define native widget positions, data sources and resource references. Anchor order sets the drawing order. Numeric widget positions depend on alignment.
 - `assets/native/` contains Xiaomi RLE resources for digits, animation frames and the preview. Image lists can contain multiple frames.
 - `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
-- `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
+- `lua/theme.lua` defines runtime colors, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` subscribes to data when a page first opens. Unused subscriptions pause when the firmware supports tokens, pause and resume. Otherwise they continue to update the cache. A resumed field may show its cached value until the next event.
 - `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.

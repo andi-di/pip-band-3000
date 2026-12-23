@@ -3,7 +3,8 @@ from pathlib import Path
 from struct import unpack_from
 from compiler.phosphor import RAMP,decode
 from compiler.config import load_config
-from compiler.bitmap_font import probe_assets
+from compiler.bitmap_font import glyph_assets
+from compiler import typography
 from tests.verify import tables
 
 def frames(raw):
@@ -18,13 +19,26 @@ def check_pixels(a,b):
     assert a[1::4]==b[1::4] and a[3::4]==b[3::4]
     assert b[0::4]==b[2::4]==b[1::4].translate(bytes(c[0] for c in RAMP))
 
+def outside_rectangles(before,after,w,h,stride,fields):
+    """Independently verify that pixels outside declared text boxes stay put."""
+    assert len(before)==len(after)==w*h*stride
+    for y in range(h):
+        spans=sorted((r[0],r[2]) for r,*_ in fields if r[1]<=y<r[3])
+        pos=0
+        for left,right in spans+[(w,w)]:
+            if pos<left:
+                a=(y*w+pos)*stride;b=(y*w+left)*stride
+                assert before[a:b]==after[a:b],(y,pos,left)
+            pos=max(pos,right)
+
+
 def test_phosphor(data=None):
     import json
     if data is None:
         data=Path('build',load_config()['artifact']).read_bytes()
     preview=unpack_from('<I',data,32)[0]
     images={'assets/native/preview.rle':data[preview:preview+12+unpack_from('<I',data,preview+8)[0]]}
-    glyphs=probe_assets()
+    glyphs=glyph_assets()
     seen=set()
     for screen,h in [('stat',168),('aod',256)]:
         records=tables(data,h,[])
@@ -39,13 +53,29 @@ def test_phosphor(data=None):
                 original=glyphs[name]
                 seen.add(name)
             else:
-                original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
+                source=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
+                original=typography.panel(name,source)
+                v=unpack_from('<I',source)[0]
+                outside_rectangles(source[4:],original[4:],(v>>10)&2047,v>>21,4,
+                                   typography.PANEL_FIELDS.get(name,()))
             raw=r[20+r[3]:]
             assert raw[:4]==original[:4]
             check_pixels(original[4:],raw[4:])
     assert seen==set(glyphs), "Missing generated bitmap resources"
     for name,raw in images.items():
-        src=Path(name).read_bytes()
+        source=Path(name).read_bytes()
+        filename=Path(name).name
+        src=typography.native(filename,source)
+        fields=typography.STAT_FIELDS if filename=='stat-2-00.rle' else typography.PREVIEW_FIELDS if filename=='preview.rle' else ()
+        _,_,_,_,w,h,_=unpack_from('<BBBBHHI',source)
+        for old,new in zip(frames(source),frames(src),strict=True):
+            assert old[:1024]==new[:1024]
+            if filename not in typography.DIGIT_FILES:
+                outside_rectangles(old[1024:],new[1024:],w,h,1,fields)
+            if filename.startswith('aod'):
+                def energy(f):
+                    return sum(f[4*j+1]*f[4*j+3] for j in f[1024:])
+                assert energy(new)<=energy(old)
         assert src[:8]==raw[:8]
         for a,b in zip(frames(src),frames(raw),strict=True):
             assert a[1024:]==b[1024:]

@@ -1,5 +1,5 @@
 local controls={}
-local menu,radio,difficulty,game,archive,fontProbe
+local menu,radio,difficulty,game,archive
 local station,message,secret=1,1,nil
 local animation,epoch=nil,0
 local finishBootOnWake=false
@@ -35,7 +35,7 @@ resumeTerminal=function()
 end
 local used
 local function line(y,s,size)
-  text(19,y,298,size or 18,0)(s)
+  text(19,y,300,size or 18,0)(s)
 end
 local function begin(name)
   clearTerminal()
@@ -60,7 +60,7 @@ local function key(x,y,w,h,label,fn)
   slot.obj:set{x=x,y=y,w=w,h=h}
   slot.action=fn
   visible(slot,true)
-  text(x,y+(h-24)//2,w,17,1)(label)
+  if label~="" then text(x,y+(h-16)//2,w,17,1)(label) end
 end
 local function back(fn)
   key(12,407,312,62,"[ BACK ]",fn)
@@ -74,50 +74,15 @@ local function paragraph(y,s)
   line(y,row,17)
 end
 menu=function()
-  begin("PIP-BAND OS         4.4.0")
+  begin("PIP-BAND OS        4.4.0")
   line(75,"SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
-  key(12,288,312,75,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
+  key(12,288,312,82,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
   key(12,407,312,62,"[ EXIT ]",function()
     leaveTerminal()
     switch(5)
   end)
-  key(12,366,312,39,"[04] FONT TEST",fontProbe)
-end
--- Temporary bitmap font diagnostic. Render static lines at build time and
--- reuse image slots for individual changing glyphs. No runtime pixel effects.
-local function glyphName(char,size)
-  return string.format("crt_g%d_%02x.bin",size,char:byte())
-end
-local function bitmapField(x,y,size,initial)
-  local slots={}
-  local advance=size*3//4
-  for i=1,#initial do
-    slots[i]=image(x+(i-1)*advance,y,glyphName(initial:sub(i,i),size))
-  end
-  return function(value)
-    assert(#value==#slots,"Bitmap probe field width")
-    for i,update in ipairs(slots) do update(glyphName(value:sub(i,i),size)) end
-  end
-end
-fontProbe=function()
-  begin("BITMAP FONT TEST")
-  line(68,"STATIC / 24 PX",14)
-  image(19,87,"crt_title.bin")
-  line(128,"STATIC / 16 PX",14)
-  image(19,147,"crt_sample.bin")
-  line(189,"DYNAMIC / 32 PX",14)
-  local digits=bitmapField(19,209,32,"0123")
-  line(255,"DYNAMIC / 16 PX",14)
-  local word=bitmapField(19,275,16,"EVEN")
-  local index=0
-  key(12,327,312,68,"[ NEXT SAMPLE ]",function()
-    index=(index+1)%10
-    digits(string.format("%d%d%d%d",index,(index+1)%10,(index+2)%10,(index+3)%10))
-    word(index%2==0 and "EVEN" or "ODD ")
-  end)
-  back(menu)
 end
 radio=function()
   begin("WASTELAND RADIO")
@@ -151,8 +116,9 @@ archive=function()
 end
 difficulty=function()
   begin("TERMINAL HACKING")
-  line(76,"Match letters in position.",17)
-  line(103,"Mark mode crosses out words.",16)
+  line(76,"Match letters in place.",17)
+  line(103,"Mark mode crosses out",16)
+  line(120,"words.",16)
   for i,d in ipairs(puzzles) do
     key(12,142+(i-1)*83,312,75,d[1].."  /  "..d[2].." TRIES",function() game(i) end)
   end

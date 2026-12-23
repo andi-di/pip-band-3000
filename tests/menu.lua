@@ -1,9 +1,22 @@
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
+local inventory=dofile('build/glyph_inventory.lua')
+local function checkSrc(src)
+  if src and src:find("^crt_") then assert(inventory[src],"Missing glyph: "..src) end
+end
+local originalPrint=print
+print=function(...)
+  local first=select(1,...)
+  if type(first)=="string" and first:find("^Pip%-Band 3000:") then
+    assert(mode=="unavailable" and first:find("dataman"),first)
+  end
+  originalPrint(...)
+end
 local simulatedTime=1000
 os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
+  checkSrc(o.src)
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -12,6 +25,7 @@ local function new(parent,o)
     function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
   end
   function o:set(t)
+    checkSrc(t.src)
     writes=writes+1
     for k,v in pairs(t) do self[k]=v end
   end
@@ -31,8 +45,40 @@ if mode=='full' then
 end
 if mode~='unavailable' then package.loaded.dataman=dm
 else package.preload.dataman=function() error('mock unavailable') end end
+local static={}
+for text,file in pairs(dofile('build/static_glyphs.lua')) do static[file]=text end
+local function rows()
+  local lines={}
+  for _,o in ipairs(objs) do
+    if not o.hidden and o.src then
+      local size,code=o.src:match("^crt_g(%d+)_(%x+)%.bin$")
+      local word=static[o.src]
+      if size or word then
+        local str=word or utf8.char(tonumber(code,16))
+        local w=word and #word*12 or tonumber(size)*3//4
+        assert(o.x>=0 and o.x+w<=336 and o.y>=0 and o.y+(tonumber(size) or 16)<=480)
+        lines[o.y]=lines[o.y] or {}
+        table.insert(lines[o.y],{x=o.x,w=w,s=str})
+      end
+    end
+  end
+  local result={}
+  for y,line in pairs(lines) do
+    table.sort(line,function(a,b)return a.x<b.x end)
+    local current
+    for _,part in ipairs(line) do
+      if current and current.x+current.w==part.x then
+        current.s=current.s..part.s;current.w=current.w+part.w
+      else
+        current={x=part.x,w=part.w,y=y,s=part.s}
+        result[#result+1]=current
+      end
+    end
+  end
+  return result
+end
 local function has(s)
-  for _,o in ipairs(objs) do if not o.hidden and o.text==s then return true end end
+  for _,r in ipairs(rows()) do if r.s==s then return true end end
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
@@ -62,14 +108,14 @@ if mode~='unavailable' then
   tabs[3]()
   send('healthStepCount',6842)
   assert(has('LVL 07') and has('EXPLORER') and has('6842 XP'))
-  local function at(x,y,s)
-    for _,obj in ipairs(objs) do
-      if not obj.hidden and obj.x==x and obj.y==y and obj.text==s then return true end
+  local function at(x,y,s,w)
+    for _,r in ipairs(rows()) do
+      if r.y>=y and r.y<=y+4 and r.x>=x and r.x+r.w<=x+(w or 180) and r.s==s then return true end
     end
   end
   local function checkQuests(count,step,exercise,explore)
-    assert(at(246,229,count))
-    assert(at(20,254,step) and at(20,296,exercise) and at(20,338,explore))
+    assert(at(246,229,count,70))
+    assert(at(20,254,step,36) and at(20,296,exercise,36) and at(20,338,explore,36))
   end
   assert(has('DAILY QUESTS'))
   checkQuests('--','--','--','--')
@@ -100,7 +146,7 @@ if mode~='unavailable' then
     assert(has(string.format('LVL %02d',case[2])) and has(case[3]))
   end
   cb.healthStepCount(nil,2147483647)
-  assert(at(20,137,'--') and at(202,118,'--') and at(188,148,'--') and at(166,201,'--'))
+  assert(at(20,137,'--') and at(202,118,'--',114) and at(188,148,'--',128) and at(166,201,'--'))
   send('healthStepCount',0)
   assert(has('LVL 01') and has('0 XP'))
   for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthCalorie','healthExerciseDuration'}) do
@@ -118,11 +164,16 @@ if mode~='unavailable' then
   for _,obj in ipairs(objs) do
     if not obj.hidden and obj.parent==panel and obj.x and obj.y and obj.w and obj.y>=117 then
       assert(obj.x>=0 and obj.x+obj.w<=336)
-      assert(obj.y+(obj.h or obj.text_font*1.35)<=480)
+      assert(obj.y+(obj.h or 0)<=480)
     end
   end
   send('healthStepCount',999999)
   assert(has('999999'))
+  send('healthExerciseDuration',1440)
+  send('healthStepKiloMeter',500)
+  send('healthStepProgress',5000)
+  send('healthCalorie',30000)
+  assert(has('1440/30 MIN') and has('500.0/3 KM') and has('5000%') and has('30000 kcal'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
@@ -136,8 +187,7 @@ if mode~='unavailable' then
   local function checkLayer(expected)
     local fill=0
     for _,obj in ipairs(objs) do
-      if obj.src then assert(obj.parent==objs[3]) end
-      if obj.text then assert(obj.parent==panel) end
+      if obj.src then assert(obj.parent==(obj.src:find('crt_',1,true) and panel or objs[3])) end
       if obj.y==177 and obj.h==27 and not obj.hidden then
         assert(obj.parent==panel)
         fill=fill+1
@@ -155,6 +205,7 @@ if mode~='unavailable' then
   assert(active.healthSleepScore)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n]() end
 local count=#objs
 for i=1,20 do
   for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
@@ -305,37 +356,6 @@ ScreenStateChangedCB('ON','OFF','test')
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and not objs[4].hidden)
--- Static bitmap resources and dynamic pooled image glyphs.
-enter(); anim.exec_cb(panel,18); press(5)
-assert(has('BITMAP FONT TEST'))
-local function hasImage(x,y,name)
-  for _,o in ipairs(objs) do
-    if not o.hidden and o.x==x and o.y==y and o.src==name then return true end
-  end
-end
-assert(hasImage(19,87,"crt_title.bin") and hasImage(19,147,"crt_sample.bin"))
-assert(hasImage(19,209,"crt_g32_30.bin") and hasImage(91,209,"crt_g32_33.bin"))
-assert(hasImage(19,275,"crt_g16_45.bin") and hasImage(55,275,"crt_g16_4e.bin"))
-local probeCount=#objs
-for i=1,20 do
-  local before=writes
-  press(1)
-  assert(writes==before+8,"Only changed glyph images may be updated")
-  assert(hasImage(19,209,string.format("crt_g32_%02x.bin",48+i%10)))
-  assert(hasImage(19,275,i%2==0 and "crt_g16_45.bin" or "crt_g16_4f.bin"))
-  assert(#objs==probeCount)
-end
-press(1); nap()
-assert(has('BITMAP FONT TEST') and hasImage(19,209,"crt_g32_31.bin"))
-press(2); assert(has('SECRET TERMINAL'))
-press(4); tabs[3]()
-for _,o in ipairs(objs) do
-  if not o.hidden and o.src then assert(not o.src:find("crt_",1,true)) end
-end
-tabs[1]()
-enter(); anim.exec_cb(panel,18); press(5)
-assert(#objs==probeCount and hasImage(19,209,"crt_g32_30.bin"))
-press(2); press(4); tabs[1]()
 local limit=#objs
 for i=1,10 do enter(); press(1); press(4) end
 assert(#objs==limit)
