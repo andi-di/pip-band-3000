@@ -66,7 +66,7 @@ local function text(x,y,w,size,align)
   local group=labels[nl] or {}
   labels[nl]=group
   for i=1,4 do
-    local props={x=x+(i-1)%2,y=y+(i-1)//2,w=w-1,text="--",text_color=theme.color,text_align=align or 2}
+    local props={x=x+(i-1)%2,y=y+(i-1)//2,w=w-1,text="--",text_color=phosphor.text,text_align=align or 2}
     if fonts[size] then props.text_font=fonts[size] end
     if not group[i] then
       local obj=lv.Label(ink,props)

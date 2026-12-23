@@ -50,6 +50,12 @@ SPECIAL, DATA, ENV, SYS and the terminal draw each dynamic label at four offsets
 
 The effect adds about 40 KiB to the candidate and increases the simulated peak from 112 to 177 objects. No timers or subscriptions were added. Verify font metrics, scanline alpha, touch routing, redraw performance and battery use on hardware.
 
+## Detail contrast and time sources
+
+Dynamic text uses green level 230 instead of 255. ENV and SYS label artwork gains up to 30% intensity, capped at 255. Dark background pixels, panel edges and the battery meter retain their original intensity.
+
+The next alarm uses appAlarmHour and appAlarmMinute. Alarm and solar components accept integers or 8-bit fractional fixed-point values. Simultaneous zero sunrise and sunset times display as unavailable. A single midnight event remains valid. Check both features against the band apps since the host cannot verify live firmware data.
+
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.

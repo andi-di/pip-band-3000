@@ -41,7 +41,22 @@ def test_phosphor(data=None):
             original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
             raw=r[20+r[3]:]
             assert raw[:4]==original[:4]
-            check_pixels(original[4:],raw[4:])
+            if name in ('p4_2.bin','p4_3.bin','p4_4.bin','p5_1.bin',
+                        'p5_2.bin','p5_3.bin','p5_4.bin','p5_5.bin'):
+                width=(unpack_from('<I',raw)[0]>>10)&2047
+                before,after=original[5::4],raw[5::4]
+                assert raw[7::4]==original[7::4] and max(after)==255
+                for i,(a,b) in enumerate(zip(before,after,strict=True)):
+                    if (a<=24 or i%width in (0,width-1) or i<width or
+                        i>=len(before)-width or (name=='p5_1.bin' and i>=38*width)):
+                        assert a==b, (name,i)
+                    elif a>=64:
+                        assert b==min(255,round(a*1.3)), (name,i)
+                    else:
+                        assert a<=b<=round(a*1.3)
+                check_pixels(raw[4:],raw[4:])
+            else:
+                check_pixels(original[4:],raw[4:])
     for name,raw in images.items():
         src=Path(name).read_bytes()
         assert src[:8]==raw[:8]

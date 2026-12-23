@@ -11,7 +11,7 @@ RAMP=tuple(rgb(g) for g in range(256))
 def lua_colors():
     return "local phosphor={"+",".join(
         name+"=0x"+RAMP[level].hex()
-        for name,level in (("primary",255),("secondary",166),("background",12))
+        for name,level in (("primary",255),("text",230),("secondary",166),("background",12))
     )+"}\n"
 
 def pixels(raw):
@@ -27,8 +27,20 @@ def scanlines():
     dark = RAMP[12] + bytes([56])
     return header + (dark * 168 + bytes(168 * 4 * 2)) * 20
 
-def panel(raw):
-    return raw[:4]+pixels(raw[4:])
+# Keep the dark CRT texture intact. Ramp up to 30% gain only on lettering.
+LABEL_GAIN = bytes(min(255, round(g * (1 + 0.30 * max(0, min(1, (g-24)/40)))))
+                   for g in range(256))
+LABEL_PANELS = {'p4_2.bin', 'p4_3.bin', 'p4_4.bin', 'p5_1.bin',
+                'p5_2.bin', 'p5_3.bin', 'p5_4.bin', 'p5_5.bin'}
+
+def panel(raw, name):
+    body = bytearray(raw[4:])
+    if name in LABEL_PANELS:
+        # FUSION CORE shares its bitmap with the battery meter.
+        width = (unpack_from('<I', raw)[0] >> 10) & 2047
+        end = 38 * width * 4 if name == 'p5_1.bin' else len(body)
+        body[1:end:4] = body[1:end:4].translate(LABEL_GAIN)
+    return raw[:4]+pixels(body)
 
 def decode(raw):
     pos = 8
