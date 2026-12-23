@@ -12,20 +12,13 @@ local function new(parent,o)
     function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
   end
   function o:set(t)
-    if t.text_font=="rejected-font" then error("mock unsupported style") end
     writes=writes+1
     for k,v in pairs(t) do self[k]=v end
   end
   table.insert(objs,o)
   return o
 end
-package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(f,s)
-  if f=="MiSans-Regular" then return s end
-  if f=="MiSans-Medium" then return "medium-font" end
-  if f=="MiSans-Bold" then return nil end
-  if f=="unscii" and s==16 then return "rejected-font" end
-  if f=="unscii" then error("mock missing font") end
-end,BUILTIN_FONT=mode=="full" and {UNSCII_16="unscii-font"} or nil}
+package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(_,s)return s end}
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
@@ -312,31 +305,37 @@ ScreenStateChangedCB('ON','OFF','test')
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
 assert(panel.hidden and not objs[4].hidden)
--- Font probe: known handle, nil, exception, missing builtin table and
--- rejected font style. Returning to the normal label pool restores its font.
+-- Static bitmap resources and dynamic pooled image glyphs.
 enter(); anim.exec_cb(panel,18); press(5)
-assert(has('FIRMWARE FONT TEST'))
-local function findAt(y,s)
+assert(has('BITMAP FONT TEST'))
+local function hasImage(x,y,name)
   for _,o in ipairs(objs) do
-    if not o.hidden and o.y==y and o.text==s then return o end
+    if not o.hidden and o.x==x and o.y==y and o.src==name then return true end
   end
 end
-local sample="AaZz 0123456789 []:°"
-assert(findAt(82,sample).text_font==16)
-assert(findAt(130,sample).text_font=="medium-font")
-assert(findAt(178,"-- NOT AVAILABLE --"))
-assert(findAt(226,"-- STYLE ERROR --"))
-assert(findAt(274,"-- NOT AVAILABLE --"))
-if mode=="full" then assert(findAt(322,sample).text_font=="unscii-font")
-else assert(findAt(322,"-- NOT AVAILABLE --")) end
-assert(findAt(370,"-- NOT AVAILABLE --"))
-nap(); assert(has('FIRMWARE FONT TEST'))
-press(1); assert(has('SECRET TERMINAL'))
+assert(hasImage(19,87,"crt_title.bin") and hasImage(19,147,"crt_sample.bin"))
+assert(hasImage(19,209,"crt_g32_30.bin") and hasImage(91,209,"crt_g32_33.bin"))
+assert(hasImage(19,275,"crt_g16_45.bin") and hasImage(55,275,"crt_g16_4e.bin"))
+local probeCount=#objs
+for i=1,20 do
+  local before=writes
+  press(1)
+  assert(writes==before+8,"Only changed glyph images may be updated")
+  assert(hasImage(19,209,string.format("crt_g32_%02x.bin",48+i%10)))
+  assert(hasImage(19,275,i%2==0 and "crt_g16_45.bin" or "crt_g16_4f.bin"))
+  assert(#objs==probeCount)
+end
+press(1); nap()
+assert(has('BITMAP FONT TEST') and hasImage(19,209,"crt_g32_31.bin"))
+press(2); assert(has('SECRET TERMINAL'))
 press(4); tabs[3]()
 for _,o in ipairs(objs) do
-  if not o.hidden and o.text then assert(type(o.text_font)=="number") end
+  if not o.hidden and o.src then assert(not o.src:find("crt_",1,true)) end
 end
 tabs[1]()
+enter(); anim.exec_cb(panel,18); press(5)
+assert(#objs==probeCount and hasImage(19,209,"crt_g32_30.bin"))
+press(2); press(4); tabs[1]()
 local limit=#objs
 for i=1,10 do enter(); press(1); press(4) end
 assert(#objs==limit)

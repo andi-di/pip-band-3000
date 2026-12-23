@@ -2,9 +2,10 @@
 
 ## 4.4.0 — CRT Typography (experimental candidate)
 
-- Temporary font probe under the hidden terminal: compare regular, medium, bold and UNSCII candidates with the same green sample string; report unavailable handles and rejected styles.
-- No changes to the regular tabs, native STAT/AOD assets, timers, subscriptions or display timeout. A returned font handle is not proof of the requested typeface; hardware comparison is required.
-- Remove the diagnostic before the final typography release.
+- RC.1 firmware font comparison: only MiSans Regular and Medium rendered on the target band; tested UNSCII candidates did not.
+- RC.2 temporary original CRT bitmap probe: static 16/24-pixel samples and manually changing 16/32-pixel glyphs, with baked scanlines and sparse dim spots.
+- No changes to the regular tabs, native STAT/AOD assets, timers, subscriptions or display timeout. Generated images use the existing LVGL bitmap format.
+- Remove the diagnostic before the final typography release; device comparison and performance testing pending.
 
 ## 4.3.0 — Hidden Terminal (released 2026-12-23)
 

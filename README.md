@@ -21,7 +21,7 @@ Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal
 
 ## Temporary typography probe (4.4.0 candidate)
 
-Open the hidden terminal with three SYS taps and select [04] FONT TEST. Compare the same sample in three MiSans font weights, two UNSCII family sizes and two built-in UNSCII candidates. Unsupported handles or rejected styles are shown explicitly. A visible sample may still be a firmware fallback; report the actual appearance. This diagnostic is not intended for the final release. Normal tabs and native resources remain unchanged.
+Open the hidden terminal with three SYS taps and select [04] FONT TEST. RC.1 showed that MiSans Regular and Medium render, but the tested UNSCII variants do not. RC.2 replaces that probe with original pre-rendered 16/24-pixel text lines and pooled 16/32-pixel glyphs whose image sources change only when tapping NEXT SAMPLE. The scanline and sparse dim spots are baked into the bitmaps; no new timers or data subscriptions. Normal tabs and native resources remain unchanged. The diagnostic is not intended for the final release.
 
 ## Development workflow
 

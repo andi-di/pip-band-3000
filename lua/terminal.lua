@@ -85,42 +85,38 @@ menu=function()
   end)
   key(12,366,312,39,"[04] FONT TEST",fontProbe)
 end
--- Temporary diagnostic: no new font assets, timers or subscriptions.
--- A returned handle may still name a firmware fallback; compare visually.
-local probeFonts={}
-fontProbe=function()
-  begin("FIRMWARE FONT TEST")
-  local candidates={
-    {"MiSans Regular 16",function() return lv.Font("MiSans-Regular",16) end},
-    {"MiSans Medium 16",function() return lv.Font("MiSans-Medium",16) end},
-    {"MiSans Bold 16",function() return lv.Font("MiSans-Bold",16) end},
-    {"unscii family 16",function() return lv.Font("unscii",16) end},
-    {"unscii family 24",function() return lv.Font("unscii",24) end},
-    {"UNSCII builtin 16",function() return lv.BUILTIN_FONT.UNSCII_16 end},
-    {"UNSCII builtin 8",function() return lv.BUILTIN_FONT.UNSCII_8 end}
-  }
-  for i,candidate in ipairs(candidates) do
-    local y=64+(i-1)*48
-    line(y,candidate[1],14)
-    local sample=text(19,y+18,298,16,0)
-    local obj=labels[nl].obj
-    if probeFonts[i]==nil then
-      local ok,font=pcall(candidate[2])
-      probeFonts[i]=ok and font and font~=0 and font or false
-    end
-    local font=probeFonts[i]
-    if not font then
-      sample("-- NOT AVAILABLE --")
-    else
-      local applied=pcall(function() obj:set{text_font=font} end)
-      if applied then
-        sample("AaZz 0123456789 []:°")
-      else
-        if fonts[16] then pcall(function() obj:set{text_font=fonts[16]} end) end
-        sample("-- STYLE ERROR --")
-      end
-    end
+-- Temporary bitmap font diagnostic. Render static lines at build time and
+-- reuse image slots for individual changing glyphs. No runtime pixel effects.
+local function glyphName(char,size)
+  return string.format("crt_g%d_%02x.bin",size,char:byte())
+end
+local function bitmapField(x,y,size,initial)
+  local slots={}
+  local advance=size*3//4
+  for i=1,#initial do
+    slots[i]=image(x+(i-1)*advance,y,glyphName(initial:sub(i,i),size))
   end
+  return function(value)
+    assert(#value==#slots,"Bitmap probe field width")
+    for i,update in ipairs(slots) do update(glyphName(value:sub(i,i),size)) end
+  end
+end
+fontProbe=function()
+  begin("BITMAP FONT TEST")
+  line(68,"STATIC / 24 PX",14)
+  image(19,87,"crt_title.bin")
+  line(128,"STATIC / 16 PX",14)
+  image(19,147,"crt_sample.bin")
+  line(189,"DYNAMIC / 32 PX",14)
+  local digits=bitmapField(19,209,32,"0123")
+  line(255,"DYNAMIC / 16 PX",14)
+  local word=bitmapField(19,275,16,"EVEN")
+  local index=0
+  key(12,327,312,68,"[ NEXT SAMPLE ]",function()
+    index=(index+1)%10
+    digits(string.format("%d%d%d%d",index,(index+1)%10,(index+2)%10,(index+3)%10))
+    word(index%2==0 and "EVEN" or "ODD ")
+  end)
   back(menu)
 end
 radio=function()

@@ -2,7 +2,7 @@ from pathlib import Path
 import argparse
 import json,os,hashlib
 from struct import unpack_from
-from compiler import lua54,pack,phosphor
+from compiler import lua54,pack,phosphor,bitmap_font
 from compiler.config import load_config
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
@@ -59,6 +59,12 @@ files=[out/'out.lua']
 for original in source_files:
     dst=out/original.name
     dst.write_bytes(phosphor.panel(original.read_bytes()))
+    files.append(dst)
+# The experimental glyph resources are generated from editable source.
+for name,raw in bitmap_font.probe_assets().items():
+    pack.require(name not in {f.name for f in files},'duplicate generated asset')
+    dst=out/name
+    dst.write_bytes(phosphor.panel(raw))
     files.append(dst)
 data=pack.build(cfg,files)
 verify(data,files,cfg)
