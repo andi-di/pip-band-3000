@@ -28,7 +28,8 @@ local function switch(n)
   watchers={}
   resetUI()
   for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1]) end
-  local time=text(222,69,90,20)
+  scanlines(n)
+  local time=text(222,71,90,20)
   observe({"hour","minute"},function() time(clock("hour","minute")) end)
   pages[n]()
   syncSources()
@@ -43,6 +44,7 @@ local function route(i)
     watchers={}
     syncSources()
     for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
+    scanlines(6)
     boot()
   else switch(i) end
 end

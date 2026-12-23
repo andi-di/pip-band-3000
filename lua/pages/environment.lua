@@ -1,7 +1,7 @@
 pages[4]=function()
   local icon=image(25,120,"w4.bin")
-  local big,desc=text(143,149,173,51),text(12,242,312,21,1)
-  local range,rise,set=text(146,312,166,19),text(146,362,166,19),text(146,412,166,19)
+  local big,desc=text(143,149,169,48),text(12,242,312,21,1)
+  local range,rise,set=text(146,317,166,19),text(146,367,166,19),text(146,417,166,19)
   observe({"weather"},function()
     local c=val("weather",99)
     local i,name=4,"--"
@@ -15,6 +15,12 @@ pages[4]=function()
   end)
   observe({"temp"},function() big(num(val("temp",65,-80),"°C")) end)
   observe({"hi","lo"},function() range(num(val("hi",65,-80),"°").." / "..num(val("lo",65,-80),"°")) end)
-  observe({"rh","rm"},function() rise(clock("rh","rm")) end)
-  observe({"sh","sm"},function() set(clock("sh","sm")) end)
+  observe({"rh","rm","sh","sm"},function()
+    local sunrise,sunset=clock("rh","rm"),clock("sh","sm")
+    if sunrise=="00:00" and sunset=="00:00" then
+      sunrise,sunset="--:--","--:--"
+    end
+    rise(sunrise)
+    set(sunset)
+  end)
 end

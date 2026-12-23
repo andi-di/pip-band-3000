@@ -8,7 +8,7 @@ local keys={
  rh="weatherCurrentSunRiseHour",rm="weatherCurrentSunRiseMinute",
  sh="weatherCurrentSunSetHour",sm="weatherCurrentSunSetMinute",
  bt="systemStatusBluetooth",bat="systemStatusBattery",charge="systemStatusCharge",
- dnd="systemStatusDisturb",ah="AppAlarmHour",am="AppAlarmMinute"
+ dnd="systemStatusDisturb",ah="appAlarmHour",am="appAlarmMinute"
 }
 local available,dm=safe("dataman",require,"dataman")
 local values,subscriptions,watchers={},{},{}
@@ -36,9 +36,18 @@ local function observe(list,fn)
   end
   fn()
 end
+-- Only these discrete clock components may arrive as plain integers.
+local timeLimit={rh=23,rm=59,sh=23,sm=59,ah=23,am=59}
 local function receive(key,raw)
   local v
-  if type(raw)=="number" and raw~=2147483647 then v=raw/256 end
+  if type(raw)=="number" and raw~=2147483647 then
+    v=raw/256
+    local limit=timeLimit[key]
+    if limit then
+      if raw>=0 and raw<=limit then v=raw end
+      if v%1~=0 or v<0 or v>limit then v=nil end
+    end
+  end
   if values[key]==v then return end
   values[key]=v
   if watchers[key] then

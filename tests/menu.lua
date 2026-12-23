@@ -45,8 +45,34 @@ for i=1,5 do
 end
 assert(right==336)
 local panel=objs[2]
+local function checkTypography(expected)
+  local tiles,labels=0,0
+  local first
+  for _,o in ipairs(objs) do
+    if not o.hidden then
+      if o.src=='crt.bin' then
+        assert(o.parent==panel and o.clickable==false)
+        assert(o.x%168==0 and o.y%60==0 and o.x<=168 and o.y<=420)
+        tiles=tiles+1
+      elseif o.text then
+        assert(o.parent.parent==panel and o.clickable==false)
+        assert(o.text_color==0x68e668)
+        assert(o.x>=0 and o.x+o.w<=336 and o.y>=0 and o.y+o.text_font*1.35<=480)
+        local offset=labels%4
+        if offset>0 then
+          assert(first.x+offset%2==o.x and first.y+offset//2==o.y and first.w==o.w)
+          assert(first.text==o.text and first.text_font==o.text_font)
+          if offset==3 then first=nil end
+        else first=o end
+        labels=labels+1
+      end
+    end
+  end
+  assert(tiles==expected and not first and labels>0)
+end
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()
+checkTypography(7)
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   assert(not cb.systemStatusBattery)
@@ -56,20 +82,21 @@ if mode~='unavailable' then
   send('healthSleepScore',86)
   assert(writes==before)
   send('healthSleepScore',87)
-  assert(writes==before+1)
+  assert(writes==before+4)
   cb.healthSleepScore(nil,2147483647)
   assert(not has('87/100'))
   tabs[3]()
+  checkTypography(13)
   send('healthStepCount',6842)
-  assert(has('LVL 07') and has('EXPLORER') and has('6842 XP'))
+  assert(has('LVL 07') and has('EXPLORER') and has('842 / 1000 XP') and has('LVL 08'))
   local function at(x,y,s)
     for _,obj in ipairs(objs) do
       if not obj.hidden and obj.x==x and obj.y==y and obj.text==s then return true end
     end
   end
   local function checkQuests(count,step,exercise,explore)
-    assert(at(246,229,count))
-    assert(at(20,254,step) and at(20,296,exercise) and at(20,338,explore))
+    assert(at(246,238,count))
+    assert(at(20,282,step) and at(20,348,exercise) and at(20,414,explore))
   end
   assert(has('DAILY QUESTS'))
   checkQuests('--','--','--','--')
@@ -91,53 +118,95 @@ if mode~='unavailable' then
   send('healthExerciseDuration',0)
   send('healthStepKiloMeter',0)
   checkQuests('0/3','[ ]','[ ]','[ ]')
-  send('healthCalorie',284)
-  assert(has('284 kcal') and has('0.00 km') and has('0 min'))
+  assert(not has('CALORIES') and not has('DISTANCE') and not has('ACTIVE TIME') and not has('STEPS'))
+  local function filled()
+    local count=0
+    for _,obj in ipairs(objs) do
+      if obj.y==168 and obj.h==12 and not obj.hidden and obj.bg_opa==255 then count=count+1 end
+    end
+    return count
+  end
   for _,case in ipairs({{0,1,'ROOKIE'},{2999,3,'ROOKIE'},{3000,4,'WANDERER'},
                        {6000,7,'EXPLORER'},{9000,10,'SURVIVOR'},
                        {14000,15,'VETERAN'},{19000,20,'LEGEND'}}) do
     send('healthStepCount',case[1])
-    assert(has(string.format('LVL %02d',case[2])) and has(case[3]))
+    assert(at(20,119,string.format('LVL %02d',case[2])) and has(case[3]))
+    assert(at(200,189,string.format('LVL %02d',case[2]+1)))
+    assert(has(string.format('%d / 1000 XP',case[1]%1000)))
+    assert(filled()==(case[1]==2999 and 25 or 0))
   end
   cb.healthStepCount(nil,2147483647)
-  assert(at(20,137,'--') and at(202,118,'--') and at(188,148,'--') and at(166,201,'--'))
+  assert(at(20,119,'--') and at(184,127,'--') and at(20,189,'--') and at(200,189,'--'))
+  assert(filled()==0)
   send('healthStepCount',0)
-  assert(has('LVL 01') and has('0 XP'))
-  for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthCalorie','healthExerciseDuration'}) do
+  assert(has('LVL 01') and has('0 / 1000 XP'))
+  for _,key in ipairs({'healthStepCount','healthStepProgress','healthStepKiloMeter','healthExerciseDuration'}) do
     assert(active[key])
   end
-  -- DATA uses the same five fitness sources plus the shared clock.
+  -- DATA uses the four fitness sources plus the shared clock.
   if mode=='full' then
     local expected={timeHour=true,timeMinute=true,healthStepCount=true,
-      healthStepProgress=true,healthStepKiloMeter=true,healthCalorie=true,healthExerciseDuration=true}
+      healthStepProgress=true,healthStepKiloMeter=true,healthExerciseDuration=true}
     for key in pairs(active) do assert(expected[key],key) end
     for key in pairs(expected) do assert(active[key],key) end
   end
   assert(not cb.systemStatusBattery)
   -- Keep the new visible controls below the existing header and inside the screen.
   for _,obj in ipairs(objs) do
-    if not obj.hidden and obj.parent==panel and obj.x and obj.y and obj.w and obj.y>=117 then
+    if not obj.hidden and (obj.text or (obj.parent==panel and not obj.src)) and obj.x and obj.y and obj.w and obj.y>=117 then
       assert(obj.x>=0 and obj.x+obj.w<=336)
       assert(obj.y+(obj.h or obj.text_font*1.35)<=480)
     end
   end
   send('healthStepCount',999999)
-  assert(has('999999'))
+  assert(has('LVL 1000') and has('LVL 1001'))
   if mode=='full' then assert(not active.healthSleepScore) end
   before=writes
   send('healthSleepScore',77)
   assert(writes==before)
   tabs[4]()
+  checkTypography(8)
+  local function solar(rh,rm,sh,sm,scale)
+    cb.weatherCurrentSunRiseHour(nil,rh*scale)
+    cb.weatherCurrentSunRiseMinute(nil,rm*scale)
+    cb.weatherCurrentSunSetHour(nil,sh*scale)
+    cb.weatherCurrentSunSetMinute(nil,sm*scale)
+  end
+  solar(0,0,0,0,256)
+  assert(at(146,367,'--:--') and at(146,417,'--:--'))
+  solar(8,9,16,27,256)
+  assert(at(146,367,'08:09') and at(146,417,'16:27'))
+  solar(7,58,17,3,1)
+  assert(at(146,367,'07:58') and at(146,417,'17:03'))
+  solar(0,0,18,0,256)
+  assert(at(146,367,'00:00') and at(146,417,'18:00'))
+  solar(24,0,17,60,256)
+  assert(at(146,367,'--:--') and at(146,417,'--:--'))
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
   tabs[5]()
+  checkTypography(7)
+  assert(at(183,302,'--:--'))
+  send('appAlarmHour',6)
+  send('appAlarmMinute',5)
+  assert(at(183,302,'06:05'))
+  cb.appAlarmHour(nil,0)
+  cb.appAlarmMinute(nil,0)
+  assert(at(183,302,'00:00'))
+  cb.appAlarmMinute(nil,2147483647)
+  assert(at(183,302,'--:--'))
+  cb.appAlarmHour(nil,7)
+  cb.appAlarmMinute(nil,35)
+  assert(at(183,302,'07:35'))
   send('systemStatusBattery',78)
   assert(has('78%'))
   local function checkLayer(expected)
     local fill=0
     for _,obj in ipairs(objs) do
-      if obj.src then assert(obj.parent==objs[3]) end
-      if obj.text then assert(obj.parent==panel) end
+      if obj.src=='crt.bin' then
+        assert(obj.parent==panel and obj.clickable==false)
+      elseif obj.src then assert(obj.parent==objs[3]) end
+      if obj.text then assert(obj.parent.parent==panel) end
       if obj.y==177 and obj.h==27 and not obj.hidden then
         assert(obj.parent==panel)
         fill=fill+1
@@ -213,6 +282,15 @@ assert(not objs[4].hidden)
 tabs[1]()
 enter()
 assert(has('SECRET TERMINAL') and objs[4].hidden)
+checkTypography(16)
+local centered=0
+for _,o in ipairs(objs) do
+  if o.text and not o.hidden and o.y>=75 then
+    assert(o.text_align==2 and o.w==311 and (o.x==12 or o.x==13))
+    centered=centered+1
+  end
+end
+assert(centered==5*4)
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)
@@ -221,6 +299,7 @@ nap(); assert(has('92.1 MHz') and has('TRANSMISSION 03 / 20'))
 press(1)
 for station=1,5 do
   for n=1,20 do
+    checkTypography(16)
     assert(has(string.format('TRANSMISSION %02d / 20',n)))
     press(2)
   end

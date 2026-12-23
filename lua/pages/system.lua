@@ -1,5 +1,5 @@
 pages[5]=function()
-  local big,bar=text(210,134,102,25),meter(24,177,291,27,18)
+  local big,bar=text(210,132,102,25),meter(24,177,291,27,18)
   observe({"bat"},function()
     local n=val("bat",100)
     big(num(n,"%"))

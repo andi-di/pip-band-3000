@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.4.0 — DATA, typography and always-on display (candidate)
+
+- Reduce dynamic text brightness and lift ENV and SYS lettering without brightening panel backgrounds.
+- Correct alarm key casing, handle integer time fields and suppress paired zero solar times.
+- Center terminal menu labels and reinforce horizontal strokes across all detail screens.
+- Center the AOD clock, align its separators and add a dim green Vault-Tec emblem and wordmark.
+- Strengthen dynamic text and add tiled CRT scanlines across detail screens and the terminal. Align the clock, values, quest rows and terminal controls.
+- Show daily level, rank and XP toward the next level above three spaced quest rows.
+- Remove redundant fitness totals and the DATA calorie subscription. Keep quest targets and rank thresholds unchanged.
+
 ## 4.3.0 — Hidden Terminal (candidate)
 
 - Add triple-SYS entry, a boot animation that ignores extra SYS taps but can be skipped via the content area, five text radio stations and three puzzle difficulties.
