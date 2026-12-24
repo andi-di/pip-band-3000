@@ -226,6 +226,8 @@ if mode~='unavailable' then
     if o.src=="locked.bin" then lock=o end
   end
   assert(touch.clickable and not touch.hidden and lock.hidden)
+  -- Full width between the tab strip and the quest divider.
+  assert(touch.x==0 and touch.w==336 and touch.y==110 and touch.y+touch.h==229)
   local e=touch.events
   e[6](); e[7]()
   if timer then assert(timer.deleted); timer.cb() end

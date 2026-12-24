@@ -3,7 +3,7 @@
 ## 4.7.0 — DATA rank previews (unreleased)
 
 - Replace the fixed portrait with six daily rank figures and one shared lock overlay.
-- Hold for three seconds per preview. Keep live progress and reset on exit or display sleep.
+- Hold anywhere across the full rank area for three seconds per preview. Keep live progress and reset on exit or display sleep.
 - Verify press events, timing, artwork and power use on the band before release.
 
 ## 4.6.0 — STAT walk and app shortcuts (2026-12-24)

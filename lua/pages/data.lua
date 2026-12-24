@@ -38,7 +38,7 @@ local function checkHold()
 end
 local function bindRanks(nextRank)
   if not rankTouch then
-    rankTouch=box(panel,233,119,76,96,0)
+    rankTouch=box(panel,0,theme.tabHeight,theme.width,229-theme.tabHeight,0)
     local e=lv.EVENT
     if not (rankTouch.onevent and e.PRESSED and e.RELEASED and e.PRESS_LOST) then return end
     rankTouch:onevent(e.PRESSED,startHold)
