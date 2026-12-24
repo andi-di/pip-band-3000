@@ -16,6 +16,7 @@ function ScreenStateChangedCB(pre,now,reason)
   if now~="ON" then
     if displaySleeping then return end
     displaySleeping=true
+    if current==1 then setShortcutsHidden(true) end
     sleepStarted=wallTime()
     taps=0
     if current==6 then suspendTerminal() end
@@ -38,13 +39,18 @@ function ScreenStateChangedCB(pre,now,reason)
   if elapsed and elapsed>=resumeWindow then
     home()
   elseif current==6 then
+    setShortcutsHidden(true)
     root:set{h=theme.height}
     root:add_flag(flags.CLICKABLE)
     resumeTerminal()
     panel:clear_flag(flags.HIDDEN)
   else
     local page=current
-    home()
-    if page~=1 then switch(page) end
+    if page==1 then home()
+    else
+      current=1
+      for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
+      switch(page)
+    end
   end
 end

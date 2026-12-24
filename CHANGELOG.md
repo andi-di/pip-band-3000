@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.6.0 — STAT walk and app shortcuts (2026-12-24)
+
+- Extend all five tab hit areas from 82 to 110 pixels without moving the artwork.
+- Match the walk scanlines to the SYS fusion core at native resolution. Update the preview and retain all 21 frames and timing.
+- Link KCAL, BPM, REST and RADS to their apps on STAT only. Keep steps passive.
+- Restore the original terminal menu and remove diagnostic controls.
+- A single restart was reported at the end of some Notify uploads, including RC 1. The cause remains unconfirmed.
+
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 
 - Add seven green contour icons to SPECIAL and keep ten meter segments per attribute.

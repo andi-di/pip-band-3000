@@ -1,4 +1,5 @@
-from struct import unpack_from
+from struct import unpack_from,pack
+from compiler.phosphor import decode
 from compiler.pack import require
 
 def image(raw,multiple):
@@ -33,7 +34,7 @@ def tables(p,h,ranges):
     for k in range(10):
         n,t=unpack_from('<II',p,h+8+8*k)
         if not n: continue
-        require(k in [0,2,3,4,5,7],'unexpected table')
+        require(k in [0,2,3,4,5,7] or (h==168 and k==9 and n==4),'unexpected table')
         ranges.append((t,t+n*16))
         for i in range(n):
             key,zero,start,size=unpack_from('<IIII',p,t+16*i)
@@ -54,7 +55,10 @@ def verify(p,files,cfg):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-1]==5 and 9 not in layers,'internal navigation only')
+            require(len(layers)==23 and layers[-5:]==[5,9,9,9,9] and layers.count(9)==4,
+                    'four STAT shortcuts above Lua')
+            for i,(x,y) in enumerate(((11,155),(253,155),(11,279),(253,279))):
+                require(data[19+i]==pack('<IhhII',(9<<24)|i,x,y,0,0),'STAT icon position')
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
         assets=[]
@@ -72,6 +76,16 @@ def verify(p,files,cfg):
             elif kind==4:
                 target,n,ms,repeats=unpack_from('<IHHI',r)
                 require(sizes[target]==n and n in (21,7) and ms=={21:100,7:143}[n] and not repeats,'animation')
+                refs.add(target)
+            elif kind==9:
+                target=0x2000001
+                actions=((b'calories',0x11330001),(b'hrm',0x10530001),
+                         (b'sleep',0x10c30001),(b'stress',0x10330001))
+                name,code=actions[key-(9<<24)]
+                require(r==pack('<40sIIIHH',name,code,0,target,73,73),'STAT app mapping')
+                sprite=data[target]
+                require(unpack_from('<HH',sprite,4)==(73,73) and
+                        not any(decode(sprite[12:])),'transparent shortcut target')
                 refs.add(target)
             elif kind==5:
                 f=files[len(assets)]

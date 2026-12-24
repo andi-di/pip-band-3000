@@ -58,7 +58,7 @@ end
 local right=0
 for i=1,5 do
   local target=objs[3+i]
-  assert(target.x==right and target.y==0 and target.h==82)
+  assert(target.x==right and target.y==0 and target.h==110)
   right=right+target.w
 end
 assert(right==336)
@@ -88,7 +88,7 @@ local function checkTypography(expected)
   end
   assert(tiles==expected and not first and labels>0)
 end
-assert(panel.hidden and objs[1].h==82)
+assert(panel.hidden and objs[1].h==110)
 tabs[2]()
 checkTypography(7)
 for row=0,6 do
@@ -271,7 +271,7 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 110 or 480)) end
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -290,19 +290,53 @@ for _,previous in ipairs({3,4}) do
 end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 110 or 480)) end
 end
 assert(#objs==count)
+-- Model the direct native anchors separately from their same-size children.
+local anchors,icons={},{}
+local function icon(x,y)
+  local o={hidden=false}
+  function o:get_coords() return {x1=x,y1=y,x2=x+72,y2=y+72} end
+  function o:add_flag(f) assert(f==1); self.hidden=true end
+  function o:clear_flag(f) assert(f==1); self.hidden=false end
+  return o
+end
+for n=1,19 do anchors[n]=icon(0,0) end
+for i,pos in ipairs({{11,155},{253,155},{11,279},{253,279}}) do
+  icons[i]=icon(pos[1],pos[2])
+  anchors[19+i]=icons[i]
+end
+local layer={}
+function layer:get_child_cnt() return #anchors end
+function layer:get_child(i) return anchors[i+1] end
+local host={get_parent=function() return layer end}
+local container={get_parent=function() return host end}
+if mode~="unavailable" then
+  objs[1].get_parent=function() return container end
+end
+local function checkIcons(hidden)
+  for _,o in ipairs(icons) do assert(o.hidden==(hidden and mode~="unavailable")) end
+  assert(not anchors[1].hidden)
+end
+tabs[1]()
+checkIcons(false)
+if mode~="unavailable" then
+  anchors[1]=icon(11,155)
+  tabs[2](); assert(not icons[1].hidden and not anchors[1].hidden and icons[2].hidden)
+  tabs[1](); anchors[1]=icon(0,0)
+  anchors[2],anchors[22]=anchors[22],anchors[2]
+end
 -- Short sleep restores every regular tab, long sleep returns to STAT.
 for n=2,5 do
-  tabs[n]()
+  tabs[n](); checkIcons(true)
   ScreenStateChangedCB('ON','OFF','test')
-  assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
+  assert(panel.hidden and objs[1].h==110 and objs[4].hidden)
   if mode=='full' then assert(not next(active)) end
   localClock="09:0"..n
   simulatedTime=simulatedTime+4
   tabs[1]() -- A delayed tap cannot change the remembered page.
-  ScreenStateChangedCB('OFF','ON','test')
+  ScreenStateChangedCB('OFF','ON','test'); checkIcons(true)
   assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
   checkAwake()
   assert(has(localClock))
@@ -314,13 +348,13 @@ for n=2,5 do
   simulatedTime=simulatedTime+3
   ScreenStateChangedCB('OFF','AOD','test')
   simulatedTime=simulatedTime+2
-  ScreenStateChangedCB('AOD','ON','test')
-  assert(panel.hidden and not objs[4].hidden and objs[1].h==82)
+  ScreenStateChangedCB('AOD','ON','test'); checkIcons(false)
+  assert(panel.hidden and not objs[4].hidden and objs[1].h==110)
 end
-ScreenStateChangedCB('ON','OFF','test')
+ScreenStateChangedCB('ON','OFF','test'); checkIcons(true)
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
-assert(panel.hidden and objs[1].h==82)
+assert(panel.hidden and objs[1].h==110)
 checkAwake()
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
@@ -331,7 +365,7 @@ local function press(n)
 end
 local function nap()
   ScreenStateChangedCB('ON','OFF','test')
-  assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
+  assert(panel.hidden and objs[1].h==110 and not objs[1].clickable)
   if mode=='full' then assert(not next(active)) end
   -- Repeated sleep callbacks and delayed touch events must be harmless.
   simulatedTime=simulatedTime+2
@@ -344,7 +378,7 @@ local function nap()
   assert(objs[4].hidden)
 end
 local function enter()
-  tabs[5](); tabs[5](); tabs[5]()
+  tabs[5](); tabs[5](); tabs[5](); checkIcons(true)
 end
 tabs[5](); tabs[5](); tabs[4](); tabs[5]()
 assert(not objs[4].hidden)
@@ -409,13 +443,20 @@ local function tapAt(x,y)
     if o.tap and o.clickable and not o.hidden and o.x<=x and x<o.x+o.w
       and o.y<=y and y<o.y+o.h then
       o.tap()
-      return
+      return o
     end
   end
 end
-enter()
+-- The bottom row is inside each tab. The next row has no tab action.
+for i,x in ipairs({34,111,186,245,304}) do
+  assert(tapAt(x,109)==objs[3+i])
+  assert(not tapAt(x,110))
+  checkIcons(i~=1)
+end
+tapAt(34,109)
+for i=1,3 do tapAt(300,109) end
 -- Extra SYS taps at the same coordinates cannot hit the boot skip control.
-tapAt(300,41); tapAt(300,81); tabs[5]()
+tapAt(300,41); tapAt(300,81); tapAt(300,109); tabs[5]()
 assert(has('PIP-BAND INDUSTRIES') and not has('SECRET TERMINAL'))
 assert(not anim.stopped)
 anim.exec_cb(panel,11)
@@ -428,7 +469,7 @@ ScreenStateChangedCB('OFF','ON','test')
 assert(has('SECRET TERMINAL') and not panel.hidden)
 press(4)
 enter()
-tapAt(168,240)
+tapAt(168,110)
 assert(has('SECRET TERMINAL') and anim.stopped)
 press(4)
 enter()

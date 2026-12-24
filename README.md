@@ -10,6 +10,19 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
 
+## STAT shortcuts
+
+KCAL opens activity, BPM opens heart rate, REST opens sleep and RADS opens
+stress. The step count remains read-only. Each icon has a 73 by 73 target.
+Lua resolves direct native anchors by bounds three parent levels up and
+hides them on detail pages, in the terminal and during sleep. It skips
+ambiguous matches and unexpected layouts. The native hierarchy is firmware
+dependent. All four shortcuts were confirmed on the Smart Band 9 Pro.
+
+The five invisible tab targets cover rows 0 through 109. The first native
+shortcuts start at row 155. The terminal boot animation ignores repeated
+SYS taps inside the tab area.
+
 ## Hidden terminal (4.3.0)
 
 Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap below the original tab strip to skip the one-shot animation; extra SYS taps do not skip it. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, all Lua touch targets and the panel are hidden and data subscriptions pause when supported. Waking after less than five seconds restores the current tab or terminal screen, radio message, puzzle and unlocked file while the Lua session remains loaded. A sleep of five seconds or longer returns to STAT and ends the terminal session. An interrupted boot is skipped on short wake. If the firmware clock is unavailable or moves backwards, the previous page is retained. EXIT returns to SYS. No new timers or display timeout changes.
@@ -38,11 +51,11 @@ The build combines the Lua modules, compiles the result, simulates menu interact
 
 For a candidate build, run `python3 build.py --rc 1`. The output is named with the `-rc.1` suffix and can be tested before merging. New releases use major.minor.patch versioning; the 4.0 artifact name and header are retained for reproducibility. GitHub Actions runs the metadata tests, builds and compares the output twice, then uploads one verified BIN.
 
-Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the absence of native app actions. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
+Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the four STAT action records. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
 
 ## Device verification
 
-Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 detail layout and layering were accepted on the device. The native shortcut experiments were not reliable. Version 4.0 passed host-side checks; installation and operation of this specific binary still require a device test. The 4.1.0 quest layout also requires owner device acceptance. The simulations do not measure battery life or reproduce the firmware touch dispatcher.
+Target: Xiaomi Smart Band 9 Pro, firmware 2.1.59, Notify for Xiaomi. The M3.6 detail layout and layering were accepted on the device. Early native shortcut experiments were unreliable before the RC 10 visibility test. Version 4.0 passed host-side checks; installation and operation of this specific binary still require a device test. The 4.1.0 quest layout also requires owner device acceptance. The simulations do not measure battery life or reproduce the firmware touch dispatcher.
 
 ## Detail typography (4.4.0 candidate)
 
@@ -61,9 +74,9 @@ SYS and the terminal display the base version from config.json, including during
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- Fitness values are read-only. Outside the hidden terminal only the five navigation tabs handle taps.
+- Fitness values are read-only.
 - The native AOD keeps live time and date with a centered colon and a static dim green Vault-Tec emblem and wordmark. Check power use on the band as the logo lights additional pixels. No new runtime timers are added.
-- One green phosphor theme is used throughout. There is no style configuration or external app shortcut.
+- One green phosphor theme is used throughout. There is no style configuration.
 
 ## Architecture
 

@@ -1,6 +1,6 @@
 """Build the two-screen 9 Pro container from editable layouts and native resources."""
 import json
-from compiler.phosphor import native_image
+from compiler.phosphor import native_image,encode
 from pathlib import Path
 from struct import pack,pack_into
 
@@ -34,6 +34,27 @@ def native(name):
         tables[k].append(raw)
     return tables
 
+# STAT icon centers, with one shared transparent hit image. Steps are read-only.
+SHORTCUTS = (
+    (b'calories', 0x11330001, 11, 155),
+    (b'hrm',      0x10530001, 253, 155),
+    (b'sleep',    0x10c30001, 11, 279),
+    (b'stress',   0x10330001, 253, 279),
+)
+SIDE = 73
+
+def lua_shortcuts():
+    coords = ','.join('{%d,%d}' % (x,y) for _,_,x,y in SHORTCUTS)
+    return 'local shortcutSide,shortcutOrigins=%d,{%s}\n' % (SIDE,coords)
+
+def add_shortcuts(tables):
+    sprite=encode(bytes(1024+SIDE*SIDE))
+    image_id=(2<<24)|len(tables[2])
+    tables[2].append(pack('<BBBBHHI',16,4,0,0,SIDE,SIDE,len(sprite))+sprite)
+    for index,(name,code,x,y) in enumerate(SHORTCUTS):
+        tables[9].append(pack('<40sIIIHH',name,code,0,image_id,SIDE,SIDE))
+        tables[0].append(pack('<IhhII',(9<<24)|index,x,y,0,0))
+
 def build(cfg,assets):
     data=bytearray(344)
     data[:8]=bytes.fromhex('5aa5341200000100')
@@ -49,13 +70,14 @@ def build(cfg,assets):
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
             tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
+            add_shortcuts(tables)
         h=168+88*screen
         loc=[]
         for k,records in enumerate(tables):
             loc.append(len(data))
             pack_into('<II',data,h+8+8*k,len(records),len(data))
             data.extend(bytes(16*len(records)))
-        for k in (0,7,4,5,2,3):
+        for k in (0,7,4,5,2,3,9):
             if k==2 and not screen:
                 for pos in (32,h+4):
                     pack_into('<I',data,pos,len(data))
