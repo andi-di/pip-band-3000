@@ -1,8 +1,8 @@
 # Pip-Band 3000
 
-## 4.6.0 RC 5 device trial
+## 4.6.0 RC 6 device trial
 
-STAT dots above BPM indicate the Lua host probe result. One means unavailable or error, two means the change could not be verified, three means already non-clickable, four means the clickable flag was cleared and verified. Only the device can confirm native dispatch.
+STAT dots above BPM indicate the Lua host probe result. One means unavailable or error, two means the clear call returned without readable state, three means already non-clickable, four means the clickable flag was cleared and verified, five means still clickable. With no readable state the trial explicitly enables host clicks on exit. Only the device can confirm native dispatch.
 
 Tap BPM on STAT to test the native heart-rate action. On detail tabs a tap there should toggle a green bar without launching the app. In the terminal only its own controls should respond. The other four STAT targets only toggle indicators. Check return from the app and sleep/wake. Native dispatch requires hardware validation.
 

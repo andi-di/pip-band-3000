@@ -5,21 +5,27 @@ local displaySleeping=false
 -- BPM uses a native action. Leave that region free of Lua targets.
 local zones,marker,selected={}
 local guard
--- Inspect only the immediate Lua container. Never change the screen or an
--- unverified flag. Restore the original clickable state when leaving STAT.
+-- Only touch the immediate container, never the screen. On write-only
+-- bindings explicitly enable the container again when leaving STAT.
 local dots,changedHost={}
+local function clickable(host)
+  if not host.has_flag then return nil end
+  local value=host:has_flag(flags.CLICKABLE)
+  if value==true or value==1 then return true end
+  if value==false or value==0 then return false end
+end
 local function probeHost()
   local host=root:get_parent()
   if not host or host==root or not host:get_parent() then return 1 end
   if root.get_screen and host==root:get_screen() then return 1 end
-  if not host.has_flag then return 2 end
-  local enabled=host:has_flag(flags.CLICKABLE)
-  if enabled==false then return 3 end
-  if enabled~=true or not host.add_flag or not host.clear_flag then return 2 end
+  if clickable(host)==false then return 3 end
+  if not host.add_flag or not host.clear_flag then return 1 end
   changedHost=host
   host:clear_flag(flags.CLICKABLE)
-  if host:has_flag(flags.CLICKABLE)==false then return 4 end
-  return 2
+  local after=clickable(host)
+  if after==nil then return 2 end
+  if after then return 5 end
+  return 4
 end
 local function hostStatus(on)
   local count=0
@@ -96,7 +102,7 @@ local function mountZones()
   end
   if guard.onClicked then guard:onClicked(confirm)
   else guard:onevent(lv.EVENT.SHORT_CLICKED,confirm) end
-  for i=1,4 do dots[i]=box(nil,266+(i-1)*12,134,7,7,255,theme.color) end
+  for i=1,5 do dots[i]=box(nil,261+(i-1)*12,134,7,7,255,theme.color) end
   showZones(true)
 end
 local function leaveTerminal()

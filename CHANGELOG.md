@@ -2,6 +2,7 @@
 
 ## 4.6.0 — STAT walk and touch trial (candidate)
 
+- RC 6 tries clearing the Lua host click flag even without a getter. RC 5 showed two dots and blocked STAT BPM.
 - RC 5 checks the immediate Lua host after RC 4 still blocked BPM. Restore its clickable flag on exit when changed.
 - RC 4 limits the STAT root to the tab strip and places four independent targets outside BPM. RC 3 showed the SPECIAL marker but blocked the STAT launch.
 - RC 3 moves BPM below Lua and adds a visible detail-page tap probe after RC 2 also launched on SPECIAL.

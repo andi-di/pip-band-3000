@@ -82,8 +82,8 @@ local function checkGuard(active)
 end
 local function checkZones(on)
   local count=on and ({full=4,basic=2,unavailable=1})[mode] or 0
-  for i=1,4 do assert(objs[14+i].hidden==(i>count)) end
-  assert(host.clickable==(not on or mode~="full"))
+  for i=1,5 do assert(objs[14+i].hidden==(i>count)) end
+  assert(host.clickable==(not on or mode=="unavailable"))
   if on then
     for _,obj in ipairs(objs) do
       if not obj.parent and not obj.hidden then
@@ -108,7 +108,14 @@ local function checkZones(on)
 end
 checkZones(true)
 if mode=="full" then
-  tabs[2](); host.clickable=false; tabs[1]()
+  tabs[2]()
+  local clear,read=host.clear_flag,host.has_flag
+  host.clear_flag=function() end
+  tabs[1](); assert(not objs[19].hidden and host.clickable)
+  tabs[2](); host.clear_flag=clear
+  host.has_flag=function(self) return self.clickable and 1 or 0 end
+  tabs[1](); checkZones(true)
+  tabs[2](); host.has_flag=read; host.clickable=false; tabs[1]()
   assert(not objs[17].hidden and objs[18].hidden)
   tabs[2](); assert(not host.clickable); host.clickable=true; tabs[1]()
 end
