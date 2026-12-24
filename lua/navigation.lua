@@ -2,6 +2,47 @@ local current,taps=1,0
 local buttons={}
 local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
 local displaySleeping=false
+-- Temporary device probe. Keep native action records out of the watch face.
+local zones,marker,selected={}
+local function showZones(on)
+  selected=nil
+  marker:add_flag(flags.HIDDEN)
+  for _,target in ipairs(zones) do
+    if on then
+      target:clear_flag(flags.HIDDEN)
+      target:add_flag(flags.CLICKABLE)
+    else
+      target:clear_flag(flags.CLICKABLE)
+      target:add_flag(flags.HIDDEN)
+    end
+  end
+end
+local function mountZones()
+  marker=box(root,0,0,56,4,255,theme.color)
+  local function zone(x,y,w,h)
+    local target=box(root,x,y,w,h,0)
+    zones[#zones+1]=target
+    local function tap()
+      if displaySleeping or current~=1 then return end
+      if selected==target then
+        selected=nil
+        marker:add_flag(flags.HIDDEN)
+      else
+        selected=target
+        marker:set{x=x+(w-56)//2,y=y+h-5}
+        marker:clear_flag(flags.HIDDEN)
+      end
+    end
+    if target.onClicked then target:onClicked(tap)
+    else target:onevent(lv.EVENT.SHORT_CLICKED,tap) end
+  end
+  zone(0,142,94,115)    -- Calories
+  zone(242,142,94,115)  -- Heart rate
+  zone(0,266,94,115)    -- Sleep
+  zone(242,266,94,115)  -- Stress
+  zone(94,375,148,48)   -- Steps
+  showZones(true)
+end
 local function leaveTerminal()
   taps=0
   if current==6 then
@@ -16,11 +57,13 @@ local function home()
   watchers={}
   current=1
   root:clear_flag(flags.CLICKABLE)
-  root:set{h=theme.tabHeight}
+  root:set{h=theme.height}
+  showZones(true)
 end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
+  showZones(false)
   panel:add_flag(flags.HIDDEN)
   root:set{h=theme.height}
   root:add_flag(flags.CLICKABLE)
@@ -57,4 +100,5 @@ local function mount()
     if button.onClicked then button:onClicked(tap)
     else button:onevent(lv.EVENT.SHORT_CLICKED,tap) end
   end
+  mountZones()
 end

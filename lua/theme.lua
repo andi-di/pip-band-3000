@@ -20,8 +20,8 @@ local function box(parent,x,y,w,h,opacity,color)
   obj:clear_flag(flags.CLICKABLE)
   return obj
 end
-local root=box(nil,0,0,theme.width,theme.tabHeight,0)
--- The transparent header must not claim touches in the native STAT area.
+local root=box(nil,0,0,theme.width,theme.height,0)
+-- Only explicit controls should receive taps on STAT.
 root:clear_flag(flags.EVENT_BUBBLE)
 local panel=box(root,0,0,theme.width,theme.height,255)
 panel:add_flag(flags.CLICKABLE)

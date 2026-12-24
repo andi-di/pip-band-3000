@@ -16,6 +16,7 @@ function ScreenStateChangedCB(pre,now,reason)
   if now~="ON" then
     if displaySleeping then return end
     displaySleeping=true
+    showZones(false)
     sleepStarted=wallTime()
     taps=0
     if current==6 then suspendTerminal() end

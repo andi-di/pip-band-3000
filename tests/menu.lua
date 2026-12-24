@@ -39,7 +39,7 @@ local function has(s)
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
-assert(#tabs==5)
+assert(#tabs==10)
 local function checkAwake()
   if mode=='unavailable' then assert(not next(cb)); return end
   local count=0
@@ -63,6 +63,24 @@ for i=1,5 do
 end
 assert(right==336)
 local panel=objs[2]
+local indicator=objs[9]
+local function checkZones(on)
+  assert(indicator.hidden)
+  for n=1,5 do
+    local zone=objs[9+n]
+    assert(zone.clickable==on and (not zone.hidden)==on)
+    zone.tap()
+    if on then
+      assert(not indicator.hidden and indicator.x==zone.x+(zone.w-56)//2)
+      assert(indicator.y==zone.y+zone.h-5)
+      zone.tap()
+    end
+    assert(indicator.hidden)
+  end
+end
+checkZones(true)
+tabs[6]()
+assert(not indicator.hidden)
 local function checkTypography(expected)
   local tiles,labels=0,0
   local first
@@ -88,7 +106,7 @@ local function checkTypography(expected)
   end
   assert(tiles==expected and not first and labels>0)
 end
-assert(panel.hidden and objs[1].h==82)
+assert(panel.hidden and objs[1].h==480)
 tabs[2]()
 checkTypography(7)
 for row=0,6 do
@@ -271,7 +289,7 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n](); checkZones(n==1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -290,7 +308,7 @@ for _,previous in ipairs({3,4}) do
 end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
 end
 assert(#objs==count)
 -- Short sleep restores every regular tab, long sleep returns to STAT.
@@ -298,6 +316,7 @@ for n=2,5 do
   tabs[n]()
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
+  checkZones(false)
   if mode=='full' then assert(not next(active)) end
   localClock="09:0"..n
   simulatedTime=simulatedTime+4
@@ -315,21 +334,22 @@ for n=2,5 do
   ScreenStateChangedCB('OFF','AOD','test')
   simulatedTime=simulatedTime+2
   ScreenStateChangedCB('AOD','ON','test')
-  assert(panel.hidden and not objs[4].hidden and objs[1].h==82)
+  assert(panel.hidden and not objs[4].hidden and objs[1].h==480)
 end
 ScreenStateChangedCB('ON','OFF','test')
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
-assert(panel.hidden and objs[1].h==82)
+assert(panel.hidden and objs[1].h==480)
 checkAwake()
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
 -- Terminal controls are allocated lazily after the five standard tabs.
 local function press(n)
-  assert(tabs[5+n])
-  tabs[5+n]()
+  assert(tabs[10+n])
+  tabs[10+n]()
 end
 local function nap()
+  checkZones(false)
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
   if mode=='full' then assert(not next(active)) end

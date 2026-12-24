@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.6.0 — STAT walk and touch trial (candidate)
+
+- Refresh the native walk and preview while retaining the 21-frame cycle.
+- RC 1 tests five STAT-only tap zones with a toggle indicator. No app launches.
+
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 
 - Add seven green contour icons to SPECIAL and keep ten meter segments per attribute.
