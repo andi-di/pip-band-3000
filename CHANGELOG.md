@@ -1,10 +1,11 @@
 # Changelog
 
-## 4.6.0 — STAT walk and native target inspection (candidate)
+## 4.6.0 — STAT walk and app shortcuts (candidate)
 
-- Update the walk and preview while retaining all 21 native frames and timing.
-- Keep the four other STAT areas passive and add one temporary BPM target.
-- Replace the event test with a bounded read-only object tree scan.
+- Extend all five tab hit areas from 82 to 110 pixels without moving the artwork.
+- Match the walk scanlines to the SYS fusion core at native resolution. Update the preview and retain all 21 frames and timing.
+- Link KCAL, BPM, REST and RADS to their apps on STAT only. Keep steps passive.
+- Restore the original terminal menu and remove diagnostic controls.
 
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 

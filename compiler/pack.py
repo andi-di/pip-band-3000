@@ -34,15 +34,26 @@ def native(name):
         tables[k].append(raw)
     return tables
 
-def add_heart_rate_trial(tables):
-    # Square bounds avoid device-specific width/height ordering. Keep the
-    # transparent target inside the BPM column and below the Lua anchor.
-    side=73
-    sprite=encode(bytes(1024+side*side))
+# STAT icon centers, with one shared transparent hit image. Steps are read-only.
+SHORTCUTS = (
+    (b'calories', 0x11330001, 11, 155),
+    (b'hrm',      0x10530001, 253, 155),
+    (b'sleep',    0x10c30001, 11, 279),
+    (b'stress',   0x10330001, 253, 279),
+)
+SIDE = 73
+
+def lua_shortcuts():
+    coords = ','.join('{%d,%d}' % (x,y) for _,_,x,y in SHORTCUTS)
+    return 'local shortcutSide,shortcutOrigins=%d,{%s}\n' % (SIDE,coords)
+
+def add_shortcuts(tables):
+    sprite=encode(bytes(1024+SIDE*SIDE))
     image_id=(2<<24)|len(tables[2])
-    tables[2].append(pack('<BBBBHHI',16,4,0,0,side,side,len(sprite))+sprite)
-    tables[9].append(pack('<40sIIIHH',b'hrm',0x10530001,0,image_id,side,side))
-    tables[0].append(pack('<IhhII',9<<24,253,155,0,0))
+    tables[2].append(pack('<BBBBHHI',16,4,0,0,SIDE,SIDE,len(sprite))+sprite)
+    for index,(name,code,x,y) in enumerate(SHORTCUTS):
+        tables[9].append(pack('<40sIIIHH',name,code,0,image_id,SIDE,SIDE))
+        tables[0].append(pack('<IhhII',(9<<24)|index,x,y,0,0))
 
 def build(cfg,assets):
     data=bytearray(344)
@@ -58,8 +69,8 @@ def build(cfg,assets):
         tables=native(name)
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
-            add_heart_rate_trial(tables)
             tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
+            add_shortcuts(tables)
         h=168+88*screen
         loc=[]
         for k,records in enumerate(tables):

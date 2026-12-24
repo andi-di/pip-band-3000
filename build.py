@@ -45,7 +45,7 @@ pack.require(len({p.name for p in source_files})==len(source_files),'duplicate L
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
 sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']
 version=load_config()["version"]
-source=phosphor.lua_colors()+f'local osVersion="{version}"\n'+'local backgrounds={'+','.join(backgrounds)+'}\n'
+source=phosphor.lua_colors()+pack.lua_shortcuts()+f'local osVersion="{version}"\n'+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
 (out/'main.lua').write_text(source)

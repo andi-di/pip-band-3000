@@ -1,6 +1,6 @@
 local theme = {
   color=phosphor.primary, secondary=phosphor.secondary, background=phosphor.background, font="MiSans-Regular",
-  width=336, height=480, tabs={0,69,154,219,272,336}, tabHeight=82,
+  width=336, height=480, tabs={0,69,154,219,272,336}, tabHeight=110,
   levelSteps=1000, distanceMax=10
 }
 local lv = require("lvgl")

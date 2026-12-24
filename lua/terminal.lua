@@ -74,101 +74,17 @@ local function paragraph(y,s)
   end
   line(y,row,17)
 end
--- Walk sibling subtrees outside our own Lua root. Never write to native objects.
-local function treeTest()
-  begin("BPM TREE")
-  local function read(obj,name,arg)
-    local ok,v=pcall(function()
-      local fn=obj[name]
-      if type(fn)~="function" then return nil end
-      if arg~=nil then return fn(obj,arg) end
-      return fn(obj)
-    end)
-    if ok then return v end
-  end
-  local function bounds(obj)
-    local a,b,c,d=obj:get_coords()
-    if type(a)=="table" then
-      if a.x1 then a,b,c,d=a.x1,a.y1,a.x2,a.y2
-      elseif a.x then return a.x,a.y,a.w or a.width,a.h or a.height
-      else a,b,c,d=a[1],a[2],a[3],a[4] end
-    end
-    return a,b,c-a+1,d-b+1
-  end
-  local levels,nodes,geo,size,pos,hits,missing=0,0,0,0,0,0,0
-  local seen,counts={[root]=true},{}
-  local path,limited="--",false
-  local budget=128
-  local function visit(obj,at,depth)
-    if seen[obj] then return end
-    seen[obj]=true
-    if depth>0 then
-      nodes=nodes+1
-      local ok,x,y,w,h=pcall(bounds,obj)
-      if not ok then
-        x,y=read(obj,"get_x"),read(obj,"get_y")
-        w,h=read(obj,"get_width"),read(obj,"get_height")
-      end
-      if type(x)=="number" and type(y)=="number" and
-         type(w)=="number" and type(h)=="number" then geo=geo+1 end
-      local sameSize=w==73 and h==73
-      local samePos=x==253 and y==155
-      if sameSize then size=size+1 end
-      if samePos then pos=pos+1 end
-      if sameSize and samePos then
-        hits=hits+1
-        if hits==1 then path=at end
-      end
-    end
-    local n=read(obj,"get_child_cnt") or read(obj,"get_child_count")
-    if type(n)~="number" or n<0 then missing=missing+1; return end
-    if depth==0 then counts[levels]=tostring(n) end
-    if depth>=5 and n>0 then limited=true; return end
-    for i=0,n-1 do
-      if budget==0 then limited=true; return end
-      budget=budget-1
-      local child=read(obj,"get_child",i)
-      if child then visit(child,at.."."..i,depth+1)
-      else missing=missing+1 end
-    end
-  end
-  local parent=read(root,"get_parent")
-  while parent and not seen[parent] and levels<6 and budget>0 do
-    levels=levels+1
-    counts[levels]="?"
-    visit(parent,"L"..levels,0)
-    parent=read(parent,"get_parent")
-  end
-  if parent and not seen[parent] then limited=true end
-  local screen=read(root,"get_screen")
-  if screen and not seen[screen] and budget>0 then
-    levels=levels+1
-    counts[levels]="?"
-    visit(screen,"S",0)
-  end
-  line(78,"LEVELS   "..levels.."    NODES   "..nodes)
-  line(116,"KIDS   "..table.concat(counts,"/"),16)
-  line(154,"GEO   "..geo.."    ERR   "..missing)
-  line(192,"SIZE   "..size.."    POS   "..pos)
-  line(230,"BPM MATCH   "..hits,21)
-  line(275,"PATH   "..path,16)
-  line(315,limited and "LIMIT REACHED" or
-    ((levels==0 or missing>0 or geo<nodes) and "PARTIAL" or "SCAN DONE"))
-  key(12,350,312,51,"[ SCAN AGAIN ]",treeTest)
-  back(menu)
-end
 menu=function()
   begin("PIP-BAND OS")
   text(228,21,89,21,right)(osVersion)
   text(12,75,312,18,center)("SECRET TERMINAL")
-  key(12,108,312,68,"[01] WASTELAND RADIO",radio)
-  key(12,181,312,68,"[02] TERMINAL HACKING",difficulty)
-  key(12,254,312,68,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
+  key(12,112,312,82,"[01] WASTELAND RADIO",radio)
+  key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
+  key(12,288,312,82,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
   key(12,407,312,62,"[ EXIT ]",function()
     leaveTerminal()
     switch(5)
   end)
-  key(12,327,312,68,"[04] BPM TREE",treeTest)
 end
 radio=function()
   begin("WASTELAND RADIO")
