@@ -1,10 +1,10 @@
 # Changelog
 
-## 4.6.0 — STAT walk and terminal inventory (candidate)
+## 4.6.0 — STAT walk and terminal event test (candidate)
 
 - Update the walk and preview while retaining all 21 native frames and timing.
 - Remove experimental STAT touch targets, host changes, indicators and native shortcuts.
-- Add a temporary read-only Lua inventory inside the hidden terminal.
+- Replace the inventory with a terminal-only LVGL event forwarding test.
 
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 

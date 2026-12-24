@@ -74,71 +74,76 @@ local function paragraph(y,s)
   end
   line(y,row,17)
 end
--- Read public names only. Do not load modules, invoke exports or display values.
-local function runtimeInfo()
-  local groups={{"HINTS"},{"MODULES"},{"API"}}
-  local function collect()
-    local seen={}
-    local function add(index,name)
-      local rows=groups[index]
-      local id=index..":"..name
-      if seen[id] then return end
-      if #rows>=161 then rows[161]="[ LIMIT REACHED ]"; return end
-      seen[id]=true
-      rows[#rows+1]=name
-    end
-    local function inspect(name,mod)
-      local function record(label,kind)
-        local lower=string.lower(label)
-        for _,word in ipairs({"launch","open","jump","heart","app","activity","navigator","start","route","intent","shortcut"}) do
-          if string.find(lower,word,1,true) then add(1,label); break end
-        end
-        add(kind,label)
-      end
-      if name~="" then record(name,2) end
-      if type(mod)~="table" or (mod==_G and name~="") then return end
-      for k,v in next,mod do
-        if type(k)=="string" and type(v)=="function" then
-          record(name=="" and k or name.."."..k,3)
-        end
-      end
-    end
-    inspect("",_G or _ENV)
-    inspect("lvgl",lv)
-    if available then inspect("dataman",dm) end
-    local pkg=package or {}
-    for name in next,pkg.preload or {} do
-      if type(name)=="string" then inspect(name,nil) end
-    end
-    for name,mod in next,pkg.loaded or {} do
-      if type(name)=="string" then inspect(name,mod) end
-    end
-    for name,mod in next,_G or _ENV do
-      if type(name)=="string" and type(mod)=="table" and name~="_G" then
-        inspect(name,mod)
-      end
+-- Only dispatch to a button owned by this terminal. Inspect the host read-only.
+local function eventTest()
+  begin("EVENT TEST")
+  local function field(obj,k)
+    local ok,v=pcall(function() return obj[k] end)
+    if ok and type(v)=="function" then return v end
+  end
+  local function read(obj,name)
+    local fn=field(obj,name)
+    if fn then
+      local ok,v=pcall(fn,obj)
+      if ok then return v end
     end
   end
-  local ok=pcall(collect)
-  local section,page=1,1
-  local function draw()
-    local rows=groups[section]
-    local pages=math.max(1,math.ceil((#rows-1)/8))
-    begin(string.format("%s %d/%d%s",rows[1],page,pages,ok and "" or " PARTIAL"))
-    if #rows==1 then line(80,"[ NO VISIBLE NAMES ]",16) end
-    for i=1,8 do
-      local name=rows[1+(page-1)*8+i]
-      if name then
-        if #name>28 then name=name:sub(1,11)..".."..name:sub(-15) end
-        line(72+(i-1)*32,name,15)
+  local function sender(obj)
+    for _,k in ipairs({"send_event","event_send","sendEvent"}) do
+      local fn=field(obj,k)
+      if fn then return fn,k end
+    end
+  end
+  local host=read(root,"get_parent")
+  local count=read(host,"get_child_cnt") or read(host,"get_child_count")
+  local _,hostSend=sender(host)
+  line(76,"HOST SEND   "..(hostSend or "--"),16)
+  line(108,"CHILDREN   "..(type(count)=="number" and tostring(count) or "--")..
+    "   GET   "..(field(host,"get_child") and "YES" or "NO"),16)
+  -- Include additional method names even when they are not safe to invoke.
+  local function extra(obj)
+    local names={}
+    local mt=getmetatable(obj)
+    local function scan(t)
+      if type(t)~="table" then return end
+      for k,v in next,t do
+        if type(k)=="string" and type(v)=="function" and
+          (k:lower():find("event") or k:lower():find("click") or k:lower():find("trigger")) and
+          k~="onClicked" and k~="onevent" then names[#names+1]=k end
       end
     end
-    key(9,340,104,61,"[ PREV ]",function() page=(page-2)%pages+1; draw() end)
-    key(116,340,104,61,"[ NEXT ]",function() page=page%pages+1; draw() end)
-    key(223,340,104,61,"[ LIST ]",function() section=section%3+1; page=1; draw() end)
-    back(menu)
+    scan(mt)
+    if type(mt)=="table" then scan(rawget(mt,"__index")) end
+    return table.concat(names," "):sub(1,24)
   end
-  draw()
+  local ok,names=pcall(extra,root)
+  line(140,"OBJ   "..(ok and names~="" and names or "--"),15)
+  local status=text(12,245,312,20,center)
+  local target,armed,hits=nil,false,0
+  local function run()
+    local send=sender(target)
+    if not send then status("NO SEND METHOD"); return end
+    local events=lv.EVENT or {}
+    local event=events[target.onClicked and "CLICKED" or "SHORT_CLICKED"]
+    if not event then status("NO EVENT CODE"); return end
+    hits,armed=0,true
+    local sent=pcall(send,target,event,nil)
+    armed=false
+    if not sent then status("SEND ERROR")
+    elseif hits==1 then status("PASS / 1 HIT")
+    elseif hits==0 then status("NO CALLBACK")
+    else status("MULTIPLE HITS") end
+  end
+  key(12,301,150,76,"[ SEND ]",run)
+  key(174,301,150,76,"[ TARGET ]",function()
+    if armed then hits=hits+1 else status("DIRECT TAP") end
+  end)
+  target=controls[used].obj
+  local _,method=sender(target)
+  line(177,"TARGET   "..(method or "--"),16)
+  line(209,"EVENT   "..(target.onClicked and "CLICKED" or "SHORT_CLICKED"),16)
+  status("READY")
+  back(menu)
 end
 menu=function()
   begin("PIP-BAND OS")
@@ -151,7 +156,7 @@ menu=function()
     leaveTerminal()
     switch(5)
   end)
-  key(12,327,312,68,"[04] LUA INFO",runtimeInfo)
+  key(12,327,312,68,"[04] EVENT TEST",eventTest)
 end
 radio=function()
   begin("WASTELAND RADIO")

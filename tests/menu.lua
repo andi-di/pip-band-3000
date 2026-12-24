@@ -6,6 +6,11 @@ os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
+  if mode=="full" then
+    function o:send_event(code) assert(code==6); self.tap() end
+  elseif mode=="basic" then
+    function o:event_send(code) assert(code==5); self.tap() end
+  end
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -20,7 +25,7 @@ local function new(parent,o)
   table.insert(objs,o)
   return o
 end
-package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(_,s)return s end}
+package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5,CLICKED=6},Image=new,Label=new,Font=function(_,s)return s end}
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
@@ -359,20 +364,24 @@ for _,o in ipairs(objs) do
     centered=centered+1
   end
 end
-assert(centered==6*4 and has('[04] LUA INFO'))
-local called=false
-local function trap() called=true end
-package.preload.testlaunch=trap
-package.loaded.testnav={openApp=trap,private="hidden value"}
-press(5)
-assert(has('testlaunch') and has('testnav.openApp') and not has('hidden value'))
-nap(); assert(has('testnav.openApp'))
-press(3); assert(has('[ LIST ]'))
-press(3); press(2); press(1); press(3)
-assert(has('testnav.openApp') and not called)
-press(4)
-package.loaded.testnav=nil
-package.preload.testlaunch=nil
+assert(centered==6*4 and has('[04] EVENT TEST'))
+press(5); assert(has('READY'))
+press(2); assert(has('DIRECT TAP'))
+nap(); press(1)
+assert(has(mode=="unavailable" and 'NO SEND METHOD' or 'PASS / 1 HIT'))
+if mode=="full" then
+  local target
+  for _,o in ipairs(objs) do if o.tap==tabs[7] then target=o end end
+  local original=target.send_event
+  target.send_event=function() end
+  press(1); assert(has('NO CALLBACK'))
+  target.send_event=function() error("unsupported") end
+  press(1); assert(has('SEND ERROR'))
+  target.send_event=function(self) self.tap(); self.tap() end
+  press(1); assert(has('MULTIPLE HITS'))
+  target.send_event=original
+end
+press(3)
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)

@@ -10,14 +10,13 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
 
-## RC 7 runtime inventory
+## RC 8 terminal event test
 
-Tap SYS three times and choose [04] LUA INFO. HINTS filters visible names for possible
-navigation or app APIs. LIST cycles through HINTS, MODULES and API. PREV and NEXT
-page through a snapshot. BACK releases the snapshot. Long names are abbreviated.
-The inventory reads global names and available loaded and preloaded module tables
-without invoking their entries. It cannot identify unregistered firmware APIs.
-No native shortcuts or STAT touch probes are installed.
+Tap SYS three times and choose [04] EVENT TEST. Tap TARGET to check the
+receiver, then SEND to dispatch a single event to that same terminal button.
+PASS requires exactly one synchronous callback during the send. This does
+not verify native app routing. Host inspection only reads method availability
+and child count. No native action or STAT touch probes are installed.
 
 ## Hidden terminal (4.3.0)
 
