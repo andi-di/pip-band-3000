@@ -235,10 +235,11 @@ if mode~='unavailable' then
   for _,name in ipairs({"WANDERER","EXPLORER","SURVIVOR","VETERAN","LEGEND","ROOKIE"}) do
     e[6]()
     if mode=="full" then
-      assert(timer.period==3000 and not timer.deleted)
+      assert(timer.period==1500 and not timer.deleted)
       timer.cb(); assert(timer.deleted)
     else
-      simulatedTime=simulatedTime+3
+      simulatedTime=simulatedTime+1; e[9](); assert(not has(name))
+      simulatedTime=simulatedTime+1
       e[9]()
     end
     e[9](); e[7]()
@@ -248,7 +249,7 @@ if mode~='unavailable' then
   e[6](); e[8]()
   if timer then assert(timer.deleted) end
   e[6]()
-  if timer then timer.cb() else simulatedTime=simulatedTime+3 end
+  if timer then timer.cb() else simulatedTime=simulatedTime+2 end
   e[7]()
   assert(has("WANDERER"))
   send("healthStepCount",100)

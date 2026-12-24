@@ -7,6 +7,7 @@ local function dailyRank(level)
 end
 
 -- One reusable hit area. Never retain a writer to a recycled image slot.
+local rankHoldMs=1500
 local rankTouch,advanceRank,hold
 local function cancelHold()
   local pending=hold
@@ -28,13 +29,13 @@ local function startHold()
   local pending={}
   hold=pending
   local ok,timer=pcall(function()
-    return lv.Timer{period=3000,cb=function() finishHold(pending) end}
+    return lv.Timer{period=rankHoldMs,cb=function() finishHold(pending) end}
   end)
   if ok and timer then pending.timer=timer
   elseif os and os.time then pending.start=os.time() end
 end
 local function checkHold()
-  if hold and hold.start and os.time()-hold.start>=3 then finishHold(hold) end
+  if hold and hold.start and (os.time()-hold.start)*1000>=rankHoldMs then finishHold(hold) end
 end
 local function bindRanks(nextRank)
   if not rankTouch then
