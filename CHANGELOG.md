@@ -2,6 +2,7 @@
 
 ## 4.6.0 — STAT walk and touch trial (candidate)
 
+- RC 2 tests one native heart-rate action above Lua. The four remaining zones keep their indicators.
 - Refresh the native walk and preview while retaining the 21-frame cycle.
 - RC 1 tests five STAT-only tap zones with a toggle indicator. No app launches.
 

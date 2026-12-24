@@ -2,9 +2,10 @@ local current,taps=1,0
 local buttons={}
 local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
 local displaySleeping=false
--- Temporary device probe. Keep native action records out of the watch face.
+-- BPM uses a native action. Leave that region free of Lua targets.
 local zones,marker,selected={}
 local function showZones(on)
+  if on then root:add_flag(flags.EVENT_BUBBLE) else root:clear_flag(flags.EVENT_BUBBLE) end
   selected=nil
   marker:add_flag(flags.HIDDEN)
   for _,target in ipairs(zones) do
@@ -37,7 +38,6 @@ local function mountZones()
     else target:onevent(lv.EVENT.SHORT_CLICKED,tap) end
   end
   zone(0,142,94,115)    -- Calories
-  zone(242,142,94,115)  -- Heart rate
   zone(0,266,94,115)    -- Sleep
   zone(242,266,94,115)  -- Stress
   zone(94,375,148,48)   -- Steps

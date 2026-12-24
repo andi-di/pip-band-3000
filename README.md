@@ -1,5 +1,10 @@
 # Pip-Band 3000
 
+## 4.6.0 RC 2 device trial
+
+Tap BPM on STAT to test the native heart-rate action. Check the same coordinates on every other tab and in the terminal for unintended launches. The other four STAT targets only toggle indicators. Check return from the app and sleep/wake. Native dispatch requires hardware validation.
+
+
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking within five seconds restores the previous tab or terminal screen; a longer sleep returns to STAT.
 
 | Tab | Contents |
@@ -38,7 +43,7 @@ The build combines the Lua modules, compiles the result, simulates menu interact
 
 For a candidate build, run `python3 build.py --rc 1`. The output is named with the `-rc.1` suffix and can be tested before merging. New releases use major.minor.patch versioning; the 4.0 artifact name and header are retained for reproducibility. GitHub Actions runs the metadata tests, builds and compares the output twice, then uploads one verified BIN.
 
-Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the absence of native app actions. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
+Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the single permitted heart-rate action. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
 
 ## Device verification
 
@@ -61,7 +66,7 @@ SYS and the terminal display the base version from config.json, including during
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- Fitness values are read-only. Outside the hidden terminal only the five navigation tabs handle taps.
+- Fitness values are read-only. STAT also has temporary touch targets in this candidate.
 - The native AOD keeps live time and date with a centered colon and a static dim green Vault-Tec emblem and wordmark. Check power use on the band as the logo lights additional pixels. No new runtime timers are added.
 - One green phosphor theme is used throughout. There is no style configuration or external app shortcut.
 

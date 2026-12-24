@@ -39,7 +39,7 @@ local function has(s)
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
-assert(#tabs==10)
+assert(#tabs==9)
 local function checkAwake()
   if mode=='unavailable' then assert(not next(cb)); return end
   local count=0
@@ -66,8 +66,9 @@ local panel=objs[2]
 local indicator=objs[9]
 local function checkZones(on)
   assert(indicator.hidden)
-  for n=1,5 do
+  for n=1,4 do
     local zone=objs[9+n]
+    assert(zone.x+zone.w<=242 or zone.y>=241)
     assert(zone.clickable==on and (not zone.hidden)==on)
     zone.tap()
     if on then
@@ -345,8 +346,8 @@ print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
 -- Terminal controls are allocated lazily after the five standard tabs.
 local function press(n)
-  assert(tabs[10+n])
-  tabs[10+n]()
+  assert(tabs[9+n])
+  tabs[9+n]()
 end
 local function nap()
   checkZones(false)
