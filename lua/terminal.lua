@@ -74,75 +74,87 @@ local function paragraph(y,s)
   end
   line(y,row,17)
 end
--- Only dispatch to a button owned by this terminal. Inspect the host read-only.
-local function eventTest()
-  begin("EVENT TEST")
-  local function field(obj,k)
-    local ok,v=pcall(function() return obj[k] end)
-    if ok and type(v)=="function" then return v end
+-- Walk sibling subtrees outside our own Lua root. Never write to native objects.
+local function treeTest()
+  begin("BPM TREE")
+  local function read(obj,name,arg)
+    local ok,v=pcall(function()
+      local fn=obj[name]
+      if type(fn)~="function" then return nil end
+      if arg~=nil then return fn(obj,arg) end
+      return fn(obj)
+    end)
+    if ok then return v end
   end
-  local function read(obj,name)
-    local fn=field(obj,name)
-    if fn then
-      local ok,v=pcall(fn,obj)
-      if ok then return v end
+  local function bounds(obj)
+    local a,b,c,d=obj:get_coords()
+    if type(a)=="table" then
+      if a.x1 then a,b,c,d=a.x1,a.y1,a.x2,a.y2
+      elseif a.x then return a.x,a.y,a.w or a.width,a.h or a.height
+      else a,b,c,d=a[1],a[2],a[3],a[4] end
     end
+    return a,b,c-a+1,d-b+1
   end
-  local function sender(obj)
-    for _,k in ipairs({"send_event","event_send","sendEvent"}) do
-      local fn=field(obj,k)
-      if fn then return fn,k end
-    end
-  end
-  local host=read(root,"get_parent")
-  local count=read(host,"get_child_cnt") or read(host,"get_child_count")
-  local _,hostSend=sender(host)
-  line(76,"HOST SEND   "..(hostSend or "--"),16)
-  line(108,"CHILDREN   "..(type(count)=="number" and tostring(count) or "--")..
-    "   GET   "..(field(host,"get_child") and "YES" or "NO"),16)
-  -- Include additional method names even when they are not safe to invoke.
-  local function extra(obj)
-    local names={}
-    local mt=getmetatable(obj)
-    local function scan(t)
-      if type(t)~="table" then return end
-      for k,v in next,t do
-        if type(k)=="string" and type(v)=="function" and
-          (k:lower():find("event") or k:lower():find("click") or k:lower():find("trigger")) and
-          k~="onClicked" and k~="onevent" then names[#names+1]=k end
+  local levels,nodes,geo,size,pos,hits,missing=0,0,0,0,0,0,0
+  local seen,counts={[root]=true},{}
+  local path,limited="--",false
+  local budget=128
+  local function visit(obj,at,depth)
+    if seen[obj] then return end
+    seen[obj]=true
+    if depth>0 then
+      nodes=nodes+1
+      local ok,x,y,w,h=pcall(bounds,obj)
+      if not ok then
+        x,y=read(obj,"get_x"),read(obj,"get_y")
+        w,h=read(obj,"get_width"),read(obj,"get_height")
+      end
+      if type(x)=="number" and type(y)=="number" and
+         type(w)=="number" and type(h)=="number" then geo=geo+1 end
+      local sameSize=w==73 and h==73
+      local samePos=x==253 and y==155
+      if sameSize then size=size+1 end
+      if samePos then pos=pos+1 end
+      if sameSize and samePos then
+        hits=hits+1
+        if hits==1 then path=at end
       end
     end
-    scan(mt)
-    if type(mt)=="table" then scan(rawget(mt,"__index")) end
-    return table.concat(names," "):sub(1,24)
+    local n=read(obj,"get_child_cnt") or read(obj,"get_child_count")
+    if type(n)~="number" or n<0 then missing=missing+1; return end
+    if depth==0 then counts[levels]=tostring(n) end
+    if depth>=5 and n>0 then limited=true; return end
+    for i=0,n-1 do
+      if budget==0 then limited=true; return end
+      budget=budget-1
+      local child=read(obj,"get_child",i)
+      if child then visit(child,at.."."..i,depth+1)
+      else missing=missing+1 end
+    end
   end
-  local ok,names=pcall(extra,root)
-  line(140,"OBJ   "..(ok and names~="" and names or "--"),15)
-  local status=text(12,245,312,20,center)
-  local target,armed,hits=nil,false,0
-  local function run()
-    local send=sender(target)
-    if not send then status("NO SEND METHOD"); return end
-    local events=lv.EVENT or {}
-    local event=events[target.onClicked and "CLICKED" or "SHORT_CLICKED"]
-    if not event then status("NO EVENT CODE"); return end
-    hits,armed=0,true
-    local sent=pcall(send,target,event,nil)
-    armed=false
-    if not sent then status("SEND ERROR")
-    elseif hits==1 then status("PASS / 1 HIT")
-    elseif hits==0 then status("NO CALLBACK")
-    else status("MULTIPLE HITS") end
+  local parent=read(root,"get_parent")
+  while parent and not seen[parent] and levels<6 and budget>0 do
+    levels=levels+1
+    counts[levels]="?"
+    visit(parent,"L"..levels,0)
+    parent=read(parent,"get_parent")
   end
-  key(12,301,150,76,"[ SEND ]",run)
-  key(174,301,150,76,"[ TARGET ]",function()
-    if armed then hits=hits+1 else status("DIRECT TAP") end
-  end)
-  target=controls[used].obj
-  local _,method=sender(target)
-  line(177,"TARGET   "..(method or "--"),16)
-  line(209,"EVENT   "..(target.onClicked and "CLICKED" or "SHORT_CLICKED"),16)
-  status("READY")
+  if parent and not seen[parent] then limited=true end
+  local screen=read(root,"get_screen")
+  if screen and not seen[screen] and budget>0 then
+    levels=levels+1
+    counts[levels]="?"
+    visit(screen,"S",0)
+  end
+  line(78,"LEVELS   "..levels.."    NODES   "..nodes)
+  line(116,"KIDS   "..table.concat(counts,"/"),16)
+  line(154,"GEO   "..geo.."    ERR   "..missing)
+  line(192,"SIZE   "..size.."    POS   "..pos)
+  line(230,"BPM MATCH   "..hits,21)
+  line(275,"PATH   "..path,16)
+  line(315,limited and "LIMIT REACHED" or
+    ((levels==0 or missing>0 or geo<nodes) and "PARTIAL" or "SCAN DONE"))
+  key(12,350,312,51,"[ SCAN AGAIN ]",treeTest)
   back(menu)
 end
 menu=function()
@@ -156,7 +168,7 @@ menu=function()
     leaveTerminal()
     switch(5)
   end)
-  key(12,327,312,68,"[04] EVENT TEST",eventTest)
+  key(12,327,312,68,"[04] BPM TREE",treeTest)
 end
 radio=function()
   begin("WASTELAND RADIO")

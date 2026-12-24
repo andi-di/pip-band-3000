@@ -1,10 +1,10 @@
 # Changelog
 
-## 4.6.0 — STAT walk and terminal event test (candidate)
+## 4.6.0 — STAT walk and native target inspection (candidate)
 
 - Update the walk and preview while retaining all 21 native frames and timing.
-- Remove experimental STAT touch targets, host changes, indicators and native shortcuts.
-- Replace the inventory with a terminal-only LVGL event forwarding test.
+- Keep the four other STAT areas passive and add one temporary BPM target.
+- Replace the event test with a bounded read-only object tree scan.
 
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 

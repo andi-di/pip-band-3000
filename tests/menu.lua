@@ -6,11 +6,6 @@ os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
 local function new(parent,o)
   o.parent=parent
-  if mode=="full" then
-    function o:send_event(code) assert(code==6); self.tap() end
-  elseif mode=="basic" then
-    function o:event_send(code) assert(code==5); self.tap() end
-  end
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -25,7 +20,7 @@ local function new(parent,o)
   table.insert(objs,o)
   return o
 end
-package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5,CLICKED=6},Image=new,Label=new,Font=function(_,s)return s end}
+package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(_,s)return s end}
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
@@ -364,24 +359,39 @@ for _,o in ipairs(objs) do
     centered=centered+1
   end
 end
-assert(centered==6*4 and has('[04] EVENT TEST'))
-press(5); assert(has('READY'))
-press(2); assert(has('DIRECT TAP'))
-nap(); press(1)
-assert(has(mode=="unavailable" and 'NO SEND METHOD' or 'PASS / 1 HIT'))
-if mode=="full" then
-  local target
-  for _,o in ipairs(objs) do if o.tap==tabs[7] then target=o end end
-  local original=target.send_event
-  target.send_event=function() end
-  press(1); assert(has('NO CALLBACK'))
-  target.send_event=function() error("unsupported") end
-  press(1); assert(has('SEND ERROR'))
-  target.send_event=function(self) self.tap(); self.tap() end
-  press(1); assert(has('MULTIPLE HITS'))
-  target.send_event=original
+assert(centered==6*4 and has('[04] BPM TREE'))
+local function node(x,y,w,h,children)
+  return {
+    get_x=function() return x end,get_y=function() return y end,
+    get_width=function() return w end,get_height=function() return h end,
+    get_child_count=function() return #children end,
+    get_child=function(_,i) return children[i+1] end
+  }
 end
-press(3)
+local targets={node(253,155,73,73,{}),node(0,0,73,73,{}),node(253,155,2,2,{})}
+targets[1]={get_coords=function() return {x1=253,y1=155,x2=325,y2=227} end,
+  get_child_cnt=function() return 0 end}
+local host=node(0,0,336,480,{objs[1]})
+local screen=node(0,0,336,480,{host,node(0,0,336,480,targets)})
+if mode~="unavailable" then
+  objs[1].get_parent=function() return host end
+  if mode=="full" then function host:get_parent() return screen end end
+  objs[1].get_screen=function() return screen end
+end
+press(5)
+if mode=="unavailable" then
+  assert(has('PARTIAL') and has('BPM MATCH   0'))
+else
+  assert(has('SCAN DONE') and has('BPM MATCH   1') and has(mode=='full' and 'PATH   L2.1.0' or 'PATH   S.1.0'))
+  assert(has('SIZE   2    POS   2') and has('KIDS   1/2'))
+  targets[4]=screen
+  targets[5]=node(253,155,73,73,{})
+  press(1); assert(has('BPM MATCH   2'))
+  function screen:get_child_count() return 500 end
+  press(1); assert(has('LIMIT REACHED'))
+end
+nap(); assert(has('BPM TREE'))
+press(2)
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)
