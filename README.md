@@ -17,7 +17,7 @@ stress. The step count remains read-only. Each icon has a 73 by 73 target.
 Lua resolves direct native anchors by bounds three parent levels up and
 hides them on detail pages, in the terminal and during sleep. It skips
 ambiguous matches and unexpected layouts. The native hierarchy is firmware
-dependent. RC 11 confirmed all four shortcuts on the band.
+dependent. All four shortcuts were confirmed on the Smart Band 9 Pro.
 
 The five invisible tab targets cover rows 0 through 109. The first native
 shortcuts start at row 155. The terminal boot animation ignores repeated
