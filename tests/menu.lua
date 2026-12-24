@@ -75,9 +75,17 @@ local function checkGuard(active)
   assert(indicator.hidden)
 end
 local function checkZones(on)
+  if on then
+    for _,obj in ipairs(objs) do
+      if not obj.parent and not obj.hidden then
+        assert(obj.y+obj.h<=147 or obj.y>=241 or obj.x+obj.w<=242)
+      end
+    end
+  end
   assert(indicator.hidden)
   for n=1,4 do
     local zone=objs[9+n]
+    assert(not zone.parent and not indicator.parent)
     assert(zone.x+zone.w<=242 or zone.y>=241)
     assert(zone.clickable==on and (not zone.hidden)==on)
     zone.tap()
@@ -117,7 +125,7 @@ local function checkTypography(expected)
   end
   assert(tiles==expected and not first and labels>0)
 end
-assert(panel.hidden and objs[1].h==480)
+assert(panel.hidden and objs[1].h==82)
 tabs[2]()
 checkTypography(7)
 for row=0,6 do
@@ -300,7 +308,7 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); checkZones(n==1); checkGuard(n~=1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
+for n=1,5 do tabs[n](); checkZones(n==1); checkGuard(n~=1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -319,7 +327,7 @@ for _,previous in ipairs({3,4}) do
 end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
+  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 end
 assert(#objs==count)
 -- Short sleep restores every regular tab, long sleep returns to STAT.
@@ -347,12 +355,12 @@ for n=2,5 do
   ScreenStateChangedCB('OFF','AOD','test')
   simulatedTime=simulatedTime+2
   ScreenStateChangedCB('AOD','ON','test')
-  assert(panel.hidden and not objs[4].hidden and objs[1].h==480)
+  assert(panel.hidden and not objs[4].hidden and objs[1].h==82)
 end
 ScreenStateChangedCB('ON','OFF','test')
 simulatedTime=simulatedTime+5
 ScreenStateChangedCB('OFF','ON','test')
-assert(panel.hidden and objs[1].h==480)
+assert(panel.hidden and objs[1].h==82)
 checkAwake()
 print(mode,'OK',count,'objects after warmup and 100 additional taps')
 

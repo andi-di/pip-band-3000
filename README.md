@@ -1,6 +1,6 @@
 # Pip-Band 3000
 
-## 4.6.0 RC 3 device trial
+## 4.6.0 RC 4 device trial
 
 Tap BPM on STAT to test the native heart-rate action. On detail tabs a tap there should toggle a green bar without launching the app. In the terminal only its own controls should respond. The other four STAT targets only toggle indicators. Check return from the app and sleep/wake. Native dispatch requires hardware validation.
 

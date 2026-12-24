@@ -13,7 +13,6 @@ local function showZones(on,detail)
     guard:clear_flag(flags.CLICKABLE)
     guard:add_flag(flags.HIDDEN)
   end
-  if on then root:add_flag(flags.EVENT_BUBBLE) else root:clear_flag(flags.EVENT_BUBBLE) end
   selected=nil
   marker:add_flag(flags.HIDDEN)
   for _,target in ipairs(zones) do
@@ -27,9 +26,10 @@ local function showZones(on,detail)
   end
 end
 local function mountZones()
-  marker=box(root,0,0,56,4,255,theme.color)
+  -- Keep STAT controls separate so no full-screen Lua object covers BPM.
+  marker=box(nil,0,0,56,4,255,theme.color)
   local function zone(x,y,w,h)
-    local target=box(root,x,y,w,h,0)
+    local target=box(nil,x,y,w,h,0)
     zones[#zones+1]=target
     local function tap()
       if displaySleeping or current~=1 then return end
@@ -80,7 +80,7 @@ local function home()
   watchers={}
   current=1
   root:clear_flag(flags.CLICKABLE)
-  root:set{h=theme.height}
+  root:set{h=theme.tabHeight}
   showZones(true)
 end
 local function switch(n)
