@@ -56,7 +56,7 @@ local function image(x,y,file,w,h)
       slot.obj:set{src=(SCRIPT_PATH or "")..name}
       slot.file=name
     end
-  end
+  end,slot
 end
 local function text(x,y,w,size,align)
   nl=nl+1

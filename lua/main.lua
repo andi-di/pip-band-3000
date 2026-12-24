@@ -16,6 +16,7 @@ function ScreenStateChangedCB(pre,now,reason)
   if now~="ON" then
     if displaySleeping then return end
     displaySleeping=true
+    leaveRanks()
     if current==1 then setShortcutsHidden(true) end
     sleepStarted=wallTime()
     taps=0

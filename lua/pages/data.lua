@@ -1,16 +1,74 @@
+local rankNames={"ROOKIE","WANDERER","EXPLORER","SURVIVOR","VETERAN","LEGEND"}
 local function dailyRank(level)
-  if level>=20 then return "LEGEND" end
-  if level>=15 then return "VETERAN" end
-  if level>=10 then return "SURVIVOR" end
-  if level>=7 then return "EXPLORER" end
-  if level>=4 then return "WANDERER" end
-  return "ROOKIE"
+  for i,threshold in ipairs({4,7,10,15,20}) do
+    if level<threshold then return i end
+  end
+  return #rankNames
 end
 
+-- One reusable hit area. Never retain a writer to a recycled image slot.
+local rankTouch,advanceRank,hold
+local function cancelHold()
+  local pending=hold
+  hold=nil
+  if pending and pending.timer then pending.timer:delete() end
+end
+local function leaveRanks()
+  advanceRank=nil
+  cancelHold()
+  if rankTouch then rankTouch:add_flag(flags.HIDDEN) end
+end
+local function finishHold(pending)
+  if not pending or pending~=hold then return end
+  cancelHold()
+  if current==3 and not displaySleeping and advanceRank then advanceRank() end
+end
+local function startHold()
+  if current~=3 or displaySleeping or not advanceRank or hold then return end
+  local pending={}
+  hold=pending
+  local ok,timer=pcall(function()
+    return lv.Timer{period=3000,cb=function() finishHold(pending) end}
+  end)
+  if ok and timer then pending.timer=timer
+  elseif os and os.time then pending.start=os.time() end
+end
+local function checkHold()
+  if hold and hold.start and os.time()-hold.start>=3 then finishHold(hold) end
+end
+local function bindRanks(nextRank)
+  if not rankTouch then
+    rankTouch=box(panel,233,119,76,96,0)
+    local e=lv.EVENT
+    if not (rankTouch.onevent and e.PRESSED and e.RELEASED and e.PRESS_LOST) then return end
+    rankTouch:onevent(e.PRESSED,startHold)
+    rankTouch:onevent(e.PRESS_LOST,cancelHold)
+    rankTouch:onevent(e.RELEASED,function() checkHold(); cancelHold() end)
+    if e.PRESSING then rankTouch:onevent(e.PRESSING,checkHold) end
+    rankTouch:add_flag(flags.CLICKABLE)
+  end
+  advanceRank=nextRank
+  rankTouch:clear_flag(flags.HIDDEN)
+end
 pages[3]=function()
   local level,rank=text(20,111,196,34,0),text(20,152,196,18,0)
   local bar=meter(20,184,191,10,16,true)
   local xp=text(20,197,191,16,0)
+  local portrait=image(233,119,"rank1.bin",76,96)
+  local _,lock=image(233,119,"locked.bin",76,96)
+  local actual,preview
+  local function render()
+    local shown=preview or actual
+    rank(rankNames[shown] or "--")
+    portrait("rank"..(shown or 1)..".bin")
+    visible(lock,shown~=nil and shown>actual)
+  end
+  bindRanks(function()
+    if not actual then return end
+    preview=(preview or actual)%#rankNames+1
+    if preview==actual then preview=nil end
+    render()
+  end)
   observe({"steps"},function()
     local n=val("steps",999999)
     if n then
@@ -18,12 +76,14 @@ pages[3]=function()
       local l=1+n//theme.levelSteps
       local earned=n%theme.levelSteps
       level(string.format("LVL %02d",l))
-      rank(dailyRank(l))
+      actual=dailyRank(l)
       xp(string.format("%d / %d XP",earned,theme.levelSteps))
       bar(earned*100/theme.levelSteps)
     else
-      level("--"); rank("--"); xp("--"); bar(nil)
+      actual,preview=nil,nil
+      level("--"); xp("--"); bar(nil)
     end
+    render()
   end)
 
   meter(20,229,296,1,1)(100)
