@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.7.0 — DATA rank previews (2026-12-24)
+
+- Replace the fixed portrait with six daily rank figures and one shared lock overlay.
+- Hold anywhere across the full rank area for 1.5 seconds per preview. Keep live progress and reset on exit or display sleep.
+- Owner accepted RC 3 on the band. Long-term power use was not measured.
+
 ## 4.6.0 — STAT walk and app shortcuts (2026-12-24)
 
 - Extend all five tab hit areas from 82 to 110 pixels without moving the artwork.

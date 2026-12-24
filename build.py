@@ -34,6 +34,11 @@ for page in ('2','3','4','5'):
         source_files.append(asset)
         lines.append('{"%s",%d,%d,%d,%d}'%(name,x,y,w,h))
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
+for name in [f"rank{i}" for i in range(1,7)]+["locked"]:
+    asset=Path("assets/panels",name+".bin")
+    raw=asset.read_bytes()
+    pack.require(len(raw)==4+76*96*4 and unpack_from("<I",raw)[0]==5|(76<<10)|(96<<21),"rank geometry: "+name)
+    source_files.append(asset)
 source_files.extend(Path('assets/weather/w%d.bin'%n) for n in range(5))
 native_files={Path('assets/native/preview.rle')}
 for screen in ('stat','aod'):

@@ -1,7 +1,5 @@
-local current,taps=1,0
 local buttons={}
 local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
-local displaySleeping=false
 -- RC 9 found the native anchors three levels above our Lua root. Resolve
 -- them again on transitions so no native handles survive sleep or redraw.
 local function nativeCall(obj,name,arg)
@@ -66,6 +64,7 @@ local function leaveTerminal()
   for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
 end
 local function home()
+  leaveRanks()
   leaveTerminal()
   panel:add_flag(flags.HIDDEN)
   watchers={}
@@ -77,6 +76,7 @@ end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
+  if current==3 then leaveRanks() end
   setShortcutsHidden(true)
   panel:add_flag(flags.HIDDEN)
   root:set{h=theme.height}

@@ -27,3 +27,6 @@ local panel=box(root,0,0,theme.width,theme.height,255)
 panel:add_flag(flags.CLICKABLE)
 panel:add_flag(flags.HIDDEN)
 local pages={}
+
+local current,taps=1,0
+local displaySleeping=false

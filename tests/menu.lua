@@ -4,14 +4,20 @@ local simulatedTime=1000
 local localClock="09:07"
 os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
+local timer
 local function new(parent,o)
   o.parent=parent
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
-  if mode=="basic" then
-    function o:onevent(event,fn) assert(event==5); tabs[#tabs+1]=fn; self.tap=fn end
-  else
+  if mode~="basic" then
     function o:onClicked(fn) tabs[#tabs+1]=fn; self.tap=fn end
+  end
+  if mode~="unavailable" then
+    function o:onevent(event,fn)
+      if event==5 then tabs[#tabs+1]=fn; self.tap=fn; return end
+      self.events=self.events or {}
+      self.events[event]=fn
+    end
   end
   function o:set(t)
     writes=writes+1
@@ -20,7 +26,14 @@ local function new(parent,o)
   table.insert(objs,o)
   return o
 end
-package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5},Image=new,Label=new,Font=function(_,s)return s end}
+package.loaded.lvgl={Object=new,FLAG={HIDDEN=1,CLICKABLE=2,SCROLLABLE=3,EVENT_BUBBLE=4},EVENT={SHORT_CLICKED=5,PRESSED=6,RELEASED=7,PRESS_LOST=8,PRESSING=9},Image=new,Label=new,Font=function(_,s)return s end}
+if mode=="full" then
+  package.loaded.lvgl.Timer=function(t)
+    timer=t
+    function t:delete() self.deleted=true end
+    return t
+  end
+end
 local dm={}
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
@@ -207,6 +220,51 @@ if mode~='unavailable' then
       assert(obj.y+(obj.h or obj.text_font*1.35)<=480)
     end
   end
+  local touch,lock
+  for _,o in ipairs(objs) do
+    if o.events then touch=o end
+    if o.src=="locked.bin" then lock=o end
+  end
+  assert(touch.clickable and not touch.hidden and lock.hidden)
+  -- Full width between the tab strip and the quest divider.
+  assert(touch.x==0 and touch.w==336 and touch.y==110 and touch.y+touch.h==229)
+  local e=touch.events
+  e[6](); e[7]()
+  if timer then assert(timer.deleted); timer.cb() end
+  assert(has("ROOKIE"))
+  for _,name in ipairs({"WANDERER","EXPLORER","SURVIVOR","VETERAN","LEGEND","ROOKIE"}) do
+    e[6]()
+    if mode=="full" then
+      assert(timer.period==1500 and not timer.deleted)
+      timer.cb(); assert(timer.deleted)
+    else
+      simulatedTime=simulatedTime+1; e[9](); assert(not has(name))
+      simulatedTime=simulatedTime+1
+      e[9]()
+    end
+    e[9](); e[7]()
+    assert(has(name) and has("LVL 01") and has("0 / 1000 XP"))
+    assert(lock.hidden==(name=="ROOKIE"))
+  end
+  e[6](); e[8]()
+  if timer then assert(timer.deleted) end
+  e[6]()
+  if timer then timer.cb() else simulatedTime=simulatedTime+2 end
+  e[7]()
+  assert(has("WANDERER"))
+  send("healthStepCount",100)
+  assert(has("WANDERER") and has("100 / 1000 XP"))
+  e[6](); tabs[2](); assert(touch.hidden)
+  tabs[3]()
+  if timer then timer.cb() end
+  assert(has("ROOKIE") and lock.hidden)
+  e[6]()
+  ScreenStateChangedCB("ON","OFF","test")
+  assert(touch.hidden)
+  if timer then assert(timer.deleted); timer.cb() end
+  ScreenStateChangedCB("OFF","ON","test")
+  e[7]()
+  assert(has("ROOKIE") and not touch.hidden and lock.hidden)
   send('healthStepCount',999999)
   assert(has('LVL 1000') and not has('LVL 1001'))
   checkAwake()
@@ -286,7 +344,7 @@ for _,previous in ipairs({3,4}) do
   tabs[previous]()
   checkIcon(5,"coretop.bin",33,115,70,87)
   checkIcon(5,"corebase.bin",33,202,70,87)
-  checkIcon(3,"p3_1.bin",233,119,76,96)
+  checkIcon(3,mode=="unavailable" and "rank1.bin" or "rank6.bin",233,119,76,96)
 end
 local count=#objs
 for i=1,20 do
