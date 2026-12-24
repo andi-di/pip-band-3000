@@ -1,14 +1,10 @@
 # Changelog
 
-## 4.6.0 — STAT walk and touch trial (candidate)
+## 4.6.0 — STAT walk and terminal inventory (candidate)
 
-- RC 6 tries clearing the Lua host click flag even without a getter. RC 5 showed two dots and blocked STAT BPM.
-- RC 5 checks the immediate Lua host after RC 4 still blocked BPM. Restore its clickable flag on exit when changed.
-- RC 4 limits the STAT root to the tab strip and places four independent targets outside BPM. RC 3 showed the SPECIAL marker but blocked the STAT launch.
-- RC 3 moves BPM below Lua and adds a visible detail-page tap probe after RC 2 also launched on SPECIAL.
-- RC 2 tests one native heart-rate action above Lua. The four remaining zones keep their indicators.
-- Refresh the native walk and preview while retaining the 21-frame cycle.
-- RC 1 tests five STAT-only tap zones with a toggle indicator. No app launches.
+- Update the walk and preview while retaining all 21 native frames and timing.
+- Remove experimental STAT touch targets, host changes, indicators and native shortcuts.
+- Add a temporary read-only Lua inventory inside the hidden terminal.
 
 ## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 

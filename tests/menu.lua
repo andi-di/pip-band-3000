@@ -4,14 +4,8 @@ local simulatedTime=1000
 local localClock="09:07"
 os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
-local host={clickable=true}
-function host:get_parent() return {} end
-function host:add_flag(f) assert(f==2); self.clickable=true end
-function host:clear_flag(f) assert(f==2); self.clickable=false end
-if mode=="full" then function host:has_flag(f) assert(f==2); return self.clickable end end
 local function new(parent,o)
   o.parent=parent
-  if mode~="unavailable" then function o:get_parent() return parent or host end end
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -45,7 +39,7 @@ local function has(s)
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
-assert(#tabs==10)
+assert(#tabs==5)
 local function checkAwake()
   if mode=='unavailable' then assert(not next(cb)); return end
   local count=0
@@ -69,58 +63,6 @@ for i=1,5 do
 end
 assert(right==336)
 local panel=objs[2]
-local indicator=objs[9]
-local function checkGuard(active)
-  local guard=objs[14]
-  assert(guard.x==242 and guard.y==147 and guard.w==94 and guard.h==94)
-  assert(guard.clickable==active and guard.hidden~=active)
-  assert(indicator.hidden)
-  guard.tap()
-  assert(indicator.hidden~=active)
-  guard.tap()
-  assert(indicator.hidden)
-end
-local function checkZones(on)
-  local count=on and ({full=4,basic=2,unavailable=1})[mode] or 0
-  for i=1,5 do assert(objs[14+i].hidden==(i>count)) end
-  assert(host.clickable==(not on or mode=="unavailable"))
-  if on then
-    for _,obj in ipairs(objs) do
-      if not obj.parent and not obj.hidden then
-        assert(obj.y+obj.h<=147 or obj.y>=241 or obj.x+obj.w<=242)
-      end
-    end
-  end
-  assert(indicator.hidden)
-  for n=1,4 do
-    local zone=objs[9+n]
-    assert(not zone.parent and not indicator.parent)
-    assert(zone.x+zone.w<=242 or zone.y>=241)
-    assert(zone.clickable==on and (not zone.hidden)==on)
-    zone.tap()
-    if on then
-      assert(not indicator.hidden and indicator.x==zone.x+(zone.w-56)//2)
-      assert(indicator.y==zone.y+zone.h-5)
-      zone.tap()
-    end
-    assert(indicator.hidden)
-  end
-end
-checkZones(true)
-if mode=="full" then
-  tabs[2]()
-  local clear,read=host.clear_flag,host.has_flag
-  host.clear_flag=function() end
-  tabs[1](); assert(not objs[19].hidden and host.clickable)
-  tabs[2](); host.clear_flag=clear
-  host.has_flag=function(self) return self.clickable and 1 or 0 end
-  tabs[1](); checkZones(true)
-  tabs[2](); host.has_flag=read; host.clickable=false; tabs[1]()
-  assert(not objs[17].hidden and objs[18].hidden)
-  tabs[2](); assert(not host.clickable); host.clickable=true; tabs[1]()
-end
-tabs[6]()
-assert(not indicator.hidden)
 local function checkTypography(expected)
   local tiles,labels=0,0
   local first
@@ -329,7 +271,7 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); checkZones(n==1); checkGuard(n~=1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
+for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 82 or 480)) end
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -356,8 +298,6 @@ for n=2,5 do
   tabs[n]()
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
-  checkZones(false)
-  checkGuard(false)
   if mode=='full' then assert(not next(active)) end
   localClock="09:0"..n
   simulatedTime=simulatedTime+4
@@ -365,7 +305,6 @@ for n=2,5 do
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
   checkAwake()
-  checkGuard(true)
   assert(has(localClock))
   if mode~='unavailable' then
     local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
@@ -387,12 +326,10 @@ print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
 -- Terminal controls are allocated lazily after the five standard tabs.
 local function press(n)
-  assert(tabs[10+n])
-  tabs[10+n]()
+  assert(tabs[5+n])
+  tabs[5+n]()
 end
 local function nap()
-  checkZones(false)
-  checkGuard(false)
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
   if mode=='full' then assert(not next(active)) end
@@ -422,7 +359,20 @@ for _,o in ipairs(objs) do
     centered=centered+1
   end
 end
-assert(centered==5*4)
+assert(centered==6*4 and has('[04] LUA INFO'))
+local called=false
+local function trap() called=true end
+package.preload.testlaunch=trap
+package.loaded.testnav={openApp=trap,private="hidden value"}
+press(5)
+assert(has('testlaunch') and has('testnav.openApp') and not has('hidden value'))
+nap(); assert(has('testnav.openApp'))
+press(3); assert(has('[ LIST ]'))
+press(3); press(2); press(1); press(3)
+assert(has('testnav.openApp') and not called)
+press(4)
+package.loaded.testnav=nil
+package.preload.testlaunch=nil
 nap(); assert(has('SECRET TERMINAL'))
 press(3); assert(has('ACCESS RESTRICTED')); press(1)
 press(1)

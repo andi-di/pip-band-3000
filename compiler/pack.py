@@ -1,6 +1,6 @@
 """Build the two-screen 9 Pro container from editable layouts and native resources."""
 import json
-from compiler.phosphor import native_image,encode
+from compiler.phosphor import native_image
 from pathlib import Path
 from struct import pack,pack_into
 
@@ -34,16 +34,6 @@ def native(name):
         tables[k].append(raw)
     return tables
 
-def add_heart_rate_trial(tables):
-    # Square bounds avoid device-specific width/height ordering. Keep the
-    # transparent target inside the BPM column and below the Lua anchor.
-    side=94
-    sprite=encode(bytes(1024+side*side))
-    image_id=(2<<24)|len(tables[2])
-    tables[2].append(pack('<BBBBHHI',16,4,0,0,side,side,len(sprite))+sprite)
-    tables[9].append(pack('<40sIIIHH',b'hrm',0x10530001,0,image_id,side,side))
-    tables[0].append(pack('<IhhII',9<<24,242,147,0,0))
-
 def build(cfg,assets):
     data=bytearray(344)
     data[:8]=bytes.fromhex('5aa5341200000100')
@@ -58,7 +48,6 @@ def build(cfg,assets):
         tables=native(name)
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
-            add_heart_rate_trial(tables)
             tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
         h=168+88*screen
         loc=[]
@@ -66,7 +55,7 @@ def build(cfg,assets):
             loc.append(len(data))
             pack_into('<II',data,h+8+8*k,len(records),len(data))
             data.extend(bytes(16*len(records)))
-        for k in (0,7,4,5,2,3,9):
+        for k in (0,7,4,5,2,3):
             if k==2 and not screen:
                 for pos in (32,h+4):
                     pack_into('<I',data,pos,len(data))

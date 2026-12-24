@@ -1,12 +1,5 @@
 # Pip-Band 3000
 
-## 4.6.0 RC 6 device trial
-
-STAT dots above BPM indicate the Lua host probe result. One means unavailable or error, two means the clear call returned without readable state, three means already non-clickable, four means the clickable flag was cleared and verified, five means still clickable. With no readable state the trial explicitly enables host clicks on exit. Only the device can confirm native dispatch.
-
-Tap BPM on STAT to test the native heart-rate action. On detail tabs a tap there should toggle a green bar without launching the app. In the terminal only its own controls should respond. The other four STAT targets only toggle indicators. Check return from the app and sleep/wake. Native dispatch requires hardware validation.
-
-
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking within five seconds restores the previous tab or terminal screen; a longer sleep returns to STAT.
 
 | Tab | Contents |
@@ -16,6 +9,15 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | DATA | Portrait, daily level and rank, XP progress and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
+
+## RC 7 runtime inventory
+
+Tap SYS three times and choose [04] LUA INFO. HINTS filters visible names for possible
+navigation or app APIs. LIST cycles through HINTS, MODULES and API. PREV and NEXT
+page through a snapshot. BACK releases the snapshot. Long names are abbreviated.
+The inventory reads global names and available loaded and preloaded module tables
+without invoking their entries. It cannot identify unregistered firmware APIs.
+No native shortcuts or STAT touch probes are installed.
 
 ## Hidden terminal (4.3.0)
 
@@ -45,7 +47,7 @@ The build combines the Lua modules, compiles the result, simulates menu interact
 
 For a candidate build, run `python3 build.py --rc 1`. The output is named with the `-rc.1` suffix and can be tested before merging. New releases use major.minor.patch versioning; the 4.0 artifact name and header are retained for reproducibility. GitHub Actions runs the metadata tests, builds and compares the output twice, then uploads one verified BIN.
 
-Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the single permitted heart-rate action. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
+Tests verify menu navigation, tab geometry, both click callback interfaces, subscription handling, missing data, resource integrity and the absence of native app actions. The build also runs the phosphor consistency test automatically. The historical 4.0 release differs from M3.9 only in its version title. Version 4.1.0 changes the DATA page only.
 
 ## Device verification
 
@@ -68,7 +70,7 @@ SYS and the terminal display the base version from config.json, including during
 ## Runtime notes
 
 - The seven-frame pulse animation uses 143 ms per frame (about 60 cycles per minute). It is decorative, not synchronized to the measured pulse.
-- Fitness values are read-only. STAT also has temporary touch targets in this candidate.
+- Fitness values are read-only. Outside the hidden terminal only the five navigation tabs handle taps.
 - The native AOD keeps live time and date with a centered colon and a static dim green Vault-Tec emblem and wordmark. Check power use on the band as the logo lights additional pixels. No new runtime timers are added.
 - One green phosphor theme is used throughout. There is no style configuration or external app shortcut.
 

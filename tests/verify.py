@@ -1,5 +1,4 @@
-from struct import unpack_from,pack
-from compiler.phosphor import decode
+from struct import unpack_from
 from compiler.pack import require
 
 def image(raw,multiple):
@@ -34,7 +33,7 @@ def tables(p,h,ranges):
     for k in range(10):
         n,t=unpack_from('<II',p,h+8+8*k)
         if not n: continue
-        require(k in [0,2,3,4,5,7] or (h==168 and k==9 and n==1),'unexpected table')
+        require(k in [0,2,3,4,5,7],'unexpected table')
         ranges.append((t,t+n*16))
         for i in range(n):
             key,zero,start,size=unpack_from('<IIII',p,t+16*i)
@@ -55,8 +54,7 @@ def verify(p,files,cfg):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-2:]==[9,5] and layers.count(9)==1,'single BPM below Lua')
-            require(data[len(layers)-2]==pack('<IhhII',9<<24,242,147,0,0),'BPM anchor')
+            require(layers[-1]==5 and 9 not in layers,'internal navigation only')
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
         assets=[]
@@ -74,13 +72,6 @@ def verify(p,files,cfg):
             elif kind==4:
                 target,n,ms,repeats=unpack_from('<IHHI',r)
                 require(sizes[target]==n and n in (21,7) and ms=={21:100,7:143}[n] and not repeats,'animation')
-                refs.add(target)
-            elif kind==9:
-                target=0x2000001
-                require(r==pack('<40sIIIHH',b'hrm',0x10530001,0,target,94,94),'BPM only')
-                sprite=data[target]
-                require(unpack_from('<HH',sprite,4)==(94,94) and
-                        not any(decode(sprite[12:])),'transparent BPM target')
                 refs.add(target)
             elif kind==5:
                 f=files[len(assets)]

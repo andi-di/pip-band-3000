@@ -74,17 +74,84 @@ local function paragraph(y,s)
   end
   line(y,row,17)
 end
+-- Read public names only. Do not load modules, invoke exports or display values.
+local function runtimeInfo()
+  local groups={{"HINTS"},{"MODULES"},{"API"}}
+  local function collect()
+    local seen={}
+    local function add(index,name)
+      local rows=groups[index]
+      local id=index..":"..name
+      if seen[id] then return end
+      if #rows>=161 then rows[161]="[ LIMIT REACHED ]"; return end
+      seen[id]=true
+      rows[#rows+1]=name
+    end
+    local function inspect(name,mod)
+      local function record(label,kind)
+        local lower=string.lower(label)
+        for _,word in ipairs({"launch","open","jump","heart","app","activity","navigator","start","route","intent","shortcut"}) do
+          if string.find(lower,word,1,true) then add(1,label); break end
+        end
+        add(kind,label)
+      end
+      if name~="" then record(name,2) end
+      if type(mod)~="table" or (mod==_G and name~="") then return end
+      for k,v in next,mod do
+        if type(k)=="string" and type(v)=="function" then
+          record(name=="" and k or name.."."..k,3)
+        end
+      end
+    end
+    inspect("",_G or _ENV)
+    inspect("lvgl",lv)
+    if available then inspect("dataman",dm) end
+    local pkg=package or {}
+    for name in next,pkg.preload or {} do
+      if type(name)=="string" then inspect(name,nil) end
+    end
+    for name,mod in next,pkg.loaded or {} do
+      if type(name)=="string" then inspect(name,mod) end
+    end
+    for name,mod in next,_G or _ENV do
+      if type(name)=="string" and type(mod)=="table" and name~="_G" then
+        inspect(name,mod)
+      end
+    end
+  end
+  local ok=pcall(collect)
+  local section,page=1,1
+  local function draw()
+    local rows=groups[section]
+    local pages=math.max(1,math.ceil((#rows-1)/8))
+    begin(string.format("%s %d/%d%s",rows[1],page,pages,ok and "" or " PARTIAL"))
+    if #rows==1 then line(80,"[ NO VISIBLE NAMES ]",16) end
+    for i=1,8 do
+      local name=rows[1+(page-1)*8+i]
+      if name then
+        if #name>28 then name=name:sub(1,11)..".."..name:sub(-15) end
+        line(72+(i-1)*32,name,15)
+      end
+    end
+    key(9,340,104,61,"[ PREV ]",function() page=(page-2)%pages+1; draw() end)
+    key(116,340,104,61,"[ NEXT ]",function() page=page%pages+1; draw() end)
+    key(223,340,104,61,"[ LIST ]",function() section=section%3+1; page=1; draw() end)
+    back(menu)
+  end
+  draw()
+end
 menu=function()
   begin("PIP-BAND OS")
   text(228,21,89,21,right)(osVersion)
   text(12,75,312,18,center)("SECRET TERMINAL")
-  key(12,112,312,82,"[01] WASTELAND RADIO",radio)
-  key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)
-  key(12,288,312,82,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
+  key(12,108,312,68,"[01] WASTELAND RADIO",radio)
+  key(12,181,312,68,"[02] TERMINAL HACKING",difficulty)
+  key(12,254,312,68,secret and "[03] READ FILE" or "[03] CLASSIFIED",archive)
   key(12,407,312,62,"[ EXIT ]",function()
     leaveTerminal()
     switch(5)
   end)
+  key(12,327,312,68,"[04] LUA INFO",runtimeInfo)
 end
 radio=function()
   begin("WASTELAND RADIO")
