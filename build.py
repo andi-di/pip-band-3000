@@ -32,7 +32,7 @@ for page in ('2','3','4','5'):
         pack.require(header&1023==5 and ((header>>10)&2047,header>>21)==(w,h),'panel dimensions: '+name)
         pack.require(0<=x and 0<=y and x+w<=336 and y+h<=480,'panel bounds: '+name)
         source_files.append(asset)
-        lines.append('{"%s",%d,%d}'%(name,x,y))
+        lines.append('{"%s",%d,%d,%d,%d}'%(name,x,y,w,h))
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
 source_files.extend(Path('assets/weather/w%d.bin'%n) for n in range(5))
 native_files={Path('assets/native/preview.rle')}
@@ -44,7 +44,8 @@ source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('asset
 pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
 sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']
-source=phosphor.lua_colors()+'local backgrounds={'+','.join(backgrounds)+'}\n'
+version=load_config()["version"]
+source=phosphor.lua_colors()+f'local osVersion="{version}"\n'+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
     source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
 (out/'main.lua').write_text(source)
@@ -54,7 +55,7 @@ local out=assert(io.open('build/out.lua','wb'))
 out:write(string.dump(f,true))
 out:close()""")
 for mode in ('full','basic','unavailable'):
-    lua54.run("mode='"+mode+"';dofile('tests/menu.lua')")
+    lua54.run("expectedVersion='"+version+"';mode='"+mode+"';dofile('tests/menu.lua')")
 files=[out/'out.lua']
 for original in source_files:
     dst=out/original.name

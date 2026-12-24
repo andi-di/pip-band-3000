@@ -8,9 +8,9 @@ local function dailyRank(level)
 end
 
 pages[3]=function()
-  local level,rank=text(20,119,164,32,0),text(184,127,132,19)
-  local bar=meter(20,168,296,12,25,true)
-  local xp,nextLevel=text(20,189,180,17,0),text(200,189,116,17)
+  local level,rank=text(20,111,196,34,0),text(20,152,196,18,0)
+  local bar=meter(20,184,191,10,16,true)
+  local xp=text(20,197,191,16,0)
   observe({"steps"},function()
     local n=val("steps",999999)
     if n then
@@ -20,14 +20,13 @@ pages[3]=function()
       level(string.format("LVL %02d",l))
       rank(dailyRank(l))
       xp(string.format("%d / %d XP",earned,theme.levelSteps))
-      nextLevel(string.format("LVL %02d",l+1))
       bar(earned*100/theme.levelSteps)
     else
-      level("--"); rank("--"); xp("--"); nextLevel("--"); bar(nil)
+      level("--"); rank("--"); xp("--"); bar(nil)
     end
   end)
 
-  meter(20,224,296,1,1)(100)
+  meter(20,229,296,1,1)(100)
   text(20,238,224,20,0)("DAILY QUESTS")
   local completed=text(246,238,70,20)
   local function quest(y,name)

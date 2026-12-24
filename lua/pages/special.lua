@@ -1,7 +1,7 @@
 pages[2]=function()
   local function row(i,source,format,scoreKey,score)
     local y=139+49*(i-1)
-    local label,bar=text(153,y,159,16),meter(163,y-15,150,10,10)
+    local label,bar=text(181,y,135,16),meter(181,y-15,135,10,10)
     observe({source},function() label(format()) end)
     observe({scoreKey},function() bar(score()) end)
   end

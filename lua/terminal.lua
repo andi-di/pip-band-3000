@@ -76,7 +76,7 @@ local function paragraph(y,s)
 end
 menu=function()
   begin("PIP-BAND OS")
-  text(228,21,89,21,right)("4.4.0")
+  text(228,21,89,21,right)(osVersion)
   text(12,75,312,18,center)("SECRET TERMINAL")
   key(12,112,312,82,"[01] WASTELAND RADIO",radio)
   key(12,200,312,82,"[02] TERMINAL HACKING",difficulty)

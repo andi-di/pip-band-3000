@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
+
+- Add seven green contour icons to SPECIAL and keep ten meter segments per attribute.
+- Request detail data on startup, prioritize steps and resume cached sources on wake without polling.
+- Split the SYS fusion core into two independently named tiles to avoid a repeated upper section on hardware.
+- Set image bounds when reusing panels, reinforce the fusion core contacts and add portrait margins.
+- Show a portrait beside the level, rank and XP bar. Remove the next-level number.
+- Add a vertical fusion core with battery percentage, Bluetooth, Do Not Disturb and the build version. Remove alarm and charging subscriptions.
+- Handle integer and fixed-point clock fields and use local device time when clock events are incomplete.
+
 ## 4.4.0 — DATA, typography and always-on display (candidate)
 
 - Reduce dynamic text brightness and lift ENV and SYS lettering without brightening panel backgrounds.

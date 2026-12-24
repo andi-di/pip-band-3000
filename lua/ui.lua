@@ -17,7 +17,7 @@ local function scanlines(page)
     local x,y=(i%2)*168,(i//2)*60
     -- The static title and left-hand labels already include their own CRT effect.
     local show=page==6 or (x==168 and y>=60) or
-      (page==3 and y>=120) or (page==4 and y==240)
+      ((page==3 or page==5) and y>=120) or (page==4 and y==240)
     local slot=tiles[i]
     if show and not slot then
       local obj=lv.Image(panel,{x=x,y=y,src=(SCRIPT_PATH or "").."crt.bin"})
@@ -37,15 +37,17 @@ local function resetUI()
   end
   ni,nl,nc=0,0,0
 end
-local function image(x,y,file)
+local function image(x,y,file,w,h)
   ni=ni+1
   local slot=images[ni]
   local src=(SCRIPT_PATH or "")..file
+  -- A pooled image can retain its previous dimensions after a source change.
+  local props={x=x,y=y,src=src,w=w,h=h}
   if not slot then
-    slot={obj=lv.Image(artwork,{x=x,y=y,src=src}),on=true}
+    slot={obj=lv.Image(artwork,props),on=true}
     images[ni]=slot
   else
-    slot.obj:set{x=x,y=y,src=src}
+    slot.obj:set(props)
   end
   slot.file=file
   visible(slot,true)
