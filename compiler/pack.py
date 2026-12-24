@@ -36,7 +36,7 @@ def native(name):
 
 def add_heart_rate_trial(tables):
     # Square bounds avoid device-specific width/height ordering. Keep the
-    # transparent target inside the BPM column and above the Lua anchor.
+    # transparent target inside the BPM column and below the Lua anchor.
     side=94
     sprite=encode(bytes(1024+side*side))
     image_id=(2<<24)|len(tables[2])
@@ -58,8 +58,8 @@ def build(cfg,assets):
         tables=native(name)
         if not screen:
             tables[5]=[asset_record(a.name,a.read_bytes()) for a in assets]
-            tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
             add_heart_rate_trial(tables)
+            tables[0].append(pack('<IhhII',5<<24,0,0,0,0))
         h=168+88*screen
         loc=[]
         for k,records in enumerate(tables):

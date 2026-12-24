@@ -4,7 +4,15 @@ local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
 local displaySleeping=false
 -- BPM uses a native action. Leave that region free of Lua targets.
 local zones,marker,selected={}
-local function showZones(on)
+local guard
+local function showZones(on,detail)
+  if detail then
+    guard:clear_flag(flags.HIDDEN)
+    guard:add_flag(flags.CLICKABLE)
+  else
+    guard:clear_flag(flags.CLICKABLE)
+    guard:add_flag(flags.HIDDEN)
+  end
   if on then root:add_flag(flags.EVENT_BUBBLE) else root:clear_flag(flags.EVENT_BUBBLE) end
   selected=nil
   marker:add_flag(flags.HIDDEN)
@@ -41,6 +49,21 @@ local function mountZones()
   zone(0,266,94,115)    -- Sleep
   zone(242,266,94,115)  -- Stress
   zone(94,375,148,48)   -- Steps
+  -- Check whether the firmware dispatches the same tap to both layers.
+  guard=box(root,242,147,94,94,0)
+  local function confirm()
+    if displaySleeping or current<2 or current>5 then return end
+    if selected==guard then
+      selected=nil
+      marker:add_flag(flags.HIDDEN)
+    else
+      selected=guard
+      marker:set{x=261,y=237}
+      marker:clear_flag(flags.HIDDEN)
+    end
+  end
+  if guard.onClicked then guard:onClicked(confirm)
+  else guard:onevent(lv.EVENT.SHORT_CLICKED,confirm) end
   showZones(true)
 end
 local function leaveTerminal()
@@ -63,7 +86,7 @@ end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
-  showZones(false)
+  showZones(false,true)
   panel:add_flag(flags.HIDDEN)
   root:set{h=theme.height}
   root:add_flag(flags.CLICKABLE)
@@ -81,6 +104,7 @@ local function route(i)
   if displaySleeping or current==6 then return end
   taps=i==5 and taps+1 or 0
   if taps==3 then
+    showZones(false)
     current=6
     watchers={}
     for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end

@@ -39,7 +39,7 @@ local function has(s)
 end
 local function send(k,v) cb[k](nil,v*256) end
 assert(loadfile('build/out.lua'))()
-assert(#tabs==9)
+assert(#tabs==10)
 local function checkAwake()
   if mode=='unavailable' then assert(not next(cb)); return end
   local count=0
@@ -64,6 +64,16 @@ end
 assert(right==336)
 local panel=objs[2]
 local indicator=objs[9]
+local function checkGuard(active)
+  local guard=objs[14]
+  assert(guard.x==242 and guard.y==147 and guard.w==94 and guard.h==94)
+  assert(guard.clickable==active and guard.hidden~=active)
+  assert(indicator.hidden)
+  guard.tap()
+  assert(indicator.hidden~=active)
+  guard.tap()
+  assert(indicator.hidden)
+end
 local function checkZones(on)
   assert(indicator.hidden)
   for n=1,4 do
@@ -290,7 +300,7 @@ if mode~='unavailable' then
   assert(has('77/100'))
   assert(active.healthSleepScore)
 end
-for n=1,5 do tabs[n](); checkZones(n==1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
+for n=1,5 do tabs[n](); checkZones(n==1); checkGuard(n~=1); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==480) end
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -318,6 +328,7 @@ for n=2,5 do
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and objs[4].hidden)
   checkZones(false)
+  checkGuard(false)
   if mode=='full' then assert(not next(active)) end
   localClock="09:0"..n
   simulatedTime=simulatedTime+4
@@ -325,6 +336,7 @@ for n=2,5 do
   ScreenStateChangedCB('OFF','ON','test')
   assert(not panel.hidden and objs[1].h==480 and not objs[4].hidden)
   checkAwake()
+  checkGuard(true)
   assert(has(localClock))
   if mode~='unavailable' then
     local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
@@ -346,11 +358,12 @@ print(mode,'OK',count,'objects after warmup and 100 additional taps')
 
 -- Terminal controls are allocated lazily after the five standard tabs.
 local function press(n)
-  assert(tabs[9+n])
-  tabs[9+n]()
+  assert(tabs[10+n])
+  tabs[10+n]()
 end
 local function nap()
   checkZones(false)
+  checkGuard(false)
   ScreenStateChangedCB('ON','OFF','test')
   assert(panel.hidden and objs[1].h==82 and not objs[1].clickable)
   if mode=='full' then assert(not next(active)) end

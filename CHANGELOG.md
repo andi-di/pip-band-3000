@@ -2,6 +2,7 @@
 
 ## 4.6.0 — STAT walk and touch trial (candidate)
 
+- RC 3 moves BPM below Lua and adds a visible detail-page tap probe after RC 2 also launched on SPECIAL.
 - RC 2 tests one native heart-rate action above Lua. The four remaining zones keep their indicators.
 - Refresh the native walk and preview while retaining the 21-frame cycle.
 - RC 1 tests five STAT-only tap zones with a toggle indicator. No app launches.

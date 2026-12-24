@@ -55,8 +55,8 @@ def verify(p,files,cfg):
         data=tables(p,h,ranges)
         if h==168:
             layers=[v[3] for k,v in data.items() if k>>24==0]
-            require(layers[-2:]==[5,9] and layers.count(9)==1,'single BPM above Lua')
-            require(data[len(layers)-1]==pack('<IhhII',9<<24,242,147,0,0),'BPM anchor')
+            require(layers[-2:]==[9,5] and layers.count(9)==1,'single BPM below Lua')
+            require(data[len(layers)-2]==pack('<IhhII',9<<24,242,147,0,0),'BPM anchor')
         refs=set()
         sizes={k:image(r,k>>24==3) for k,r in data.items() if k>>24 in (2,3)}
         assets=[]
