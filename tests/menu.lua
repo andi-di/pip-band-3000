@@ -4,8 +4,14 @@ local simulatedTime=1000
 local localClock="09:07"
 os.date=function(format) assert(format=="%H:%M"); return localClock end
 os.time=function() return simulatedTime end
+local host={clickable=true}
+function host:get_parent() return {} end
+function host:add_flag(f) assert(f==2); self.clickable=true end
+function host:clear_flag(f) assert(f==2); self.clickable=false end
+if mode=="full" then function host:has_flag(f) assert(f==2); return self.clickable end end
 local function new(parent,o)
   o.parent=parent
+  if mode~="unavailable" then function o:get_parent() return parent or host end end
   function o:clear_flag(f) if f==1 then self.hidden=false elseif f==2 then self.clickable=false end end
   function o:add_flag(f) if f==1 then self.hidden=true elseif f==2 then self.clickable=true end end
   if mode=="basic" then
@@ -75,6 +81,9 @@ local function checkGuard(active)
   assert(indicator.hidden)
 end
 local function checkZones(on)
+  local count=on and ({full=4,basic=2,unavailable=1})[mode] or 0
+  for i=1,4 do assert(objs[14+i].hidden==(i>count)) end
+  assert(host.clickable==(not on or mode~="full"))
   if on then
     for _,obj in ipairs(objs) do
       if not obj.parent and not obj.hidden then
@@ -98,6 +107,11 @@ local function checkZones(on)
   end
 end
 checkZones(true)
+if mode=="full" then
+  tabs[2](); host.clickable=false; tabs[1]()
+  assert(not objs[17].hidden and objs[18].hidden)
+  tabs[2](); assert(not host.clickable); host.clickable=true; tabs[1]()
+end
 tabs[6]()
 assert(not indicator.hidden)
 local function checkTypography(expected)
