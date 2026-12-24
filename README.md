@@ -5,7 +5,7 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | Tab | Contents |
 | --- | --- |
 | STAT | Time, date, battery, activity, pulse, stress, sleep score and walking animation |
-| SPECIAL | Seven attributes with labels, measured values and progress bars |
+| SPECIAL | Seven attributes with individual contour icons, labels, measured values and progress bars |
 | DATA | Portrait, daily level and rank, XP progress and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |

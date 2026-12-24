@@ -1,7 +1,8 @@
 # Changelog
 
-## 4.5.0 — DATA and SYS artwork (candidate)
+## 4.5.0 — SPECIAL, DATA and SYS artwork (candidate)
 
+- Add seven green contour icons to SPECIAL and keep ten meter segments per attribute.
 - Request detail data on startup, prioritize steps and resume cached sources on wake without polling.
 - Split the SYS fusion core into two independently named tiles to avoid a repeated upper section on hardware.
 - Set image bounds when reusing panels, reinforce the fusion core contacts and add portrait margins.

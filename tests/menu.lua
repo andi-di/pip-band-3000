@@ -91,6 +91,19 @@ end
 assert(panel.hidden and objs[1].h==82)
 tabs[2]()
 checkTypography(7)
+for row=0,6 do
+  local segments,labels=0,0
+  for _,o in ipairs(objs) do
+    if o.y==124+49*row and o.h==10 then
+      assert(o.x>=181 and o.x+o.w<=316)
+      segments=segments+1
+    elseif o.text and o.y==139+49*row and not o.hidden then
+      assert(o.x>=181 and o.x+o.w<=316)
+      labels=labels+1
+    end
+  end
+  assert(segments==10 and labels==2)
+end
 if mode~='unavailable' then assert(has('82/100')) end
 assert(has('09:07'))
 if mode~='unavailable' then
