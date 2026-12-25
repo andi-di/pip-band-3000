@@ -13,6 +13,17 @@ end
 local function minutes(s)
   if s~="--:--" then return tonumber(s:sub(1,2))*60+tonumber(s:sub(4)) end
 end
+local function solarMinutes(key)
+  local hours=val(key,24)
+  if hours then
+    local total=math.floor(hours*60+0.5)
+    if total<1440 then return total end
+  end
+end
+local function solarText(total)
+  if not total then return "--:--" end
+  return string.format("%02d:%02d",total//60,total%60)
+end
 pages[4]=function()
   local big,desc=text(20,124,193,48,0),text(20,190,190,16,0)
   local portrait=image(212,118,"w8.bin",106,106)
@@ -44,11 +55,11 @@ pages[4]=function()
     low(num(l,"°")); high(num(h,"°"))
     range(t and l and h and h>l and 100*(t-l)/(h-l) or nil)
   end)
-  observe({"rh","rm","sh","sm","hour","minute","weather"},function()
-    local a,b=clock("rh","rm"),clock("sh","sm")
-    if a=="00:00" and b=="00:00" then a,b="--:--","--:--" end
-    rise(a); set(b)
-    local start,stop,now=minutes(a),minutes(b),minutes(detailTime())
+  observe({"sunrise","sunset","hour","minute","weather"},function()
+    local start,stop=solarMinutes("sunrise"),solarMinutes("sunset")
+    if start==0 and stop==0 then start,stop=nil,nil end
+    rise(solarText(start)); set(solarText(stop))
+    local now=minutes(detailTime())
     local valid=start and stop and now and stop>start
     local night=valid and (now<start or now>=stop)
     visible(moon,night or false)

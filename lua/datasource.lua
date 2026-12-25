@@ -5,8 +5,7 @@ local keys={
  active="healthExerciseDuration",actpct="healthExerciseProgress",
  temp="weatherCurrentTemperature",weather="weatherCurrentWeather",
  hi="weatherTodayTemperatureMax",lo="weatherTodayTemperatureMin",
- rh="weatherCurrentSunRiseHour",rm="weatherCurrentSunRiseMinute",
- sh="weatherCurrentSunSetHour",sm="weatherCurrentSunSetMinute",
+ sunrise="weatherCurrentSunRise",sunset="weatherCurrentSunSet",
  bt="systemStatusBluetooth",bat="systemStatusBattery",
  dnd="systemStatusDisturb"
 }
@@ -46,11 +45,13 @@ local function observe(list,fn)
   fn()
 end
 -- Only these discrete clock components may arrive as plain integers.
-local timeLimit={rh=23,rm=59,sh=23,sm=59,hour=23,minute=59}
+local timeLimit={hour=23,minute=59}
 local function receive(key,raw)
   local v
   if type(raw)=="number" and raw~=2147483647 then
     v=raw/256
+    -- Combined solar fields are decimal hours, normally delivered in Q8.
+    if (key=="sunrise" or key=="sunset") and raw>=0 and raw<24 then v=raw end
     local limit=timeLimit[key]
     if limit then
       if raw>=0 and raw<=limit then v=raw end

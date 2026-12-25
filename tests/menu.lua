@@ -57,7 +57,7 @@ local function checkAwake()
   if mode=='unavailable' then assert(not next(cb)); return end
   local count=0
   for k in pairs(cb) do assert(active[k],k); count=count+1 end
-  assert(count==23,count)
+  assert(count==21,count)
 end
 checkAwake()
 if mode~='unavailable' then
@@ -273,12 +273,24 @@ if mode~='unavailable' then
   tabs[4]()
   checkTypography(13)
   assert(has('9°C'))
+  assert(not cb.weatherCurrentSunRiseHour and not cb.weatherCurrentSunSetHour)
   local function solar(rh,rm,sh,sm,scale)
-    cb.weatherCurrentSunRiseHour(nil,rh*scale)
-    cb.weatherCurrentSunRiseMinute(nil,rm*scale)
-    cb.weatherCurrentSunSetHour(nil,sh*scale)
-    cb.weatherCurrentSunSetMinute(nil,sm*scale)
+    local function raw(h,m)
+      local hours=h+m/60
+      if scale==1 then return hours end
+      return math.floor(hours*256)
+    end
+    cb.weatherCurrentSunRise(nil,raw(rh,rm))
+    cb.weatherCurrentSunSet(nil,raw(sh,sm))
   end
+  cb.weatherCurrentSunRise(nil,2082)
+  cb.weatherCurrentSunSet(nil,2147483647)
+  assert(at(20,423,'08:08') and at(186,423,'--:--'))
+  solar(7,59,16,1,256)
+  assert(at(20,423,'07:59') and at(186,423,'16:01'))
+  ScreenStateChangedCB("ON","OFF","test")
+  ScreenStateChangedCB("OFF","ON","test")
+  assert(at(20,423,'07:59') and at(186,423,'16:01'))
   solar(0,0,0,0,256)
   assert(at(20,423,'--:--') and at(186,423,'--:--'))
   solar(8,9,16,27,256)
@@ -324,7 +336,7 @@ if mode~='unavailable' then
   send("weatherCurrentWeather",3)
   assert(not art("w11.bin") and art("w3.bin") and has("ACID RAIN"))
   cb.timeHour(nil,2147483647); cb.timeMinute(nil,2147483647)
-  solar(24,0,17,60,256)
+  solar(24,0,25,0,256)
   assert(not art("w9.bin") and not art("w10.bin"))
   assert(at(20,423,'--:--') and at(186,423,'--:--'))
   send('weatherCurrentTemperature',-4)
