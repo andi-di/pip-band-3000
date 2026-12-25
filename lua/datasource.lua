@@ -1,7 +1,7 @@
 local keys={
  hour="timeHour",minute="timeMinute",steps="healthStepCount",goal="healthStepProgress",
  dist="healthStepKiloMeter",cal="healthCalorie",calpct="healthCalorieProgress",
- oxy="healthOxygenSpO2",stress="healthPressureIndex",sleep="healthSleepScore",
+ oxy="healthOxygenSpO2",stress="healthPressureIndex",sleep="healthSleepDuration",
  active="healthExerciseDuration",actpct="healthExerciseProgress",
  temp="weatherCurrentTemperature",weather="weatherCurrentWeather",
  hi="weatherTodayTemperatureMax",lo="weatherTodayTemperatureMin",
@@ -63,10 +63,13 @@ local function receive(key,raw)
     for _,refresh in ipairs(watchers[key]) do safe(key,refresh) end
   end
 end
+local retryPending=false
 local function subscribe(key)
   local ok,token=safe("subscribe "..key,dm.subscribe,keys[key],root,
     function(_,v) receive(key,v) end)
-  if ok then subscriptions[key]={token=token} end
+  -- Some firmware registers callbacks without returning a token.
+  if ok and token~=false then subscriptions[key]={token=token}
+  else retryPending=true end
 end
 -- Subscribe once per session. Only visible pages install rendering callbacks.
 local function syncSource(key,awake)
@@ -79,6 +82,7 @@ local function syncSource(key,awake)
   if awake and sub.paused then
     local ok,r=safe("resume "..key,dm.resume,sub.token)
     sub.paused=not ok or r==false
+    if sub.paused then retryPending=true end
   elseif not awake and not sub.paused then
     local ok,r=safe("pause "..key,dm.pause,sub.token)
     sub.paused=ok and r~=false
@@ -86,6 +90,7 @@ local function syncSource(key,awake)
 end
 local function syncSources(awake)
   if not available then return end
+  if awake then retryPending=false end
   -- Level, rank and XP all depend on the first step count.
   syncSource("steps",awake)
   for key in pairs(keys) do

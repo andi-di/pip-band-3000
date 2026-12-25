@@ -54,6 +54,12 @@ def verify(p,files,cfg):
     for h in [168,256]:
         data=tables(p,h,ranges)
         if h==168:
+            # Both native REST widgets map the same whole-hour thresholds.
+            for anchor,index,x,y in ((7,6,22,315),(10,9,18,361)):
+                widget=(7<<24)|index
+                require(data[anchor]==pack('<IhhII',widget,x,y,0,0),'REST position')
+                require(data[widget][:2]==pack('<H',0x2808) and data[widget][3]==32
+                        and data[widget][16:]==pack('<9i',*range(9)),'REST hour mapping')
             layers=[v[3] for k,v in data.items() if k>>24==0]
             require(len(layers)==23 and layers[-5:]==[5,9,9,9,9] and layers.count(9)==4,
                     'four STAT shortcuts above Lua')

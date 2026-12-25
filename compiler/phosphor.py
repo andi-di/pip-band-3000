@@ -27,16 +27,8 @@ def scanlines():
     dark = RAMP[12] + bytes([56])
     return header + (dark * 168 + bytes(168 * 4 * 2)) * 20
 
-# Keep the dark CRT texture intact. Ramp up to 30% gain only on lettering.
-LABEL_GAIN = bytes(min(255, round(g * (1 + 0.30 * max(0, min(1, (g-24)/40)))))
-                   for g in range(256))
-LABEL_PANELS = {'p4_2.bin', 'p4_3.bin', 'p4_4.bin'}
-
 def panel(raw, name):
-    body = bytearray(raw[4:])
-    if name in LABEL_PANELS:
-        body[1::4] = body[1::4].translate(LABEL_GAIN)
-    return raw[:4]+pixels(body)
+    return raw[:4]+pixels(raw[4:])
 
 def decode(raw):
     pos = 8

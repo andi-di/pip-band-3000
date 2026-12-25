@@ -35,15 +35,22 @@ if mode=="full" then
   end
 end
 local dm={}
+local rejectOnce=mode=="full" and "weatherCurrentSunRiseHour"
+local failResume
 function dm.subscribe(k,o,f)
   assert(not cb[k],'duplicate key '..k)
   if not next(cb) then assert(k=='healthStepCount') end
+  if k==rejectOnce then rejectOnce=nil; return false end
   cb[k]=f;active[k]=true
   return k
 end
 if mode=='full' then
   function dm.pause(k) active[k]=nil end
-  function dm.resume(k) active[k]=true end
+  function dm.resume(k)
+    if k==failResume then failResume=nil; return false end
+    assert(not active[k])
+    active[k]=true
+  end
 end
 if mode~='unavailable' then package.loaded.dataman=dm
 else package.preload.dataman=function() error('mock unavailable') end end
@@ -59,11 +66,16 @@ local function checkAwake()
   for k in pairs(cb) do assert(active[k],k); count=count+1 end
   assert(count==23,count)
 end
+if mode=="full" then
+  assert(not cb.weatherCurrentSunRiseHour)
+  tabs[1]()
+  assert(cb.weatherCurrentSunRiseHour)
+end
 checkAwake()
 if mode~='unavailable' then
   local before=writes
   send('healthStepCount',3480)
-  send('healthSleepScore',82)
+  send('healthSleepDuration',6)
   send('weatherCurrentTemperature',9)
   send('systemStatusBattery',85)
   assert(writes==before)
@@ -115,9 +127,9 @@ for row=0,6 do
       labels=labels+1
     end
   end
-  assert(segments==10 and labels==2)
+  assert(segments==(row==3 and 8 or 10) and labels==2)
 end
-if mode~='unavailable' then assert(has('82/100')) end
+if mode~='unavailable' then assert(has('75 / 100 (8h)')) end
 assert(has('09:07'))
 if mode~='unavailable' then
   cb.timeHour(nil,21)
@@ -146,15 +158,25 @@ assert(has('09:07'))
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   checkAwake()
-  send('healthSleepScore',86)
-  assert(has('86/100'))
+  send('healthSleepDuration',7)
+  assert(has('88 / 100 (8h)'))
   local before=writes
-  send('healthSleepScore',86)
+  send('healthSleepDuration',7)
   assert(writes==before)
-  send('healthSleepScore',87)
-  assert(writes==before+4)
-  cb.healthSleepScore(nil,2147483647)
-  assert(not has('87/100'))
+  send('healthSleepDuration',8)
+  assert(writes>before and has('100 / 100 (8h)'))
+  assert(not cb.healthSleepScore and not cb.healthSleepQuality)
+  for i,expected in ipairs({0,13,25,38,50,63,75,88,100,100,100}) do
+    send('healthSleepDuration',i-1)
+    assert(has(expected..' / 100 (8h)'))
+    local filled=0
+    for _,obj in ipairs(objs) do
+      if obj.y==271 and obj.h==10 and not obj.hidden then filled=filled+1 end
+    end
+    assert(filled==math.min(i-1,8))
+  end
+  cb.healthSleepDuration(nil,2147483647)
+  assert(not has('100 / 100 (8h)'))
   tabs[3]()
   checkTypography(13)
   send('healthStepCount',6842)
@@ -235,10 +257,9 @@ if mode~='unavailable' then
   for _,name in ipairs({"WANDERER","EXPLORER","SURVIVOR","VETERAN","LEGEND","ROOKIE"}) do
     e[6]()
     if mode=="full" then
-      assert(timer.period==1500 and not timer.deleted)
+      assert(timer.period==1000 and not timer.deleted)
       timer.cb(); assert(timer.deleted)
     else
-      simulatedTime=simulatedTime+1; e[9](); assert(not has(name))
       simulatedTime=simulatedTime+1
       e[9]()
     end
@@ -269,10 +290,19 @@ if mode~='unavailable' then
   assert(has('LVL 1000') and not has('LVL 1001'))
   checkAwake()
   before=writes
-  send('healthSleepScore',77)
+  send('healthSleepDuration',5)
   assert(writes==before)
   tabs[4]()
-  checkTypography(8)
+  checkTypography(13)
+  if mode=="full" then
+    ScreenStateChangedCB("ON","OFF","test")
+    failResume="weatherCurrentSunSetMinute"
+    ScreenStateChangedCB("OFF","ON","test")
+    assert(not active.weatherCurrentSunSetMinute)
+    tabs[4]()
+    checkAwake()
+    assert(at(20,423,"--:--") and at(186,423,"--:--"))
+  end
   assert(has('9°C'))
   local function solar(rh,rm,sh,sm,scale)
     cb.weatherCurrentSunRiseHour(nil,rh*scale)
@@ -281,15 +311,53 @@ if mode~='unavailable' then
     cb.weatherCurrentSunSetMinute(nil,sm*scale)
   end
   solar(0,0,0,0,256)
-  assert(at(146,367,'--:--') and at(146,417,'--:--'))
+  assert(at(20,423,'--:--') and at(186,423,'--:--'))
   solar(8,9,16,27,256)
-  assert(at(146,367,'08:09') and at(146,417,'16:27'))
+  assert(at(20,423,'08:09') and at(186,423,'16:27'))
   solar(7,58,17,3,1)
-  assert(at(146,367,'07:58') and at(146,417,'17:03'))
+  assert(at(20,423,'07:58') and at(186,423,'17:03'))
   solar(0,0,18,0,256)
-  assert(at(146,367,'00:00') and at(146,417,'18:00'))
+  assert(at(20,423,'00:00') and at(186,423,'18:00'))
+  local function art(name)
+    for _,obj in ipairs(objs) do
+      if not obj.hidden and obj.src==name then return obj end
+    end
+  end
+  send("timeHour",9); send("timeMinute",0)
+  assert(art("w9.bin").x==156)
+  assert(art("w9.bin").y==307 and not art("w10.bin"))
+  assert(has("SOLAR TRACKING") and has("DAWN") and has("DUSK"))
+  for _,case in ipairs({{1,1},{2,2},{3,3},{4,4},{5,3},{6,5},{17,5},{18,6},{53,6},{99,8},{0,0}}) do
+    send("weatherCurrentWeather",case[1])
+    assert(art("w"..case[2]..".bin"))
+  end
+  for _,case in ipairs({{0,"CLEAR SKIES"},{4,"RADSTORM"},{5,"HAIL"},{6,"SLEET"},{13,"NUCLEAR WINTER"},{18,"TOXIC FOG"},{99,"SIGNAL LOST"},{0,"CLEAR SKIES"}}) do
+    send("weatherCurrentWeather",case[1])
+    assert(has(case[2]))
+  end
+  send("timeHour",18)
+  assert(has("QUIET NIGHT") and art("w7.bin") and art("w10.bin"))
+  assert(not art("w11.bin"))
+  for i=8,16 do
+    e[6]()
+    if mode=="full" then assert(timer.period==1000); timer.cb() else simulatedTime=simulatedTime+1 end
+    e[7]()
+    assert(art("w"..(i%9)..".bin") and has("QUIET NIGHT") and has("9°C"))
+    assert((art("w11.bin")~=nil)==(i~=16))
+  end
+  send("weatherCurrentWeather",1)
+  e[6]()
+  if mode=="full" then timer.cb() else simulatedTime=simulatedTime+1 end
+  e[7]()
+  assert(art("w11.bin") and art("w2.bin") and has("SCATTERED CLOUDS"))
+  send("weatherCurrentWeather",2)
+  assert(not art("w11.bin") and art("w2.bin") and has("OVERCAST"))
+  send("weatherCurrentWeather",3)
+  assert(not art("w11.bin") and art("w3.bin") and has("ACID RAIN"))
+  cb.timeHour(nil,2147483647); cb.timeMinute(nil,2147483647)
   solar(24,0,17,60,256)
-  assert(at(146,367,'--:--') and at(146,417,'--:--'))
+  assert(not art("w9.bin") and not art("w10.bin"))
+  assert(at(20,423,'--:--') and at(186,423,'--:--'))
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
   tabs[5]()
@@ -326,8 +394,8 @@ if mode~='unavailable' then
   send('systemStatusBattery',100)
   checkLayer(21)
   tabs[2]()
-  assert(has('77/100'))
-  assert(active.healthSleepScore)
+  assert(has('63 / 100 (8h)'))
+  assert(active.healthSleepDuration)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 110 or 480)) end
 local function checkIcon(page,src,x,y,w,h)
@@ -399,7 +467,7 @@ for n=2,5 do
   checkAwake()
   assert(has(localClock))
   if mode~='unavailable' then
-    local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
+    local expected=({'healthSleepDuration','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
     assert(active[expected])
   end
   ScreenStateChangedCB('ON','OFF','test')
