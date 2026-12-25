@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.8.0 — ENV weather portraits (candidate)
+
+- Add nine weather illustrations, a daily temperature scale and a daylight arc with a nighttime moon.
+- Share the DATA hold gesture for portrait previews. Device acceptance pending.
+
 ## 4.7.0 — DATA rank previews (2026-12-24)
 
 - Replace the fixed portrait with six daily rank figures and one shared lock overlay.

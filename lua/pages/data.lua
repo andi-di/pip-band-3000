@@ -7,49 +7,49 @@ local function dailyRank(level)
 end
 
 -- One reusable hit area. Never retain a writer to a recycled image slot.
-local rankHoldMs=1500
-local rankTouch,advanceRank,hold
+local previewHoldMs=1500
+local previewTouch,advancePreview,hold
 local function cancelHold()
   local pending=hold
   hold=nil
   if pending and pending.timer then pending.timer:delete() end
 end
-local function leaveRanks()
-  advanceRank=nil
+local function leavePreview()
+  advancePreview=nil
   cancelHold()
-  if rankTouch then rankTouch:add_flag(flags.HIDDEN) end
+  if previewTouch then previewTouch:add_flag(flags.HIDDEN) end
 end
 local function finishHold(pending)
   if not pending or pending~=hold then return end
   cancelHold()
-  if current==3 and not displaySleeping and advanceRank then advanceRank() end
+  if (current==3 or current==4) and not displaySleeping and advancePreview then advancePreview() end
 end
 local function startHold()
-  if current~=3 or displaySleeping or not advanceRank or hold then return end
+  if (current~=3 and current~=4) or displaySleeping or not advancePreview or hold then return end
   local pending={}
   hold=pending
   local ok,timer=pcall(function()
-    return lv.Timer{period=rankHoldMs,cb=function() finishHold(pending) end}
+    return lv.Timer{period=previewHoldMs,cb=function() finishHold(pending) end}
   end)
   if ok and timer then pending.timer=timer
   elseif os and os.time then pending.start=os.time() end
 end
 local function checkHold()
-  if hold and hold.start and (os.time()-hold.start)*1000>=rankHoldMs then finishHold(hold) end
+  if hold and hold.start and (os.time()-hold.start)*1000>=previewHoldMs then finishHold(hold) end
 end
-local function bindRanks(nextRank)
-  if not rankTouch then
-    rankTouch=box(panel,0,theme.tabHeight,theme.width,229-theme.tabHeight,0)
+local function bindPreview(nextPreview)
+  if not previewTouch then
+    previewTouch=box(panel,0,theme.tabHeight,theme.width,229-theme.tabHeight,0)
     local e=lv.EVENT
-    if not (rankTouch.onevent and e.PRESSED and e.RELEASED and e.PRESS_LOST) then return end
-    rankTouch:onevent(e.PRESSED,startHold)
-    rankTouch:onevent(e.PRESS_LOST,cancelHold)
-    rankTouch:onevent(e.RELEASED,function() checkHold(); cancelHold() end)
-    if e.PRESSING then rankTouch:onevent(e.PRESSING,checkHold) end
-    rankTouch:add_flag(flags.CLICKABLE)
+    if not (previewTouch.onevent and e.PRESSED and e.RELEASED and e.PRESS_LOST) then return end
+    previewTouch:onevent(e.PRESSED,startHold)
+    previewTouch:onevent(e.PRESS_LOST,cancelHold)
+    previewTouch:onevent(e.RELEASED,function() checkHold(); cancelHold() end)
+    if e.PRESSING then previewTouch:onevent(e.PRESSING,checkHold) end
+    previewTouch:add_flag(flags.CLICKABLE)
   end
-  advanceRank=nextRank
-  rankTouch:clear_flag(flags.HIDDEN)
+  advancePreview=nextPreview
+  previewTouch:clear_flag(flags.HIDDEN)
 end
 pages[3]=function()
   local level,rank=text(20,111,196,34,0),text(20,152,196,18,0)
@@ -64,7 +64,7 @@ pages[3]=function()
     portrait("rank"..(shown or 1)..".bin")
     visible(lock,shown~=nil and shown>actual)
   end
-  bindRanks(function()
+  bindPreview(function()
     if not actual then return end
     preview=(preview or actual)%#rankNames+1
     if preview==actual then preview=nil end

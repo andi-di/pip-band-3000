@@ -64,7 +64,7 @@ local function leaveTerminal()
   for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
 end
 local function home()
-  leaveRanks()
+  leavePreview()
   leaveTerminal()
   panel:add_flag(flags.HIDDEN)
   watchers={}
@@ -76,7 +76,7 @@ end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
-  if current==3 then leaveRanks() end
+  if current==3 or current==4 then leavePreview() end
   setShortcutsHidden(true)
   panel:add_flag(flags.HIDDEN)
   root:set{h=theme.height}

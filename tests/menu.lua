@@ -272,7 +272,7 @@ if mode~='unavailable' then
   send('healthSleepScore',77)
   assert(writes==before)
   tabs[4]()
-  checkTypography(8)
+  checkTypography(13)
   assert(has('9°C'))
   local function solar(rh,rm,sh,sm,scale)
     cb.weatherCurrentSunRiseHour(nil,rh*scale)
@@ -281,15 +281,36 @@ if mode~='unavailable' then
     cb.weatherCurrentSunSetMinute(nil,sm*scale)
   end
   solar(0,0,0,0,256)
-  assert(at(146,367,'--:--') and at(146,417,'--:--'))
+  assert(at(20,423,'--:--') and at(186,423,'--:--'))
   solar(8,9,16,27,256)
-  assert(at(146,367,'08:09') and at(146,417,'16:27'))
+  assert(at(20,423,'08:09') and at(186,423,'16:27'))
   solar(7,58,17,3,1)
-  assert(at(146,367,'07:58') and at(146,417,'17:03'))
+  assert(at(20,423,'07:58') and at(186,423,'17:03'))
   solar(0,0,18,0,256)
-  assert(at(146,367,'00:00') and at(146,417,'18:00'))
+  assert(at(20,423,'00:00') and at(186,423,'18:00'))
+  local function art(name)
+    for _,obj in ipairs(objs) do
+      if not obj.hidden and obj.src==name then return obj end
+    end
+  end
+  send("timeHour",9); send("timeMinute",0)
+  assert(art("w9.bin").x==156)
+  for _,case in ipairs({{1,1},{2,2},{3,3},{4,4},{5,3},{6,5},{17,5},{18,6},{53,6},{99,8},{0,0}}) do
+    send("weatherCurrentWeather",case[1])
+    assert(art("w"..case[2]..".bin"))
+  end
+  send("timeHour",18)
+  assert(has("CLEAR NIGHT") and art("w7.bin") and art("w10.bin"))
+  for i=8,16 do
+    e[6]()
+    if mode=="full" then timer.cb() else simulatedTime=simulatedTime+2 end
+    e[7]()
+    assert(art("w"..(i%9)..".bin") and has("CLEAR NIGHT") and has("9°C"))
+  end
+  cb.timeHour(nil,2147483647); cb.timeMinute(nil,2147483647)
   solar(24,0,17,60,256)
-  assert(at(146,367,'--:--') and at(146,417,'--:--'))
+  assert(not art("w9.bin") and not art("w10.bin"))
+  assert(at(20,423,'--:--') and at(186,423,'--:--'))
   send('weatherCurrentTemperature',-4)
   assert(has('-4°C'))
   tabs[5]()

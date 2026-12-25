@@ -12,6 +12,12 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 
 On DATA, hold anywhere across the level, XP bar or portrait for 1.5 seconds per rank to preview all six ranks, wrapping from LEGEND to ROOKIE. Higher ranks are dimmed and locked. Level, XP and quests remain live. Leaving DATA or turning off the display clears the preview. The touch handler uses a timer only during a press, with a whole-second clock fallback if the timer is unavailable. Firmware without press events still displays the current rank.
 
+## ENV weather
+
+Hold the upper portrait or temperature area for 1.5 seconds per picture to preview nine illustrations. Only the picture changes. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A fixed moon marks nighttime. Missing or invalid solar intervals hide the marker.
+
+The code groups follow [Notify weather inputs](https://mibandnotify.com/help/tasker_weather.php), retaining haze code 53. Confirm the firmware mapping on the band. Hail uses the umbrella, sleet the winter portrait. No additional subscriptions or periodic timers.
+
 ## STAT shortcuts
 
 KCAL opens activity, BPM opens heart rate, REST opens sleep and RADS opens
@@ -67,7 +73,7 @@ The scanline tile uses about 40 KiB. The 4.5.0 simulation reaches 173 objects. N
 
 ## Detail contrast and time sources
 
-Dynamic text uses green level 230 instead of 255. ENV label artwork gains up to 30% intensity, capped at 255. Dark background pixels, panel edges and the battery meter retain their original intensity.
+Dynamic text uses green level 230 instead of 255. ENV captions use the shared dynamic text style. Dark background pixels, panel edges and the battery meter retain their original intensity.
 
 Header clock and solar components accept integers or 8-bit fractional fixed-point values. Simultaneous zero sunrise and sunset times display as unavailable. A single midnight event remains valid. When either clock component is missing, the header tries local device time via os.date on page entry and clock events. Without a usable source it shows --:--. This does not add a timer. Confirm local time and updates on hardware.
 

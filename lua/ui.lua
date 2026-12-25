@@ -17,7 +17,7 @@ local function scanlines(page)
     local x,y=(i%2)*168,(i//2)*60
     -- The static title and left-hand labels already include their own CRT effect.
     local show=page==6 or (x==168 and y>=60) or
-      ((page==3 or page==5) and y>=120) or (page==4 and y==240)
+      ((page==3 or page==4 or page==5) and y>=120)
     local slot=tiles[i]
     if show and not slot then
       local obj=lv.Image(panel,{x=x,y=y,src=(SCRIPT_PATH or "").."crt.bin"})
