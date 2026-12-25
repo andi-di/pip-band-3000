@@ -1,3 +1,5 @@
+> RC 7 temporarily repurposes only three STAT numbers. KCAL shows native sleep hours, RADS sleep quality and the footprints field tests candidate sleep minutes (0x2800). REST remains sleep score. Ignore the unchanged legends and bars during this comparison. Compare STAT and SLEEP DIAG with the same night in the band sleep app. Native zero can also mean unavailable. Restore RC 5 after testing.
+
 > Temporary sleep diagnostic based on 4.8.0-rc.5. Do not merge or release. Tap SPECIAL twice from STAT. RAW is the last callback value, / 256 is a possible fixed-point interpretation. WAIT means no callback yet, ERROR a rejected or failed subscription, N/A an invalid sample, PAUSED a failed resume, and NO API a missing data module. A zero is shown literally. The five extra fields are requested only after opening the probe. Pausing on exit and sleep depends on firmware support. Values remain in memory only.
 
 # Pip-Band 3000

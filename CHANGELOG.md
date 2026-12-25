@@ -1,6 +1,8 @@
 # Changelog
 
-## Temporary sleep diagnostic (RC 6 only)
+## Temporary sleep diagnostic (RC 6 and RC 7)
+
+- RC 7 compares native hours, possible minutes, score and quality with the RC 6 Lua probe. No new Lua subscriptions.
 
 - Inspect six sleep readings without changing REST or the SPECIAL score. Exclude from release builds.
 

@@ -54,6 +54,11 @@ def verify(p,files,cfg):
     for h in [168,256]:
         data=tables(p,h,ranges)
         if h==168:
+            # Diagnostic only. Follow each STAT anchor to the packed number source.
+            for anchor,source in ((5,0x2808),(6,0x2208),(7,0x2810),(8,0x2820),(12,0x2800)):
+                widget=unpack_from('<I',data[anchor])[0]
+                require(unpack_from('<H',data[widget])[0]==source and data[widget][3]==0x12,
+                        'sleep diagnostic STAT mapping '+str(anchor))
             layers=[v[3] for k,v in data.items() if k>>24==0]
             require(len(layers)==23 and layers[-5:]==[5,9,9,9,9] and layers.count(9)==4,
                     'four STAT shortcuts above Lua')
