@@ -93,6 +93,7 @@ local function switch(n)
 end
 local function route(i)
   if displaySleeping or current==6 then return end
+  if retryPending then syncSources(true) end
   taps=i==5 and taps+1 or 0
   if taps==3 then
     setShortcutsHidden(true)

@@ -5,7 +5,8 @@ local keys={
  active="healthExerciseDuration",actpct="healthExerciseProgress",
  temp="weatherCurrentTemperature",weather="weatherCurrentWeather",
  hi="weatherTodayTemperatureMax",lo="weatherTodayTemperatureMin",
- sunrise="weatherCurrentSunRise",sunset="weatherCurrentSunSet",
+ rh="weatherCurrentSunRiseHour",rm="weatherCurrentSunRiseMinute",
+ sh="weatherCurrentSunSetHour",sm="weatherCurrentSunSetMinute",
  bt="systemStatusBluetooth",bat="systemStatusBattery",
  dnd="systemStatusDisturb"
 }
@@ -45,13 +46,11 @@ local function observe(list,fn)
   fn()
 end
 -- Only these discrete clock components may arrive as plain integers.
-local timeLimit={hour=23,minute=59}
+local timeLimit={rh=23,rm=59,sh=23,sm=59,hour=23,minute=59}
 local function receive(key,raw)
   local v
   if type(raw)=="number" and raw~=2147483647 then
     v=raw/256
-    -- Combined solar fields are decimal hours, normally delivered in Q8.
-    if (key=="sunrise" or key=="sunset") and raw>=0 and raw<24 then v=raw end
     local limit=timeLimit[key]
     if limit then
       if raw>=0 and raw<=limit then v=raw end
@@ -64,10 +63,13 @@ local function receive(key,raw)
     for _,refresh in ipairs(watchers[key]) do safe(key,refresh) end
   end
 end
+local retryPending=false
 local function subscribe(key)
   local ok,token=safe("subscribe "..key,dm.subscribe,keys[key],root,
     function(_,v) receive(key,v) end)
-  if ok then subscriptions[key]={token=token} end
+  -- Some firmware registers callbacks without returning a token.
+  if ok and token~=false then subscriptions[key]={token=token}
+  else retryPending=true end
 end
 -- Subscribe once per session. Only visible pages install rendering callbacks.
 local function syncSource(key,awake)
@@ -80,6 +82,7 @@ local function syncSource(key,awake)
   if awake and sub.paused then
     local ok,r=safe("resume "..key,dm.resume,sub.token)
     sub.paused=not ok or r==false
+    if sub.paused then retryPending=true end
   elseif not awake and not sub.paused then
     local ok,r=safe("pause "..key,dm.pause,sub.token)
     sub.paused=ok and r~=false
@@ -87,6 +90,7 @@ local function syncSource(key,awake)
 end
 local function syncSources(awake)
   if not available then return end
+  if awake then retryPending=false end
   -- Level, rank and XP all depend on the first step count.
   syncSource("steps",awake)
   for key in pairs(keys) do

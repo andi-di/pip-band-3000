@@ -2,7 +2,7 @@
 
 ## 4.8.0 — ENV weather portraits (candidate)
 
-- RC 4 tests combined sunrise and sunset readings after both times were unavailable on RC 3. Device validation pending.
+- RC 5 retains the four RC 3 solar fields and retries failed subscriptions and resumes on tab taps.
 - Add nine wasteland portraits, a daily temperature scale and a dashed solar arc above a nuclear plant. DAWN and DUSK show the reported sunrise and sunset.
 - Use one second per portrait preview on DATA and ENV. Device acceptance pending.
 - Dim inactive ENV portraits and mark them NO SIGNAL while keeping live readings visible.
