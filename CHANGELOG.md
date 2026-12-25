@@ -3,7 +3,7 @@
 ## 4.8.0 — ENV weather portraits (candidate)
 
 - Add nine weather illustrations, a daily temperature scale and a daylight arc with a nighttime moon.
-- Share the DATA hold gesture for portrait previews. Device acceptance pending.
+- Use one second per portrait preview on DATA and ENV. Device acceptance pending.
 
 ## 4.7.0 — DATA rank previews (2026-12-24)
 

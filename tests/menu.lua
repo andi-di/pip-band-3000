@@ -235,10 +235,9 @@ if mode~='unavailable' then
   for _,name in ipairs({"WANDERER","EXPLORER","SURVIVOR","VETERAN","LEGEND","ROOKIE"}) do
     e[6]()
     if mode=="full" then
-      assert(timer.period==1500 and not timer.deleted)
+      assert(timer.period==1000 and not timer.deleted)
       timer.cb(); assert(timer.deleted)
     else
-      simulatedTime=simulatedTime+1; e[9](); assert(not has(name))
       simulatedTime=simulatedTime+1
       e[9]()
     end
@@ -303,7 +302,7 @@ if mode~='unavailable' then
   assert(has("CLEAR NIGHT") and art("w7.bin") and art("w10.bin"))
   for i=8,16 do
     e[6]()
-    if mode=="full" then timer.cb() else simulatedTime=simulatedTime+2 end
+    if mode=="full" then assert(timer.period==1000); timer.cb() else simulatedTime=simulatedTime+1 end
     e[7]()
     assert(art("w"..(i%9)..".bin") and has("CLEAR NIGHT") and has("9°C"))
   end

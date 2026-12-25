@@ -10,11 +10,11 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
 
-On DATA, hold anywhere across the level, XP bar or portrait for 1.5 seconds per rank to preview all six ranks, wrapping from LEGEND to ROOKIE. Higher ranks are dimmed and locked. Level, XP and quests remain live. Leaving DATA or turning off the display clears the preview. The touch handler uses a timer only during a press, with a whole-second clock fallback if the timer is unavailable. Firmware without press events still displays the current rank.
+On DATA, hold anywhere across the level, XP bar or portrait for 1 second per rank to preview all six ranks, wrapping from LEGEND to ROOKIE. Higher ranks are dimmed and locked. Level, XP and quests remain live. Leaving DATA or turning off the display clears the preview. The touch handler uses a timer only during a press, with a whole-second clock fallback if the timer is unavailable. Firmware without press events still displays the current rank.
 
 ## ENV weather
 
-Hold the upper portrait or temperature area for 1.5 seconds per picture to preview nine illustrations. Only the picture changes. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A fixed moon marks nighttime. Missing or invalid solar intervals hide the marker.
+Hold the upper portrait or temperature area for 1 second per picture to preview nine illustrations. Only the picture changes. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A fixed moon marks nighttime. Missing or invalid solar intervals hide the marker.
 
 The code groups follow [Notify weather inputs](https://mibandnotify.com/help/tasker_weather.php), retaining haze code 53. Confirm the firmware mapping on the band. Hail uses the umbrella, sleet the winter portrait. No additional subscriptions or periodic timers.
 

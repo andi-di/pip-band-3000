@@ -7,7 +7,7 @@ local function dailyRank(level)
 end
 
 -- One reusable hit area. Never retain a writer to a recycled image slot.
-local previewHoldMs=1500
+local previewHoldMs=1000
 local previewTouch,advancePreview,hold
 local function cancelHold()
   local pending=hold
