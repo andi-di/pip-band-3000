@@ -47,7 +47,9 @@ local function observe(list,fn)
 end
 -- Only these discrete clock components may arrive as plain integers.
 local timeLimit={rh=23,rm=59,sh=23,sm=59,hour=23,minute=59}
+local probeRaw,sleepSample={},nil
 local function receive(key,raw)
+  if key=="sleep" and sleepSample then sleepSample(raw) end
   local v
   if type(raw)=="number" and raw~=2147483647 then
     v=raw/256

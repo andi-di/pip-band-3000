@@ -16,7 +16,7 @@ local function scanlines(page)
   for i=0,15 do
     local x,y=(i%2)*168,(i//2)*60
     -- The static title and left-hand labels already include their own CRT effect.
-    local show=page==6 or (x==168 and y>=60) or
+    local show=page==6 or page==7 or (x==168 and y>=60) or
       ((page==3 or page==4 or page==5) and y>=120)
     local slot=tiles[i]
     if show and not slot then

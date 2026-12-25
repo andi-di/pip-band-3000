@@ -1,5 +1,9 @@
 # Changelog
 
+## Temporary sleep diagnostic (RC 6 only)
+
+- Inspect six sleep readings without changing REST or the SPECIAL score. Exclude from release builds.
+
 ## 4.8.0 — ENV weather portraits (candidate)
 
 - RC 5 retains the four RC 3 solar fields and retries failed subscriptions and resumes on tab taps.

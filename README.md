@@ -1,3 +1,5 @@
+> Temporary sleep diagnostic based on 4.8.0-rc.5. Do not merge or release. Tap SPECIAL twice from STAT. RAW is the last callback value, / 256 is a possible fixed-point interpretation. WAIT means no callback yet, ERROR a rejected or failed subscription, N/A an invalid sample, PAUSED a failed resume, and NO API a missing data module. A zero is shown literally. The five extra fields are requested only after opening the probe. Pausing on exit and sleep depends on firmware support. Values remain in memory only.
+
 # Pip-Band 3000
 
 An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five tabs switch views inside the watch face. Waking within five seconds restores the previous tab or terminal screen; a longer sleep returns to STAT.

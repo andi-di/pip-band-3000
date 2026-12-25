@@ -64,6 +64,7 @@ local function leaveTerminal()
   for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
 end
 local function home()
+  if current==7 then closeProbes() end
   leavePreview()
   leaveTerminal()
   panel:add_flag(flags.HIDDEN)
@@ -76,6 +77,7 @@ end
 local function switch(n)
   if current==n then return end
   if n==1 then home(); return end
+  if current==7 then closeProbes() end
   if current==3 or current==4 then leavePreview() end
   setShortcutsHidden(true)
   panel:add_flag(flags.HIDDEN)
@@ -102,7 +104,7 @@ local function route(i)
     for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
     scanlines(6)
     boot()
-  else switch(i) end
+  else switch(i==2 and current==2 and 7 or i) end
 end
 local function mount()
   for i=1,5 do

@@ -615,3 +615,36 @@ for i=1,10 do enter(); press(1); press(4) end
 assert(#objs==limit)
 tabs[1]()
 print(mode,'terminal OK',limit)
+assert(not cb.healthSleepQuality)
+if mode=="full" then rejectOnce="healthSleepHRV" end
+tabs[2](); tabs[2]()
+assert(has("SLEEP DIAG"))
+if mode=="unavailable" then
+  assert(has("NO API"))
+else
+  assert(has("WAIT"))
+  if mode=="full" then
+    assert(has("ERROR") and not cb.healthSleepHRV)
+    tabs[2](); tabs[2]()
+    assert(cb.healthSleepHRV and not has("ERROR"))
+  end
+  cb.healthSleepScore(nil,0)
+  assert(has("0") and has("0.000"))
+  send("healthSleepQuality",3)
+  send("healthSleepDuration",5.5)
+  send("healthSleepTarget",8)
+  send("healthSleepTargetProgress",69)
+  cb.healthSleepHRV(nil,2147483647)
+  assert(has("768") and has("5.500") and has("8.000") and has("69.000") and has("N/A"))
+  ScreenStateChangedCB("ON","OFF","test")
+  if mode=="full" then assert(not next(active)) end
+  ScreenStateChangedCB("OFF","ON","test")
+  assert(has("SLEEP DIAG") and active.healthSleepQuality)
+  tabs[2]()
+  assert(not has("SLEEP DIAG"))
+  if mode=="full" then assert(not active.healthSleepQuality) end
+  tabs[2]()
+  assert(has("SLEEP DIAG") and active.healthSleepQuality)
+end
+tabs[1]()
+assert(panel.hidden)

@@ -53,7 +53,7 @@ for screen in ('stat','aod'):
 source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('assets/panels.json')}
 pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
-sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']
+sections=['theme','ui','datasource','pages/special','pages/data','pages/environment','pages/system','pages/sleep_diag','navigation','radio','puzzles','terminal','main']
 version=load_config()["version"]
 source=phosphor.lua_colors()+pack.lua_shortcuts()+f'local osVersion="{version}"\n'+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
