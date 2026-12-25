@@ -1,4 +1,4 @@
-local weatherNames={"CLEAR","PARTLY CLOUDY","CLOUDY","RAIN","THUNDERSTORM","SNOW","HAZE","CLEAR NIGHT","--"}
+local weatherNames={"CLEAR SKIES","SCATTERED CLOUDS","OVERCAST","ACID RAIN","RADSTORM","NUCLEAR WINTER","TOXIC FOG","QUIET NIGHT","SIGNAL LOST"}
 local function condition(c,night)
   if not c or c%1~=0 then return 9 end
   if c==0 then return night and 8 or 1 end
@@ -14,16 +14,17 @@ local function minutes(s)
   if s~="--:--" then return tonumber(s:sub(1,2))*60+tonumber(s:sub(4)) end
 end
 pages[4]=function()
-  local big,desc=text(20,124,193,48,0),text(20,190,190,19,0)
+  local big,desc=text(20,124,193,48,0),text(20,190,190,16,0)
   local portrait=image(212,118,"w8.bin",106,106)
   local _,badge=image(212,118,"w11.bin",106,106)
   local low,high=text(16,235,65,20,0),text(255,235,65,20)
   local range=meter(84,244,168,10,16,true)
   meter(20,276,296,1,1)(100)
-  text(18,286,300,19,1)("SOLAR CYCLE")
-  local marker,slot=image(156,343,"w9.bin",24,24)
-  text(20,401,130,16,0)("SUNRISE")
-  text(186,401,130,16)("SUNSET")
+  text(18,286,300,19,1)("SOLAR TRACKING")
+  local _,sun=image(156,307,"w9.bin",24,24)
+  local _,moon=image(100,330,"w10.bin",160,50)
+  text(20,401,130,16,0)("DAWN")
+  text(186,401,130,16)("DUSK")
   local rise,set=text(20,423,130,24,0),text(186,423,130,24)
   local actual,preview,caption
   local function render()
@@ -49,17 +50,15 @@ pages[4]=function()
     rise(a); set(b)
     local start,stop,now=minutes(a),minutes(b),minutes(detailTime())
     local valid=start and stop and now and stop>start
-    visible(slot,valid or false)
     local night=valid and (now<start or now>=stop)
-    if valid then
-      local x,y=156,343
-      if not night then
-        local angle=math.pi*(now-start)/(stop-start)
-        x=math.floor(156.5-110*math.cos(angle))
-        y=math.floor(372.5-54*math.sin(angle))
-      end
-      marker(night and "w10.bin" or "w9.bin")
-      slot.obj:set{x=x,y=y}
+    visible(moon,night or false)
+    visible(sun,valid and not night or false)
+    if valid and not night then
+      -- Match the panel ellipse centered at (168,372), minus the 12 px sun radius.
+      local angle=math.pi*(now-start)/(stop-start)
+      local x=math.floor(156.5-135*math.cos(angle))
+      local y=math.floor(360.5-53*math.sin(angle))
+      sun.obj:set{x=x,y=y}
     end
     local code=val("weather",99)
     actual=condition(code,night)

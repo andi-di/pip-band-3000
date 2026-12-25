@@ -41,9 +41,9 @@ for name in [f"rank{i}" for i in range(1,7)]+["locked"]:
     source_files.append(asset)
 for n in range(12):
     asset=Path(f"assets/weather/w{n}.bin")
-    side=24 if n in (9,10) else 106  # Solar markers only. Other assets cover the portrait.
+    w,h={9:(24,24),10:(160,50)}.get(n,(106,106))  # Sun, night overlay or portrait.
     raw=asset.read_bytes()
-    pack.require(len(raw)==4+side*side*4 and unpack_from("<I",raw)[0]==5|(side<<10)|(side<<21),"weather geometry: "+asset.name)
+    pack.require(len(raw)==4+w*h*4 and unpack_from("<I",raw)[0]==5|(w<<10)|(h<<21),"weather geometry: "+asset.name)
     source_files.append(asset)
 native_files={Path('assets/native/preview.rle')}
 for screen in ('stat','aod'):

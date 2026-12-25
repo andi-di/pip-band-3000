@@ -294,29 +294,35 @@ if mode~='unavailable' then
   end
   send("timeHour",9); send("timeMinute",0)
   assert(art("w9.bin").x==156)
+  assert(art("w9.bin").y==307 and not art("w10.bin"))
+  assert(has("SOLAR TRACKING") and has("DAWN") and has("DUSK"))
   for _,case in ipairs({{1,1},{2,2},{3,3},{4,4},{5,3},{6,5},{17,5},{18,6},{53,6},{99,8},{0,0}}) do
     send("weatherCurrentWeather",case[1])
     assert(art("w"..case[2]..".bin"))
   end
+  for _,case in ipairs({{0,"CLEAR SKIES"},{4,"RADSTORM"},{5,"HAIL"},{6,"SLEET"},{13,"NUCLEAR WINTER"},{18,"TOXIC FOG"},{99,"SIGNAL LOST"},{0,"CLEAR SKIES"}}) do
+    send("weatherCurrentWeather",case[1])
+    assert(has(case[2]))
+  end
   send("timeHour",18)
-  assert(has("CLEAR NIGHT") and art("w7.bin") and art("w10.bin"))
+  assert(has("QUIET NIGHT") and art("w7.bin") and art("w10.bin"))
   assert(not art("w11.bin"))
   for i=8,16 do
     e[6]()
     if mode=="full" then assert(timer.period==1000); timer.cb() else simulatedTime=simulatedTime+1 end
     e[7]()
-    assert(art("w"..(i%9)..".bin") and has("CLEAR NIGHT") and has("9°C"))
+    assert(art("w"..(i%9)..".bin") and has("QUIET NIGHT") and has("9°C"))
     assert((art("w11.bin")~=nil)==(i~=16))
   end
   send("weatherCurrentWeather",1)
   e[6]()
   if mode=="full" then timer.cb() else simulatedTime=simulatedTime+1 end
   e[7]()
-  assert(art("w11.bin") and art("w2.bin") and has("PARTLY CLOUDY"))
+  assert(art("w11.bin") and art("w2.bin") and has("SCATTERED CLOUDS"))
   send("weatherCurrentWeather",2)
-  assert(not art("w11.bin") and art("w2.bin") and has("CLOUDY"))
+  assert(not art("w11.bin") and art("w2.bin") and has("OVERCAST"))
   send("weatherCurrentWeather",3)
-  assert(not art("w11.bin") and art("w3.bin") and has("RAIN"))
+  assert(not art("w11.bin") and art("w3.bin") and has("ACID RAIN"))
   cb.timeHour(nil,2147483647); cb.timeMinute(nil,2147483647)
   solar(24,0,17,60,256)
   assert(not art("w9.bin") and not art("w10.bin"))

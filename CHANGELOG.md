@@ -2,9 +2,9 @@
 
 ## 4.8.0 — ENV weather portraits (candidate)
 
-- Add nine weather illustrations, a daily temperature scale and a daylight arc with a nighttime moon.
+- Add nine wasteland portraits, a daily temperature scale and a dashed solar arc above a nuclear plant. DAWN and DUSK show the reported sunrise and sunset.
 - Use one second per portrait preview on DATA and ENV. Device acceptance pending.
-- Dim inactive ENV portraits and mark them PREVIEW while keeping live readings visible.
+- Dim inactive ENV portraits and mark them NO SIGNAL while keeping live readings visible.
 
 ## 4.7.0 — DATA rank previews (2026-12-24)
 

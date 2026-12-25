@@ -14,7 +14,9 @@ On DATA, hold anywhere across the level, XP bar or portrait for 1 second per ran
 
 ## ENV weather
 
-Hold the upper portrait or temperature area for 1 second per picture to preview nine illustrations. A dimmed portrait marked PREVIEW indicates a different picture. It clears when the picture matches live conditions. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A fixed moon marks nighttime. Missing or invalid solar intervals hide the marker.
+Themed condition names describe ordinary weather. SIGNAL LOST indicates an unavailable or unknown weather code. NO SIGNAL marks a manually selected portrait.
+
+Hold the upper portrait or temperature area for 1 second per picture to preview nine illustrations. A dimmed portrait marked NO SIGNAL indicates a different picture. It clears when the picture matches live conditions. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A moon, stars and lit windows mark nighttime. Missing or invalid solar intervals hide the marker.
 
 The code groups follow [Notify weather inputs](https://mibandnotify.com/help/tasker_weather.php), retaining haze code 53. Confirm the firmware mapping on the band. Hail uses the umbrella, sleet the winter portrait. No additional subscriptions or periodic timers.
 
