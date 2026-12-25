@@ -39,9 +39,9 @@ for name in [f"rank{i}" for i in range(1,7)]+["locked"]:
     raw=asset.read_bytes()
     pack.require(len(raw)==4+76*96*4 and unpack_from("<I",raw)[0]==5|(76<<10)|(96<<21),"rank geometry: "+name)
     source_files.append(asset)
-for n in range(11):
+for n in range(12):
     asset=Path(f"assets/weather/w{n}.bin")
-    side=106 if n<9 else 24
+    side=24 if n in (9,10) else 106  # Solar markers only. Other assets cover the portrait.
     raw=asset.read_bytes()
     pack.require(len(raw)==4+side*side*4 and unpack_from("<I",raw)[0]==5|(side<<10)|(side<<21),"weather geometry: "+asset.name)
     source_files.append(asset)

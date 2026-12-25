@@ -300,12 +300,23 @@ if mode~='unavailable' then
   end
   send("timeHour",18)
   assert(has("CLEAR NIGHT") and art("w7.bin") and art("w10.bin"))
+  assert(not art("w11.bin"))
   for i=8,16 do
     e[6]()
     if mode=="full" then assert(timer.period==1000); timer.cb() else simulatedTime=simulatedTime+1 end
     e[7]()
     assert(art("w"..(i%9)..".bin") and has("CLEAR NIGHT") and has("9°C"))
+    assert((art("w11.bin")~=nil)==(i~=16))
   end
+  send("weatherCurrentWeather",1)
+  e[6]()
+  if mode=="full" then timer.cb() else simulatedTime=simulatedTime+1 end
+  e[7]()
+  assert(art("w11.bin") and art("w2.bin") and has("PARTLY CLOUDY"))
+  send("weatherCurrentWeather",2)
+  assert(not art("w11.bin") and art("w2.bin") and has("CLOUDY"))
+  send("weatherCurrentWeather",3)
+  assert(not art("w11.bin") and art("w3.bin") and has("RAIN"))
   cb.timeHour(nil,2147483647); cb.timeMinute(nil,2147483647)
   solar(24,0,17,60,256)
   assert(not art("w9.bin") and not art("w10.bin"))

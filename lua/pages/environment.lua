@@ -16,6 +16,7 @@ end
 pages[4]=function()
   local big,desc=text(20,124,193,48,0),text(20,190,190,19,0)
   local portrait=image(212,118,"w8.bin",106,106)
+  local _,badge=image(212,118,"w11.bin",106,106)
   local low,high=text(16,235,65,20,0),text(255,235,65,20)
   local range=meter(84,244,168,10,16,true)
   meter(20,276,296,1,1)(100)
@@ -26,13 +27,14 @@ pages[4]=function()
   local rise,set=text(20,423,130,24,0),text(186,423,130,24)
   local actual,preview,caption
   local function render()
+    if preview==actual then preview=nil end
+    visible(badge,preview~=nil)
     local shown=preview or actual
     portrait("w"..(shown-1)..".bin")
     desc(caption)
   end
   bindPreview(function()
     preview=(preview or actual)%#weatherNames+1
-    if preview==actual then preview=nil end
     render()
   end)
   observe({"temp","hi","lo"},function()

@@ -4,6 +4,7 @@
 
 - Add nine weather illustrations, a daily temperature scale and a daylight arc with a nighttime moon.
 - Use one second per portrait preview on DATA and ENV. Device acceptance pending.
+- Dim inactive ENV portraits and mark them PREVIEW while keeping live readings visible.
 
 ## 4.7.0 — DATA rank previews (2026-12-24)
 
