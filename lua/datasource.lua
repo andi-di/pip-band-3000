@@ -1,7 +1,7 @@
 local keys={
  hour="timeHour",minute="timeMinute",steps="healthStepCount",goal="healthStepProgress",
  dist="healthStepKiloMeter",cal="healthCalorie",calpct="healthCalorieProgress",
- oxy="healthOxygenSpO2",stress="healthPressureIndex",sleep="healthSleepScore",
+ oxy="healthOxygenSpO2",stress="healthPressureIndex",sleep="healthSleepDuration",
  active="healthExerciseDuration",actpct="healthExerciseProgress",
  temp="weatherCurrentTemperature",weather="weatherCurrentWeather",
  hi="weatherTodayTemperatureMax",lo="weatherTodayTemperatureMin",

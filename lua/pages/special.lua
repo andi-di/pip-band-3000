@@ -1,7 +1,7 @@
 pages[2]=function()
   local function row(i,source,format,scoreKey,score)
     local y=139+49*(i-1)
-    local label,bar=text(181,y,135,16),meter(181,y-15,135,10,10)
+    local label,bar=text(181,y,135,16),meter(181,y-15,135,10,source=="sleep" and 8 or 10)
     observe({source},function() label(format()) end)
     observe({scoreKey},function() bar(score()) end)
   end
@@ -11,8 +11,12 @@ pages[2]=function()
     "oxy",function() return val("oxy",100,1) end)
   row(3,"dist",function() return km(val("dist",500)) end,
     "dist",function() return (val("dist",500) or 0)*100/theme.distanceMax end)
-  row(4,"sleep",function() return num(val("sleep",100,1),"/100") end,
-    "sleep",function() return val("sleep",100,1) end)
+  -- Match the native hour thresholds and half-up rounding on STAT.
+  local function rest()
+    local hours=val("sleep",24)
+    if hours then return math.min(100,(math.floor(hours)*100+4)//8) end
+  end
+  row(4,"sleep",function() return num(rest()," / 100 (8h)") end,"sleep",rest)
   row(5,"stress",function() return num(val("stress",100,1),"/100") end,
     "stress",function() return 100-(val("stress",100,1) or 100) end)
   row(6,"active",function() return num(val("active",1440)," min") end,

@@ -75,7 +75,7 @@ checkAwake()
 if mode~='unavailable' then
   local before=writes
   send('healthStepCount',3480)
-  send('healthSleepScore',82)
+  send('healthSleepDuration',6)
   send('weatherCurrentTemperature',9)
   send('systemStatusBattery',85)
   assert(writes==before)
@@ -127,9 +127,9 @@ for row=0,6 do
       labels=labels+1
     end
   end
-  assert(segments==10 and labels==2)
+  assert(segments==(row==3 and 8 or 10) and labels==2)
 end
-if mode~='unavailable' then assert(has('82/100')) end
+if mode~='unavailable' then assert(has('75 / 100 (8h)')) end
 assert(has('09:07'))
 if mode~='unavailable' then
   cb.timeHour(nil,21)
@@ -158,15 +158,25 @@ assert(has('09:07'))
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   checkAwake()
-  send('healthSleepScore',86)
-  assert(has('86/100'))
+  send('healthSleepDuration',7)
+  assert(has('88 / 100 (8h)'))
   local before=writes
-  send('healthSleepScore',86)
+  send('healthSleepDuration',7)
   assert(writes==before)
-  send('healthSleepScore',87)
-  assert(writes==before+4)
-  cb.healthSleepScore(nil,2147483647)
-  assert(not has('87/100'))
+  send('healthSleepDuration',8)
+  assert(writes>before and has('100 / 100 (8h)'))
+  assert(not cb.healthSleepScore and not cb.healthSleepQuality)
+  for i,expected in ipairs({0,13,25,38,50,63,75,88,100,100,100}) do
+    send('healthSleepDuration',i-1)
+    assert(has(expected..' / 100 (8h)'))
+    local filled=0
+    for _,obj in ipairs(objs) do
+      if obj.y==271 and obj.h==10 and not obj.hidden then filled=filled+1 end
+    end
+    assert(filled==math.min(i-1,8))
+  end
+  cb.healthSleepDuration(nil,2147483647)
+  assert(not has('100 / 100 (8h)'))
   tabs[3]()
   checkTypography(13)
   send('healthStepCount',6842)
@@ -280,7 +290,7 @@ if mode~='unavailable' then
   assert(has('LVL 1000') and not has('LVL 1001'))
   checkAwake()
   before=writes
-  send('healthSleepScore',77)
+  send('healthSleepDuration',5)
   assert(writes==before)
   tabs[4]()
   checkTypography(13)
@@ -384,8 +394,8 @@ if mode~='unavailable' then
   send('systemStatusBattery',100)
   checkLayer(21)
   tabs[2]()
-  assert(has('77/100'))
-  assert(active.healthSleepScore)
+  assert(has('63 / 100 (8h)'))
+  assert(active.healthSleepDuration)
 end
 for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 110 or 480)) end
 local function checkIcon(page,src,x,y,w,h)
@@ -457,7 +467,7 @@ for n=2,5 do
   checkAwake()
   assert(has(localClock))
   if mode~='unavailable' then
-    local expected=({'healthSleepScore','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
+    local expected=({'healthSleepDuration','healthStepCount','weatherCurrentTemperature','systemStatusBattery'})[n-1]
     assert(active[expected])
   end
   ScreenStateChangedCB('ON','OFF','test')

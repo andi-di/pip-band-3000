@@ -4,7 +4,7 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 
 | Tab | Contents |
 | --- | --- |
-| STAT | Time, date, battery, activity, pulse, stress, sleep score and walking animation |
+| STAT | Time, date, battery, activity, pulse, stress, REST and walking animation |
 | SPECIAL | Seven attributes with individual contour icons, labels, measured values and progress bars |
 | DATA | Rank portraits, daily level and rank, XP progress and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
@@ -19,6 +19,10 @@ Themed condition names describe ordinary weather. SIGNAL LOST indicates an unava
 Hold the upper portrait or temperature area for 1 second per picture to preview nine illustrations. A dimmed portrait marked NO SIGNAL indicates a different picture. It clears when the picture matches live conditions. The caption and measurements stay live. Changing tabs or sleeping ends the preview. The segmented scale runs from daily low to high. The sun tracks elapsed daylight on a schematic arc. A moon, stars and lit windows mark nighttime. Missing or invalid solar intervals hide the marker.
 
 The code groups follow [Notify weather inputs](https://mibandnotify.com/help/tasker_weather.php), retaining haze code 53. Confirm the firmware mapping on the band. Hail uses the umbrella, sleet the winter portrait. No additional subscriptions or periodic timers.
+
+## REST
+
+REST measures progress toward a fixed eight-hour sleep goal using whole hours from the band. Each completed hour lights one segment. STAT displays the nearest integer percentage (half up, capped at 100). SPECIAL shows the same value with the goal, for example 75 / 100 (8h). Sleep quality is not included. Firmware may show zero on STAT when duration is unavailable. SPECIAL shows -- for a missing reading.
 
 ## STAT shortcuts
 
@@ -97,7 +101,7 @@ SYS and the terminal display the base version from config.json, including during
 - `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` requests the existing 23 sources on startup, steps first. While awake, callbacks cache values even on STAT and only update visible fields. A tab tap retries failed subscriptions and failed resumes only. A successful registration without a token is retained. A delayed first reading still needs a firmware event. Subscriptions pause on sleep and resume on wake when the firmware supports tokens and both operations. Otherwise callbacks can continue to update the cache. This may increase battery use. Cached readings can be stale until refreshed. Missing readings still use placeholders until the first valid event.
-- `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, sleep score, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. The XP bar resets at each level boundary. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
+- `lua/pages/` implements the four detail views. SPECIAL uses calorie goal progress, oxygen saturation, distance relative to 10 km, REST, inverse stress, active time progress and step goal progress. These attributes are for entertainment. DATA awards one daily XP per step; level starts at 1 and increases every 1,000 XP. The XP bar resets at each level boundary. Ranks advance at levels 4, 7, 10, 15 and 20. The daily quests track the configured step goal, 30 active minutes and 3 km distance. Progress follows the device-provided daily counters; nothing is persisted. Unknown quest progress and totals display `--`.
 - `lua/navigation.lua` and `lua/main.lua` handle internal navigation and display state.
 - `compiler/` contains the packer and Lua runtime interface. `tests/` checks navigation, updates, missing values, subscription handling and resource integrity.
 
