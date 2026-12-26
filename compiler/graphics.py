@@ -68,7 +68,7 @@ def compile_graphics(root, output, navigation=None):
     if navigation:
         if not (set(navigation.pages) | {navigation.preview}) <= set(names):
             raise ValueError("Missing navigation background")
-        names.extend(navigation.labels)
+        names.extend(navigation.layout.sources)
     available = {p.relative_to(root).as_posix() for p in root.rglob("*.png")}
     if len(set(names)) != len(names):
         raise ValueError("Duplicate PNG reference in graphics manifest")

@@ -46,7 +46,7 @@ pages[3]=function()
     render()
   end)
 
-  meter(20,theme.previewEnd,296,1,1)(100)
+  meter(RULE_DATA)(100)
   text(20,238,224,20,0)("DAILY QUESTS")
   local completed=text(246,238,70,20)
   local function quest(y,name)

@@ -61,6 +61,7 @@ source=phosphor.lua_colors()+pack.lua_shortcuts()+f'local osVersion="{version}"\
 for part in sections:
     section=Path('lua',part+'.lua').read_text()
     if part=='theme': section=navigation.theme(section)
+    section=navigation.layout.lua(section)
     source+='\n-- '+part+'\n'+section
 (out/'main.lua').write_text(source)
 lua54.run("""assert(_VERSION=='Lua 5.4')

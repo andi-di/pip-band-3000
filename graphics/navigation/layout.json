@@ -1,6 +1,7 @@
 {
   "top": 25,
   "touchHeight": 107,
+  "frame": {"inset": 10, "top": 5, "baseline": 28, "corner": 5, "stroke": 2, "blur": 0.55},
   "tabs": [
     {"label": "STAT", "width": 67, "offset": 5, "image": "stat/background.png"},
     {"label": "SPEC", "width": 67, "offset": 1, "image": "spec/panel.png"},

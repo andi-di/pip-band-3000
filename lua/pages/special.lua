@@ -3,7 +3,7 @@ local restHours <const> = 8
 local restSuffix=" / 100 ("..restHours.."h)"
 pages[2]=function()
   local function row(i,source,format,scoreKey,score)
-    local y=139+49*(i-1)
+    local y=SPEC_VALUE_Y+SPEC_PITCH*(i-1)
     local label,bar=text(181,y,135,16),meter(181,y-15,135,10,source=="sleep" and restHours or 10)
     observe({source},function() label(format()) end)
     observe({scoreKey},function() bar(score()) end)

@@ -2,6 +2,7 @@
 
 ## Unreleased — Build tooling
 
+- Render titles, SPEC rows, native labels and the installer from reusable bitmap faces. Share layout settings for frames, separators and Lua. Generated 4.9.1 payloads remain unchanged.
 - Compose all five tab strips and the installer navigation from shared label PNGs and a single layout. Use the same tab boundaries in Lua.
 - Replace 48 packed graphic inputs with 247 editable PNGs and an ordered manifest. The offline build now uses Pillow. The 4.9.1 release remains byte-identical.
 

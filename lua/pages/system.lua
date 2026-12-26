@@ -8,7 +8,7 @@ pages[5]=function()
     bar(n)
   end)
   local function row(y,name)
-    meter(23,y-17,290,1,1)(100)
+    meter(RULE_SYSTEM)(100)
     text(23,y,179,16,0)(name)
     return text(202,y,111,16,3)
   end

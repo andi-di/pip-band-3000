@@ -47,7 +47,7 @@ local function begin(name)
   resetUI()
   used=0
   line(21,name,21)
-  meter(18,56,300,2,1)(100)
+  meter(RULE_TERMINAL)(100)
 end
 local function key(x,y,w,h,label,fn)
   used=used+1
