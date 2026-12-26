@@ -34,7 +34,7 @@ def indexed(image):
     return b"".join(colors).ljust(1024, b"\0") + indices
 
 
-def compile_asset(root, target, spec):
+def compile_asset(root, target, spec, navigation=None):
     width, height = spec["size"]
     frames = spec["frames"]
     native = target.suffix == ".rle"
@@ -48,6 +48,8 @@ def compile_asset(root, target, spec):
         with Image.open(root / name, formats=["PNG"]) as image:
             if image.size != (width, height) or image.n_frames != 1:
                 raise ValueError(f"{name}: expected one {width} x {height} PNG")
+            if navigation:
+                navigation.apply(name, image)
             if not native:
                 header = pack("<I", 5 | width << 10 | height << 21)
                 return header + image.convert("RGBA").tobytes("raw", "BGRA")
@@ -60,9 +62,13 @@ def compile_asset(root, target, spec):
     return pack("<BBBBHHI", 16, count, mode, 0, width, height, len(body)) + body
 
 
-def compile_graphics(root, output):
+def compile_graphics(root, output, navigation=None):
     specs = json.loads((root / "manifest.json").read_text())
     names = [name for spec in specs.values() for name in spec["frames"]]
+    if navigation:
+        if not (set(navigation.pages) | {navigation.preview}) <= set(names):
+            raise ValueError("Missing navigation background")
+        names.extend(navigation.labels)
     available = {p.relative_to(root).as_posix() for p in root.rglob("*.png")}
     if len(set(names)) != len(names):
         raise ValueError("Duplicate PNG reference in graphics manifest")
@@ -77,6 +83,6 @@ def compile_graphics(root, output):
             raise ValueError(f"Invalid graphics target: {name}")
         path = output / target
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(compile_asset(root, target, spec))
+        path.write_bytes(compile_asset(root, target, spec, navigation))
         generated.add(path)
     return generated

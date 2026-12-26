@@ -4,6 +4,7 @@ import json,os,hashlib
 from struct import unpack_from
 from compiler import lua54,pack,phosphor,graphics
 from compiler.config import load_config
+from compiler.navigation import Navigation
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
 from tests.test_terminal import verify_puzzles
@@ -20,8 +21,9 @@ os.chdir(Path(__file__).resolve().parent)
 out=Path('build')
 out.mkdir(exist_ok=True)
 verify_puzzles()
-source_assets=graphics.compile_graphics(Path("graphics"), out / "assets")
 panels=json.loads(Path('graphics/panels.json').read_text())
+navigation=Navigation(Path("graphics"),panels)
+source_assets=graphics.compile_graphics(Path("graphics"), out / "assets", navigation)
 pack.require(set(panels)=={'2','3','4','5'},'detail page manifest')
 backgrounds=[]
 source_files=[]
@@ -57,7 +59,9 @@ sections=['theme','ui','datasource','preview','pages/special','pages/data','page
 version=load_config()["version"]
 source=phosphor.lua_colors()+pack.lua_shortcuts()+f'local osVersion="{version}"\n'+'local backgrounds={'+','.join(backgrounds)+'}\n'
 for part in sections:
-    source+='\n-- '+part+'\n'+Path('lua',part+'.lua').read_text()
+    section=Path('lua',part+'.lua').read_text()
+    if part=='theme': section=navigation.theme(section)
+    source+='\n-- '+part+'\n'+section
 (out/'main.lua').write_text(source)
 lua54.run("""assert(_VERSION=='Lua 5.4')
 local f=assert(loadfile('build/main.lua'))
