@@ -56,12 +56,12 @@ Use short-lived feature, fix or chore branches, a release candidate, host checks
 
 ## Build and test
 
-The offline build uses Python 3.12 and the Lua 5.4 shared library with 64-bit integers and double precision. No pip packages are needed. On Debian or Ubuntu, install `liblua5.4-0`. Set `LUA54` to the absolute path of the shared library if automatic discovery fails.
+The offline build uses Python 3.12 and the Lua 5.4 shared library with 64-bit integers and double precision. PNG compilation requires Pillow 10 or later. On Debian or Ubuntu, install `liblua5.4-0` and `python3-pil` and use the system Python. For a virtual environment install `Pillow>=10` before going offline. Set `LUA54` to the absolute path of the shared library if automatic discovery fails.
 
 From the repository root, run
 
 ```sh
-python3 -m unittest tests.test_config
+python3 -m unittest tests.test_config tests.test_graphics
 python3 build.py
 ```
 
@@ -100,8 +100,8 @@ SYS and the terminal display the base version from config.json, including during
 
 - `config.json` holds the version and nine-digit watch face ID. The compiler derives the display name and output filename from the version.
 - `native/stat/` and `native/aod/` define native widget positions, data sources and resource references. Anchor order sets the drawing order. Numeric widget positions depend on alignment.
-- `assets/native/` contains Xiaomi RLE resources for digits, animation frames and the preview. Image lists can contain multiple frames.
-- `assets/panels.json` positions the static sections of each detail page. Panel and weather images use a four-byte LVGL header and BGRA pixels. Static labels are embedded in these images.
+- [Editable PNG sources](graphics/README.md) cover STAT, AOD, installer preview, animation frames, page panels and portraits. The build converts them to Xiaomi RLE and LVGL bitmaps in `build/assets/`.
+- `graphics/manifest.json` maps runtime names to ordered frames and canvas sizes. `graphics/panels.json` positions static page sections.
 - `lua/theme.lua` defines runtime colors, fonts, dimensions, tab boundaries and scaling constants. The compiler applies one intensity ramp to native palettes, panel images and Lua colors. The build runs the packed graphics test; it can also be run separately with `python3 -m tests.test_phosphor`. Detail bars interpolate from a secondary accent to the highlight.
 - `lua/ui.lua` reuses labels, images and bar segments. Pools grow to the highest demand seen during a session.
 - `lua/datasource.lua` requests the existing 23 sources on startup, steps first. While awake, callbacks cache values even on STAT and only update visible fields. A tab tap retries failed subscriptions and failed resumes only. A successful registration without a token is retained. A delayed first reading still needs a firmware event. Subscriptions pause on sleep and resume on wake when the firmware supports tokens and both operations. Otherwise callbacks can continue to update the cache. This may increase battery use. Cached readings can be stale until refreshed. Missing readings still use placeholders until the first valid event.

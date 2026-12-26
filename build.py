@@ -2,7 +2,7 @@ from pathlib import Path
 import argparse
 import json,os,hashlib
 from struct import unpack_from
-from compiler import lua54,pack,phosphor
+from compiler import lua54,pack,phosphor,graphics
 from compiler.config import load_config
 from tests.verify import verify
 from tests.test_phosphor import test_phosphor
@@ -20,14 +20,15 @@ os.chdir(Path(__file__).resolve().parent)
 out=Path('build')
 out.mkdir(exist_ok=True)
 verify_puzzles()
-panels=json.loads(Path('assets/panels.json').read_text())
+source_assets=graphics.compile_graphics(Path("graphics"), out / "assets")
+panels=json.loads(Path('graphics/panels.json').read_text())
 pack.require(set(panels)=={'2','3','4','5'},'detail page manifest')
 backgrounds=[]
 source_files=[]
 for page in ('2','3','4','5'):
     lines=[]
     for name,x,y,w,h in panels[page]:
-        asset=Path('assets/panels',name)
+        asset=Path('build/assets/panels',name)
         header=unpack_from('<I',asset.read_bytes())[0]
         pack.require(header&1023==5 and ((header>>10)&2047,header>>21)==(w,h),'panel dimensions: '+name)
         pack.require(0<=x and 0<=y and x+w<=336 and y+h<=480,'panel bounds: '+name)
@@ -35,22 +36,21 @@ for page in ('2','3','4','5'):
         lines.append('{"%s",%d,%d,%d,%d}'%(name,x,y,w,h))
     backgrounds.append('[%s]={%s}'%(page,','.join(lines)))
 for name in [f"rank{i}" for i in range(1,7)]+["locked"]:
-    asset=Path("assets/panels",name+".bin")
+    asset=Path("build/assets/panels",name+".bin")
     raw=asset.read_bytes()
     pack.require(len(raw)==4+76*96*4 and unpack_from("<I",raw)[0]==5|(76<<10)|(96<<21),"rank geometry: "+name)
     source_files.append(asset)
 for n in range(12):
-    asset=Path(f"assets/weather/w{n}.bin")
+    asset=Path(f"build/assets/weather/w{n}.bin")
     w,h={9:(24,24),10:(160,50)}.get(n,(106,106))  # Sun, night overlay or portrait.
     raw=asset.read_bytes()
     pack.require(len(raw)==4+w*h*4 and unpack_from("<I",raw)[0]==5|(w<<10)|(h<<21),"weather geometry: "+asset.name)
     source_files.append(asset)
-native_files={Path('assets/native/preview.rle')}
+native_files={Path('build/assets/native/preview.rle')}
 for screen in ('stat','aod'):
-    native_files.update(Path(item['asset']) for item in
+    native_files.update(out / item['asset'] for item in
                         json.loads(Path('native',screen,'layout.json').read_text())
                         if 'asset' in item)
-source_assets={p for p in Path('assets').rglob('*') if p.is_file()}-{Path('assets/panels.json')}
 pack.require(len({p.name for p in source_files})==len(source_files),'duplicate Lua asset name')
 pack.require(set(source_files)|native_files==source_assets,'missing or unreferenced asset')
 sections=['theme','ui','datasource','preview','pages/special','pages/data','pages/environment','pages/system','navigation','radio','puzzles','terminal','main']

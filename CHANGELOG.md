@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Build tooling
+
+- Replace 48 packed graphic inputs with 247 editable PNGs and an ordered manifest. The offline build now uses Pillow. The 4.9.1 release remains byte-identical.
+
 ## 4.9.1 — Shared preview handling and navigation cleanup (candidate)
 
 - Share DATA and ENV hold handling and keep the existing timer and touch boundaries.
