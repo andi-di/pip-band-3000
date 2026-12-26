@@ -95,7 +95,7 @@ local function gradient(i,n)
   end
   return color
 end
-local function meter(x,y,w,h,n,track)
+local function meter(x,y,w,h,n,track,goal)
   local first=nc
   for i=1,n do
     nc=nc+1
@@ -110,6 +110,8 @@ local function meter(x,y,w,h,n,track)
   local last=0
   return function(pct)
     local fill=math.max(0,math.min(n,math.floor((pct or 0)*n/100+0.5)))
+    -- Round intermediate segments, but reserve the last one for completion.
+    if goal and fill==n and pct<100 then fill=n-1 end
     for i=math.min(last,fill)+1,math.max(last,fill) do
       local slot=cells[first+i]
       if track then slot.obj:set{bg_opa=i<=fill and 255 or 45}

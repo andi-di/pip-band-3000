@@ -12,7 +12,7 @@ end
 
 pages[3]=function()
   local level,rank=text(20,111,196,34,0),text(20,152,196,18,0)
-  local bar=meter(20,184,191,10,16,true)
+  local bar=meter(20,184,191,10,16,true,true)
   local xp=text(20,197,191,16,0)
   local portrait=image(233,119,"rank1.bin",76,96)
   local _,lock=image(233,119,"locked.bin",76,96)
@@ -47,13 +47,13 @@ pages[3]=function()
   end)
 
   meter(RULE_DATA)(100)
-  text(20,238,224,20,0)("DAILY QUESTS")
+  local heading=text(20,238,224,20,0)
   local completed=text(246,238,70,20)
   local function quest(y,name)
     local mark=text(20,y,33,17,0)
     text(55,y,120,17,0)(name)
     local value=text(175,y,141,17)
-    local progress=meter(20,y+28,296,9,14,true)
+    local progress=meter(20,y+28,296,9,14,true,true)
     return function(p,description)
       mark(p==nil and "--" or (p>=100 and "[X]" or "[ ]"))
       value(description)
@@ -80,7 +80,13 @@ pages[3]=function()
   end)
   observe({"goal","active","dist"},function()
     local p,a,d=val("goal",5000),val("active",1440),val("dist",500)
-    if p==nil or a==nil or d==nil then completed("--"); return end
-    completed(string.format("%d/3",(p>=100 and 1 or 0)+(a>=activeMinutes and 1 or 0)+(d>=exploreKm and 1 or 0)))
+    if p==nil or a==nil or d==nil then
+      heading("DAILY QUESTS")
+      completed("--")
+      return
+    end
+    local count=(p>=100 and 1 or 0)+(a>=activeMinutes and 1 or 0)+(d>=exploreKm and 1 or 0)
+    heading(count==3 and "QUEST COMPLETE" or "DAILY QUESTS")
+    completed(string.format("%d/3",count))
   end)
 end

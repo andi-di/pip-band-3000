@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.10.0 — Goal progress (candidate)
+
+- Label eight hours of sleep as SLEEP GOAL on SPEC. Show QUEST COMPLETE on DATA when all three daily quests are done.
+- Endurance fills at 8 km. The EXPLORE quest still takes 3 km.
+- Reserve the last goal segment for completion on STAT, SPEC and DATA. XP rolls over at the next level.
+- Intelligence is full at stress readings up to 20 and falls linearly to zero at 100. The stress reading stays unchanged.
+
 ## Unreleased — Build tooling
 
 - Render the six README screens from the verified build and check the gallery in CI.

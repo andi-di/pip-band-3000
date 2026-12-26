@@ -25,7 +25,7 @@ An update replaces the previous Pip-Band face. Keep a working BIN in case you wa
 Tap a tab to switch screens. Wake the display within five seconds to pick up where you left off. After a longer break you return to STAT.
 
 - **STAT** — Tap KCAL, BPM, REST or RADS to open activity, heart rate, sleep or stress. REST counts whole hours toward an eight-hour goal. Seven hours shows 88%.
-- **SPEC** — See how your readings translate into seven S.P.E.C.I.A.L. attributes.
+- **SPEC** — Endurance fills at 8 km. Intelligence is full up to a stress reading of 20 and drops to zero at 100. The number beside it is your stress reading.
 - **DATA** — Complete your step goal, log 30 active minutes and walk 3 km. Hold the level or portrait for a second to preview the next rank.
 - **ENV** — Follow the sun from dawn to dusk. Hold the temperature or picture for a second to cycle through the artwork. A dimmed picture marked NO SIGNAL is a preview. SIGNAL LOST means the weather code is missing or unknown.
 - **SYS** — Check the battery, Bluetooth and Do Not Disturb. Try tapping SYS three times.
