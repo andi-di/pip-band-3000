@@ -2,6 +2,7 @@
 
 ## 4.9.0 — Top navigation (candidate)
 
+- RC 2 shortens the tab label to SPEC while preserving the S.P.E.C.I.A.L. heading and RC 1 touch geometry.
 - RC 1 centers five evenly spaced tabs and retains the full SPECIAL label.
 - Extend navigation through row 149 and start DATA and ENV holds at row 150.
 

@@ -5,10 +5,12 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | Tab | Contents |
 | --- | --- |
 | STAT | Time, date, battery, activity, pulse, stress, REST and walking animation |
-| SPECIAL | Seven attributes with individual contour icons, labels, measured values and progress bars |
+| SPEC | Seven attributes with individual contour icons, labels, measured values and progress bars |
 | DATA | Rank portraits, daily level and rank, XP progress and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
+
+The SPEC tab opens S.P.E.C.I.A.L.
 
 On DATA, hold anywhere across the level, XP bar or portrait for 1 second per rank to preview all six ranks, wrapping from LEGEND to ROOKIE. Higher ranks are dimmed and locked. Level, XP and quests remain live. Leaving DATA or turning off the display clears the preview. The touch handler uses a timer only during a press, with a whole-second clock fallback if the timer is unavailable. Firmware without press events still displays the current rank.
 
