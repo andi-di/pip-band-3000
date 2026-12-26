@@ -17,6 +17,7 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for all work, regardless of the develo
 1. Agree on the scope and acceptance criteria. Present a preview and wait for approval before implementing visual changes.
 2. Check the current remote `main` and start one `feature/`, `fix/` or `chore/` branch from it. Keep successive attempts for the same change on that branch. Do not overwrite another contributor's changes.
 3. Make focused changes and review the diff. Remove superseded code, resources and diagnostic instrumentation.
+   Run `python3 build.py --preview` for every feature and include changed README images from docs/previews/ in the same PR. Leave unchanged images alone.
 4. Run `python3 -m unittest tests.test_config` and `python3 build.py --rc N` using a positive candidate number. Check resource integrity, output size and relevant regression tests. Report simulation and hardware test results separately.
 5. Present a single installable candidate with its version, commit and SHA-256. Wait for explicit owner acceptance on the target band before merging any runtime, visual or packed-resource change. A successful host simulation is not device acceptance.
 6. Open or update the pull request; record acceptance evidence and require passing CI before merging. Do not merge rejected, untested or unrelated changes. Revalidate if the accepted source or base changes. Tooling/docs-only changes may skip device testing only when the current release BIN is proven byte-identical.
