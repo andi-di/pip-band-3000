@@ -219,6 +219,7 @@ if mode~='unavailable' then
     end
   end
   local function checkQuests(count,step,exercise,explore)
+    assert(at(20,238,count=="3/3" and "QUEST COMPLETE" or "DAILY QUESTS"))
     assert(at(246,238,count))
     assert(at(20,282,step) and at(20,348,exercise) and at(20,414,explore))
   end

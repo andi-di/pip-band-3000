@@ -47,7 +47,7 @@ pages[3]=function()
   end)
 
   meter(RULE_DATA)(100)
-  text(20,238,224,20,0)("DAILY QUESTS")
+  local heading=text(20,238,224,20,0)
   local completed=text(246,238,70,20)
   local function quest(y,name)
     local mark=text(20,y,33,17,0)
@@ -80,7 +80,13 @@ pages[3]=function()
   end)
   observe({"goal","active","dist"},function()
     local p,a,d=val("goal",5000),val("active",1440),val("dist",500)
-    if p==nil or a==nil or d==nil then completed("--"); return end
-    completed(string.format("%d/3",(p>=100 and 1 or 0)+(a>=activeMinutes and 1 or 0)+(d>=exploreKm and 1 or 0)))
+    if p==nil or a==nil or d==nil then
+      heading("DAILY QUESTS")
+      completed("--")
+      return
+    end
+    local count=(p>=100 and 1 or 0)+(a>=activeMinutes and 1 or 0)+(d>=exploreKm and 1 or 0)
+    heading(count==3 and "QUEST COMPLETE" or "DAILY QUESTS")
+    completed(string.format("%d/3",count))
   end)
 end
