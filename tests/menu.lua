@@ -161,6 +161,34 @@ assert(has('09:07'))
 assert(not panel.hidden and objs[1].h==480)
 if mode~='unavailable' then
   checkAwake()
+  local function segments(y)
+    local n=0
+    for _,o in ipairs(objs) do
+      if o.y==y and not o.hidden and o.bg_opa==255 and (o.h==9 or o.h==10) then n=n+1 end
+    end
+    return n
+  end
+  for _,case in ipairs({{"healthCalorieProgress",124,100},{"healthStepKiloMeter",222,8},
+                        {"healthExerciseProgress",369,100},{"healthStepProgress",418,100}}) do
+    local key,y,target=table.unpack(case)
+    send(key,target-1/256)
+    assert(segments(y)==9)
+    send(key,target)
+    assert(segments(y)==10)
+    cb[key](nil,2147483647)
+    assert(segments(y)==0)
+  end
+  send("healthStepKiloMeter",4)
+  assert(segments(222)==5)
+  cb.healthStepKiloMeter(nil,2147483647)
+  send("healthOxygenSpO2",98)
+  assert(segments(173)==10)
+  for _,case in ipairs({{1,10},{20,10},{21,9},{60,5},{100,0}}) do
+    send("healthPressureIndex",case[1])
+    assert(segments(320)==case[2] and has(case[1].."/100"))
+  end
+  cb.healthPressureIndex(nil,2147483647)
+  assert(segments(320)==0)
   send('healthSleepDuration',7)
   assert(has('88 / 100 (8h)'))
   local before=writes
@@ -200,11 +228,13 @@ if mode~='unavailable' then
   send('healthExerciseDuration',29.5)
   send('healthStepKiloMeter',2.99)
   checkQuests('0/3','[ ]','[ ]','[ ]')
+  assert(segments(310)==13 and segments(376)==13 and segments(442)==13)
   assert(has('99%') and has('29/30 MIN') and has('2.9/3 KM'))
   send('healthStepProgress',100)
   send('healthExerciseDuration',30)
   send('healthStepKiloMeter',3)
   checkQuests('3/3','[X]','[X]','[X]')
+  assert(segments(310)==14 and segments(376)==14 and segments(442)==14)
   send('healthStepProgress',150)
   assert(has('150%'))
   checkQuests('3/3','[X]','[X]','[X]')
@@ -229,7 +259,7 @@ if mode~='unavailable' then
     assert(at(20,111,string.format('LVL %02d',case[2])) and has(case[3]))
     assert(not has(string.format('LVL %02d',case[2]+1)))
     assert(has(string.format('%d / 1000 XP',case[1]%1000)))
-    assert(filled()==(case[1]==2999 and 16 or 0))
+    assert(filled()==(case[1]==2999 and 15 or 0))
   end
   cb.healthStepCount(nil,2147483647)
   assert(at(20,111,'--') and at(20,152,'--') and at(20,197,'--'))
