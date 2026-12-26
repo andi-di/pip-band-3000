@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.9.0 — Top navigation (candidate)
+
+- RC 1 centers five evenly spaced tabs and retains the full SPECIAL label.
+- Extend navigation through row 149 and start DATA and ENV holds at row 150.
+
 ## 4.8.0 — ENV weather portraits (candidate)
 
 - RC 8 maps native and Lua sleep duration to eight hours of REST progress, replacing the unavailable sleep score.

@@ -33,13 +33,14 @@ hides them on detail pages, in the terminal and during sleep. It skips
 ambiguous matches and unexpected layouts. The native hierarchy is firmware
 dependent. All four shortcuts were confirmed on the Smart Band 9 Pro.
 
-The five invisible tab targets cover rows 0 through 109. The first native
-shortcuts start at row 155. The terminal boot animation ignores repeated
+The five tab targets span 67, 67, 68, 67 and 67 pixels from left to right.
+They cover rows 0 through 149. Hold DATA and ENV previews in rows 150–228.
+The first native shortcuts start at row 155. The terminal boot animation ignores repeated
 SYS taps inside the tab area.
 
 ## Hidden terminal (4.3.0)
 
-Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap below the original tab strip to skip the one-shot animation; extra SYS taps do not skip it. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, all Lua touch targets and the panel are hidden and data subscriptions pause when supported. Waking after less than five seconds restores the current tab or terminal screen, radio message, puzzle and unlocked file while the Lua session remains loaded. A sleep of five seconds or longer returns to STAT and ends the terminal session. An interrupted boot is skipped on short wake. If the firmware clock is unavailable or moves backwards, the previous page is retained. EXIT returns to SYS. No new timers or display timeout changes.
+Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap below the tab targets to skip the one-shot animation; extra SYS taps do not skip it. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, all Lua touch targets and the panel are hidden and data subscriptions pause when supported. Waking after less than five seconds restores the current tab or terminal screen, radio message, puzzle and unlocked file while the Lua session remains loaded. A sleep of five seconds or longer returns to STAT and ends the terminal session. An interrupted boot is skipped on short wake. If the firmware clock is unavailable or moves backwards, the previous page is retained. EXIT returns to SYS. No new timers or display timeout changes.
 
 - Radio is offline text only. PREV/NEXT select one of five fictional stations. TUNE cycles through twenty original messages per station.
 - Hacking is a word puzzle. Select a difficulty and tap a word. The number beside each guess counts letters in the correct position. Toggle GUESS MODE to MARK MODE to flag or unflag candidates with X. Switch back to guess. Easy also rules out inconsistent words automatically.
