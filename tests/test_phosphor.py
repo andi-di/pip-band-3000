@@ -38,12 +38,12 @@ def test_phosphor(data=None):
                 assert tile[7::4]==(bytes([56])*168+bytes(336))*20
                 check_pixels(tile[4:],tile[4:])
                 continue
-            original=Path('assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
+            original=Path('build','assets','weather' if name.startswith('w') else 'panels',name).read_bytes()
             raw=r[20+r[3]:]
             assert raw[:4]==original[:4]
             check_pixels(original[4:],raw[4:])
     for name,raw in images.items():
-        src=Path(name).read_bytes()
+        src=Path('build',name).read_bytes()
         assert src[:8]==raw[:8]
         for a,b in zip(frames(src),frames(raw),strict=True):
             assert a[1024:]==b[1024:]

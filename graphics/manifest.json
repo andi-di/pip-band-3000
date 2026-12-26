@@ -1,0 +1,633 @@
+{
+  "native/stat-3-00.rle": {
+    "size": [
+      44,
+      68
+    ],
+    "frames": [
+      "stat/time/hours/00.png",
+      "stat/time/hours/01.png",
+      "stat/time/hours/02.png",
+      "stat/time/hours/03.png",
+      "stat/time/hours/04.png",
+      "stat/time/hours/05.png",
+      "stat/time/hours/06.png",
+      "stat/time/hours/07.png",
+      "stat/time/hours/08.png",
+      "stat/time/hours/09.png"
+    ]
+  },
+  "native/stat-3-01.rle": {
+    "size": [
+      44,
+      68
+    ],
+    "frames": [
+      "stat/time/minutes/00.png",
+      "stat/time/minutes/01.png",
+      "stat/time/minutes/02.png",
+      "stat/time/minutes/03.png",
+      "stat/time/minutes/04.png",
+      "stat/time/minutes/05.png",
+      "stat/time/minutes/06.png",
+      "stat/time/minutes/07.png",
+      "stat/time/minutes/08.png",
+      "stat/time/minutes/09.png"
+    ]
+  },
+  "native/stat-3-02.rle": {
+    "size": [
+      11,
+      21
+    ],
+    "frames": [
+      "stat/battery/digits/00.png",
+      "stat/battery/digits/01.png",
+      "stat/battery/digits/02.png",
+      "stat/battery/digits/03.png",
+      "stat/battery/digits/04.png",
+      "stat/battery/digits/05.png",
+      "stat/battery/digits/06.png",
+      "stat/battery/digits/07.png",
+      "stat/battery/digits/08.png",
+      "stat/battery/digits/09.png"
+    ]
+  },
+  "native/stat-3-03.rle": {
+    "size": [
+      32,
+      21
+    ],
+    "frames": [
+      "stat/battery/level/00.png",
+      "stat/battery/level/01.png",
+      "stat/battery/level/02.png",
+      "stat/battery/level/03.png",
+      "stat/battery/level/04.png",
+      "stat/battery/level/05.png",
+      "stat/battery/level/06.png",
+      "stat/battery/level/07.png",
+      "stat/battery/level/08.png",
+      "stat/battery/level/09.png",
+      "stat/battery/level/10.png"
+    ]
+  },
+  "native/stat-3-04.rle": {
+    "size": [
+      17,
+      26
+    ],
+    "frames": [
+      "stat/calories/digits/00.png",
+      "stat/calories/digits/01.png",
+      "stat/calories/digits/02.png",
+      "stat/calories/digits/03.png",
+      "stat/calories/digits/04.png",
+      "stat/calories/digits/05.png",
+      "stat/calories/digits/06.png",
+      "stat/calories/digits/07.png",
+      "stat/calories/digits/08.png",
+      "stat/calories/digits/09.png"
+    ]
+  },
+  "native/stat-3-05.rle": {
+    "size": [
+      17,
+      26
+    ],
+    "frames": [
+      "stat/pulse/digits/00.png",
+      "stat/pulse/digits/01.png",
+      "stat/pulse/digits/02.png",
+      "stat/pulse/digits/03.png",
+      "stat/pulse/digits/04.png",
+      "stat/pulse/digits/05.png",
+      "stat/pulse/digits/06.png",
+      "stat/pulse/digits/07.png",
+      "stat/pulse/digits/08.png",
+      "stat/pulse/digits/09.png"
+    ]
+  },
+  "native/stat-3-06.rle": {
+    "size": [
+      51,
+      26
+    ],
+    "frames": [
+      "stat/rest/percent/00.png",
+      "stat/rest/percent/01.png",
+      "stat/rest/percent/02.png",
+      "stat/rest/percent/03.png",
+      "stat/rest/percent/04.png",
+      "stat/rest/percent/05.png",
+      "stat/rest/percent/06.png",
+      "stat/rest/percent/07.png",
+      "stat/rest/percent/08.png"
+    ]
+  },
+  "native/stat-3-07.rle": {
+    "size": [
+      17,
+      26
+    ],
+    "frames": [
+      "stat/stress/digits/00.png",
+      "stat/stress/digits/01.png",
+      "stat/stress/digits/02.png",
+      "stat/stress/digits/03.png",
+      "stat/stress/digits/04.png",
+      "stat/stress/digits/05.png",
+      "stat/stress/digits/06.png",
+      "stat/stress/digits/07.png",
+      "stat/stress/digits/08.png",
+      "stat/stress/digits/09.png"
+    ]
+  },
+  "native/stat-3-08.rle": {
+    "size": [
+      58,
+      11
+    ],
+    "frames": [
+      "stat/calories/bar/00.png",
+      "stat/calories/bar/01.png",
+      "stat/calories/bar/02.png",
+      "stat/calories/bar/03.png",
+      "stat/calories/bar/04.png",
+      "stat/calories/bar/05.png",
+      "stat/calories/bar/06.png",
+      "stat/calories/bar/07.png",
+      "stat/calories/bar/08.png",
+      "stat/calories/bar/09.png",
+      "stat/calories/bar/10.png",
+      "stat/calories/bar/11.png",
+      "stat/calories/bar/12.png",
+      "stat/calories/bar/13.png",
+      "stat/calories/bar/14.png",
+      "stat/calories/bar/15.png",
+      "stat/calories/bar/16.png",
+      "stat/calories/bar/17.png",
+      "stat/calories/bar/18.png",
+      "stat/calories/bar/19.png",
+      "stat/calories/bar/20.png"
+    ]
+  },
+  "native/stat-3-09.rle": {
+    "size": [
+      58,
+      11
+    ],
+    "frames": [
+      "stat/rest/bar/00.png",
+      "stat/rest/bar/01.png",
+      "stat/rest/bar/02.png",
+      "stat/rest/bar/03.png",
+      "stat/rest/bar/04.png",
+      "stat/rest/bar/05.png",
+      "stat/rest/bar/06.png",
+      "stat/rest/bar/07.png",
+      "stat/rest/bar/08.png"
+    ]
+  },
+  "native/stat-3-10.rle": {
+    "size": [
+      58,
+      11
+    ],
+    "frames": [
+      "stat/stress/bar/00.png",
+      "stat/stress/bar/01.png",
+      "stat/stress/bar/02.png",
+      "stat/stress/bar/03.png",
+      "stat/stress/bar/04.png",
+      "stat/stress/bar/05.png",
+      "stat/stress/bar/06.png",
+      "stat/stress/bar/07.png",
+      "stat/stress/bar/08.png",
+      "stat/stress/bar/09.png",
+      "stat/stress/bar/10.png",
+      "stat/stress/bar/11.png",
+      "stat/stress/bar/12.png",
+      "stat/stress/bar/13.png",
+      "stat/stress/bar/14.png",
+      "stat/stress/bar/15.png",
+      "stat/stress/bar/16.png",
+      "stat/stress/bar/17.png",
+      "stat/stress/bar/18.png",
+      "stat/stress/bar/19.png",
+      "stat/stress/bar/20.png"
+    ]
+  },
+  "native/stat-3-11.rle": {
+    "size": [
+      16,
+      27
+    ],
+    "frames": [
+      "stat/steps/digits/00.png",
+      "stat/steps/digits/01.png",
+      "stat/steps/digits/02.png",
+      "stat/steps/digits/03.png",
+      "stat/steps/digits/04.png",
+      "stat/steps/digits/05.png",
+      "stat/steps/digits/06.png",
+      "stat/steps/digits/07.png",
+      "stat/steps/digits/08.png",
+      "stat/steps/digits/09.png"
+    ]
+  },
+  "native/stat-3-12.rle": {
+    "size": [
+      49,
+      21
+    ],
+    "frames": [
+      "stat/date/weekday/sun.png",
+      "stat/date/weekday/mon.png",
+      "stat/date/weekday/tue.png",
+      "stat/date/weekday/wed.png",
+      "stat/date/weekday/thu.png",
+      "stat/date/weekday/fri.png",
+      "stat/date/weekday/sat.png"
+    ]
+  },
+  "native/stat-3-13.rle": {
+    "size": [
+      12,
+      21
+    ],
+    "frames": [
+      "stat/date/day/00.png",
+      "stat/date/day/01.png",
+      "stat/date/day/02.png",
+      "stat/date/day/03.png",
+      "stat/date/day/04.png",
+      "stat/date/day/05.png",
+      "stat/date/day/06.png",
+      "stat/date/day/07.png",
+      "stat/date/day/08.png",
+      "stat/date/day/09.png"
+    ]
+  },
+  "native/stat-3-14.rle": {
+    "size": [
+      48,
+      21
+    ],
+    "frames": [
+      "stat/date/month/jan.png",
+      "stat/date/month/feb.png",
+      "stat/date/month/mar.png",
+      "stat/date/month/apr.png",
+      "stat/date/month/may.png",
+      "stat/date/month/jun.png",
+      "stat/date/month/jul.png",
+      "stat/date/month/aug.png",
+      "stat/date/month/sep.png",
+      "stat/date/month/oct.png",
+      "stat/date/month/nov.png",
+      "stat/date/month/dec.png"
+    ]
+  },
+  "native/stat-3-15.rle": {
+    "size": [
+      148,
+      244
+    ],
+    "frames": [
+      "stat/walking/00.png",
+      "stat/walking/01.png",
+      "stat/walking/02.png",
+      "stat/walking/03.png",
+      "stat/walking/04.png",
+      "stat/walking/05.png",
+      "stat/walking/06.png",
+      "stat/walking/07.png",
+      "stat/walking/08.png",
+      "stat/walking/09.png",
+      "stat/walking/10.png",
+      "stat/walking/11.png",
+      "stat/walking/12.png",
+      "stat/walking/13.png",
+      "stat/walking/14.png",
+      "stat/walking/15.png",
+      "stat/walking/16.png",
+      "stat/walking/17.png",
+      "stat/walking/18.png",
+      "stat/walking/19.png",
+      "stat/walking/20.png"
+    ]
+  },
+  "native/stat-3-16.rle": {
+    "size": [
+      66,
+      42
+    ],
+    "frames": [
+      "stat/pulse/trace/00.png",
+      "stat/pulse/trace/01.png",
+      "stat/pulse/trace/02.png",
+      "stat/pulse/trace/03.png",
+      "stat/pulse/trace/04.png",
+      "stat/pulse/trace/05.png",
+      "stat/pulse/trace/06.png"
+    ]
+  },
+  "native/aod-3-00.rle": {
+    "size": [
+      40,
+      63
+    ],
+    "frames": [
+      "aod/time/00.png",
+      "aod/time/01.png",
+      "aod/time/02.png",
+      "aod/time/03.png",
+      "aod/time/04.png",
+      "aod/time/05.png",
+      "aod/time/06.png",
+      "aod/time/07.png",
+      "aod/time/08.png",
+      "aod/time/09.png"
+    ]
+  },
+  "native/aod-3-01.rle": {
+    "size": [
+      12,
+      21
+    ],
+    "frames": [
+      "aod/date/00.png",
+      "aod/date/01.png",
+      "aod/date/02.png",
+      "aod/date/03.png",
+      "aod/date/04.png",
+      "aod/date/05.png",
+      "aod/date/06.png",
+      "aod/date/07.png",
+      "aod/date/08.png",
+      "aod/date/09.png"
+    ]
+  },
+  "native/stat-2-00.rle": {
+    "size": [
+      336,
+      480
+    ],
+    "frames": [
+      "stat/background.png"
+    ]
+  },
+  "native/aod-2-00.rle": {
+    "size": [
+      336,
+      480
+    ],
+    "frames": [
+      "aod/background.png"
+    ]
+  },
+  "native/preview.rle": {
+    "size": [
+      230,
+      328
+    ],
+    "frames": [
+      "installer/preview.png"
+    ]
+  },
+  "weather/w0.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/clear.png"
+    ]
+  },
+  "weather/w1.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/scattered-clouds.png"
+    ]
+  },
+  "weather/w2.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/overcast.png"
+    ]
+  },
+  "weather/w3.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/rain.png"
+    ]
+  },
+  "weather/w4.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/storm.png"
+    ]
+  },
+  "weather/w5.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/snow.png"
+    ]
+  },
+  "weather/w6.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/fog.png"
+    ]
+  },
+  "weather/w7.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/night.png"
+    ]
+  },
+  "weather/w8.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/signal-lost.png"
+    ]
+  },
+  "weather/w9.bin": {
+    "size": [
+      24,
+      24
+    ],
+    "frames": [
+      "weather/sun.png"
+    ]
+  },
+  "weather/w10.bin": {
+    "size": [
+      160,
+      50
+    ],
+    "frames": [
+      "weather/moon-overlay.png"
+    ]
+  },
+  "weather/w11.bin": {
+    "size": [
+      106,
+      106
+    ],
+    "frames": [
+      "weather/preview-badge.png"
+    ]
+  },
+  "panels/p2_0.bin": {
+    "size": [
+      334,
+      442
+    ],
+    "frames": [
+      "spec/panel.png"
+    ]
+  },
+  "panels/p3_0.bin": {
+    "size": [
+      334,
+      100
+    ],
+    "frames": [
+      "data/header.png"
+    ]
+  },
+  "panels/p4_0.bin": {
+    "size": [
+      334,
+      100
+    ],
+    "frames": [
+      "environment/header.png"
+    ]
+  },
+  "panels/p4_1.bin": {
+    "size": [
+      300,
+      80
+    ],
+    "frames": [
+      "environment/solar-arc.png"
+    ]
+  },
+  "panels/p5_0.bin": {
+    "size": [
+      335,
+      100
+    ],
+    "frames": [
+      "system/header.png"
+    ]
+  },
+  "panels/coretop.bin": {
+    "size": [
+      70,
+      87
+    ],
+    "frames": [
+      "system/core-top.png"
+    ]
+  },
+  "panels/corebase.bin": {
+    "size": [
+      70,
+      87
+    ],
+    "frames": [
+      "system/core-base.png"
+    ]
+  },
+  "panels/locked.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/locked.png"
+    ]
+  },
+  "panels/rank1.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/rookie.png"
+    ]
+  },
+  "panels/rank2.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/wanderer.png"
+    ]
+  },
+  "panels/rank3.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/explorer.png"
+    ]
+  },
+  "panels/rank4.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/survivor.png"
+    ]
+  },
+  "panels/rank5.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/veteran.png"
+    ]
+  },
+  "panels/rank6.bin": {
+    "size": [
+      76,
+      96
+    ],
+    "frames": [
+      "data/ranks/legend.png"
+    ]
+  }
+}

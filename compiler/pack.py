@@ -23,7 +23,7 @@ def native(name):
         if k==0:
             raw=pack('<IhhII',int(item['ref'],16),item['x'],item['y'],0,0)
         elif k in (2,3):
-            raw=native_image(Path(item['asset']).read_bytes())
+            raw=native_image(Path('build',item['asset']).read_bytes())
         elif k==4:
             raw=pack('<IHHI',int(item['ref'],16),item['frames'],item['interval'],item['repeat'])
         elif k==7:
@@ -81,7 +81,7 @@ def build(cfg,assets):
             if k==2 and not screen:
                 for pos in (32,h+4):
                     pack_into('<I',data,pos,len(data))
-                data.extend(native_image(Path('assets/native/preview.rle').read_bytes()))
+                data.extend(native_image(Path('build/assets/native/preview.rle').read_bytes()))
             for i,raw in enumerate(tables[k]):
                 pack_into('<IIII',data,loc[k]+16*i,k<<24|i,0,len(data),len(raw))
                 data.extend(raw)

@@ -8,7 +8,7 @@
 - Keep the five tabs internal to the watch face. Do not reintroduce external app shortcuts or color configuration without approval.
 - Display missing values as `--`. Keep simulated data in tests only.
 - Do not introduce new polling, recurring timers, extra subscriptions or avoidable asset growth. Explain any expected power or storage impact and ask before accepting a regression.
-- Track source files and required assets. Keep generated build products out of version control. Files under assets are required even when their extension is .bin.
+- Track source files and required assets. Keep generated build products out of version control. Track the PNG sources and manifests in graphics/. Regenerate RLE and BIN resources under build/assets/.
 
 ## Required development workflow
 

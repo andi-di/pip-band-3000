@@ -27,11 +27,11 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3 liblua5.4-0
-          python3 --version
+          sudo apt-get install -y --no-install-recommends python3 python3-pil liblua5.4-0
+          /usr/bin/python3 --version
 
-      - name: Check version metadata
-        run: python3 -m unittest tests.test_config
+      - name: Check version metadata and PNG conversion
+        run: /usr/bin/python3 -m unittest tests.test_config tests.test_graphics
 
       - name: Compile and validate reproducibility
         shell: bash
@@ -42,13 +42,13 @@ jobs:
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
             args+=(--rc "$GITHUB_RUN_NUMBER")
           fi
-          python3 build.py "${args[@]}"
+          /usr/bin/python3 build.py "${args[@]}"
           artifacts=(build/PipBand-*.bin)
           [[ ${#artifacts[@]} -eq 1 && -f "${artifacts[0]}" ]]
           first=$(mktemp)
           trap 'rm -f "$first"' EXIT
           cp "${artifacts[0]}" "$first"
-          python3 build.py "${args[@]}"
+          /usr/bin/python3 build.py "${args[@]}"
           cmp "$first" "${artifacts[0]}"
           sha256sum "${artifacts[0]}"
 
