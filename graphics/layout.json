@@ -1,0 +1,33 @@
+{
+  "header": {
+    "x": 14, "y": 65, "right": 220,
+    "titles": ["S.P.E.C.I.A.L.", "ACTIVITY", "WEATHER", "SYSTEM"],
+    "rule": {"x": 8, "y": 95, "width": 320, "height": 21}
+  },
+  "attributes": {
+    "x": 52, "y": 117, "pitch": 49, "valueOffset": 22, "captionOffset": 25, "right": 180,
+    "rows": [
+      ["Strength", "CALORIES"],
+      ["Perception", "SpO₂"],
+      ["Endurance", "DISTANCE"],
+      ["Charisma", "SLEEP SCORE"],
+      ["Intelligence", "STRESS"],
+      ["Agility", "ACTIVE TIME"],
+      ["Luck", "DAILY GOAL"]
+    ]
+  },
+  "stat": {
+    "labels": [
+      ["KCAL", 22, 217], ["BPM", 266, 217],
+      ["REST", 22, 341], ["RADS", 262, 341]
+    ],
+    "rule": {"x": 13, "y": 408, "width": 310, "height": 14}
+  },
+  "lines": {
+    "data": {"x": 20, "y": 229, "width": 296, "height": 1},
+    "environment": {"x": 20, "y": 276, "width": 296, "height": 1},
+    "system": {"x": 23, "offset": 17, "width": 290, "height": 1},
+    "terminal": {"x": 18, "y": 56, "width": 300, "height": 2}
+  },
+  "liveFont": "MiSans-Regular"
+}
