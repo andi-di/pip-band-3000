@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.9.0 — Top navigation (candidate)
+
+- RC 3 ends all five tab targets at the title divider (row 106). DATA and ENV holds start at row 107.
+- RC 2 shortens the tab label to SPEC while preserving the S.P.E.C.I.A.L. heading and RC 1 touch geometry.
+- RC 1 centers five evenly spaced tabs and retains the full SPECIAL label.
+- RC 1 extended navigation through row 149 and started DATA and ENV holds at row 150.
+
 ## 4.8.0 — ENV weather portraits (candidate)
 
 - RC 8 maps native and Lua sleep duration to eight hours of REST progress, replacing the unavailable sleep score.

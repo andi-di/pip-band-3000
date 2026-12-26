@@ -5,10 +5,12 @@ An interactive watch face for the Xiaomi Smart Band 9 Pro (336 × 480). The five
 | Tab | Contents |
 | --- | --- |
 | STAT | Time, date, battery, activity, pulse, stress, REST and walking animation |
-| SPECIAL | Seven attributes with individual contour icons, labels, measured values and progress bars |
+| SPEC | Seven attributes with individual contour icons, labels, measured values and progress bars |
 | DATA | Rank portraits, daily level and rank, XP progress and three daily quests |
 | ENV | Weather, temperature range, sunrise and sunset |
 | SYS | Fusion core, battery level, Bluetooth, Do Not Disturb and Pip-Band OS version |
+
+The SPEC tab opens S.P.E.C.I.A.L.
 
 On DATA, hold anywhere across the level, XP bar or portrait for 1 second per rank to preview all six ranks, wrapping from LEGEND to ROOKIE. Higher ranks are dimmed and locked. Level, XP and quests remain live. Leaving DATA or turning off the display clears the preview. The touch handler uses a timer only during a press, with a whole-second clock fallback if the timer is unavailable. Firmware without press events still displays the current rank.
 
@@ -33,13 +35,15 @@ hides them on detail pages, in the terminal and during sleep. It skips
 ambiguous matches and unexpected layouts. The native hierarchy is firmware
 dependent. All four shortcuts were confirmed on the Smart Band 9 Pro.
 
-The five invisible tab targets cover rows 0 through 109. The first native
-shortcuts start at row 155. The terminal boot animation ignores repeated
+The five tab targets span 67, 67, 68, 67 and 67 pixels from left to right.
+They cover rows 0–106, ending at the divider below each page title.
+Hold anywhere across rows 107–228 on DATA or ENV to preview the pictures.
+The first native shortcuts start at row 155. The terminal boot animation ignores repeated
 SYS taps inside the tab area.
 
 ## Hidden terminal (4.3.0)
 
-Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap below the original tab strip to skip the one-shot animation; extra SYS taps do not skip it. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, all Lua touch targets and the panel are hidden and data subscriptions pause when supported. Waking after less than five seconds restores the current tab or terminal screen, radio message, puzzle and unlocked file while the Lua session remains loaded. A sleep of five seconds or longer returns to STAT and ends the terminal session. An interrupted boot is skipped on short wake. If the firmware clock is unavailable or moves backwards, the previous page is retained. EXIT returns to SYS. No new timers or display timeout changes.
+Tap SYS three consecutive times. Switching tabs or sleeping outside the terminal resets the entry sequence. Tap below the tab targets to skip the one-shot animation; extra SYS taps do not skip it. Unsupported animation bindings fall back to the menu. EXIT returns to SYS. During display sleep, all Lua touch targets and the panel are hidden and data subscriptions pause when supported. Waking after less than five seconds restores the current tab or terminal screen, radio message, puzzle and unlocked file while the Lua session remains loaded. A sleep of five seconds or longer returns to STAT and ends the terminal session. An interrupted boot is skipped on short wake. If the firmware clock is unavailable or moves backwards, the previous page is retained. EXIT returns to SYS. No new timers or display timeout changes.
 
 - Radio is offline text only. PREV/NEXT select one of five fictional stations. TUNE cycles through twenty original messages per station.
 - Hacking is a word puzzle. Select a difficulty and tap a word. The number beside each guess counts letters in the correct position. Toggle GUESS MODE to MARK MODE to flag or unflag candidates with X. Switch back to guess. Easy also rules out inconsistent words automatically.
