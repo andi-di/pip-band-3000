@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.9.1 — Shared preview handling and navigation cleanup (candidate)
+
+- Share DATA and ENV hold handling and keep the existing timer and touch boundaries.
+- Reuse quest targets and REST limits, and avoid rebuilding the rank thresholds on each step update.
+- Share display transitions and keep terminal session cleanup separate from page redraws.
+- Test tab edges, preview bounds and delayed callbacks from cancelled presses.
+
 ## 4.9.0 — Top navigation (candidate)
 
 - RC 3 ends all five tab targets at the title divider (row 106). DATA and ENV holds start at row 107.

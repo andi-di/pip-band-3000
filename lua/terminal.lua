@@ -3,8 +3,7 @@ local menu,radio,difficulty,game,archive
 local station,message,secret=1,1,nil
 local animation,epoch=nil,0
 local finishBootOnWake=false
-resetSecret=function() secret=nil; finishBootOnWake=false end
-clearTerminal=function()
+local function clearTerminal()
   epoch=epoch+1
   if animation then
     pcall(function() animation:stop() end)
@@ -14,6 +13,11 @@ clearTerminal=function()
     slot.action=nil
     visible(slot,false)
   end
+end
+endTerminalSession=function()
+  clearTerminal()
+  secret=nil
+  finishBootOnWake=false
 end
 suspendTerminal=function()
   -- Cancel an interrupted boot instead of running an animation in sleep.

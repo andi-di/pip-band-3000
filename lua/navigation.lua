@@ -1,5 +1,5 @@
 local buttons={}
-local boot,clearTerminal,resetSecret,suspendTerminal,resumeTerminal
+local boot,endTerminalSession,suspendTerminal,resumeTerminal
 -- RC 9 found the native anchors three levels above our Lua root. Resolve
 -- them again on transitions so no native handles survive sleep or redraw.
 local function nativeCall(obj,name,arg)
@@ -55,22 +55,34 @@ local function setShortcutsHidden(hidden)
     if obj then nativeCall(obj,hidden and "add_flag" or "clear_flag",flags.HIDDEN) end
   end
 end
+local function hideTabs()
+  for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
+end
+local function showTabs()
+  for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
+end
+local function hidePanel()
+  panel:add_flag(flags.HIDDEN)
+  root:clear_flag(flags.CLICKABLE)
+  root:set{h=theme.tabHeight}
+  watchers={}
+end
+local function expandRoot()
+  root:set{h=theme.height}
+  root:add_flag(flags.CLICKABLE)
+end
 local function leaveTerminal()
   taps=0
   if current==6 then
-    clearTerminal()
-    resetSecret()
+    endTerminalSession()
   end
-  for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
+  showTabs()
 end
 local function home()
   leavePreview()
   leaveTerminal()
-  panel:add_flag(flags.HIDDEN)
-  watchers={}
+  hidePanel()
   current=1
-  root:clear_flag(flags.CLICKABLE)
-  root:set{h=theme.tabHeight}
   setShortcutsHidden(displaySleeping)
 end
 local function switch(n)
@@ -79,8 +91,7 @@ local function switch(n)
   if current==3 or current==4 then leavePreview() end
   setShortcutsHidden(true)
   panel:add_flag(flags.HIDDEN)
-  root:set{h=theme.height}
-  root:add_flag(flags.CLICKABLE)
+  expandRoot()
   watchers={}
   resetUI()
   for _,piece in ipairs(backgrounds[n]) do image(piece[2],piece[3],piece[1],piece[4],piece[5]) end
@@ -99,7 +110,7 @@ local function route(i)
     setShortcutsHidden(true)
     current=6
     watchers={}
-    for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
+    hideTabs()
     scanlines(6)
     boot()
   else switch(i) end
