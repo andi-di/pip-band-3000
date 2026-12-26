@@ -36,7 +36,8 @@ ambiguous matches and unexpected layouts. The native hierarchy is firmware
 dependent. All four shortcuts were confirmed on the Smart Band 9 Pro.
 
 The five tab targets span 67, 67, 68, 67 and 67 pixels from left to right.
-They cover rows 0 through 149. Hold DATA and ENV previews in rows 150–228.
+They cover rows 0–106, ending at the divider below each page title.
+Hold anywhere across rows 107–228 on DATA or ENV to preview the pictures.
 The first native shortcuts start at row 155. The terminal boot animation ignores repeated
 SYS taps inside the tab area.
 
