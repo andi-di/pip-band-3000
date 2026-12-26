@@ -1,0 +1,12 @@
+{
+  "top": 25,
+  "touchHeight": 107,
+  "tabs": [
+    {"label": "STAT", "width": 67, "offset": 5, "image": "stat/background.png"},
+    {"label": "SPEC", "width": 67, "offset": 1, "image": "spec/panel.png"},
+    {"label": "DATA", "width": 68, "offset": 0, "image": "data/header.png"},
+    {"label": "ENV", "width": 67, "offset": 0, "image": "environment/header.png"},
+    {"label": "SYS", "width": 67, "offset": -2, "image": "system/header.png"}
+  ],
+  "preview": "installer/preview.png"
+}

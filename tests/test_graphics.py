@@ -8,6 +8,7 @@ import unittest
 from PIL import Image
 
 from compiler.graphics import compile_graphics
+from compiler.navigation import Navigation
 from tests.test_phosphor import frames
 
 
@@ -69,3 +70,47 @@ class GraphicsTests(unittest.TestCase):
         Image.new("RGB", (2, 1)).save(self.root / "a.png")
         with self.assertRaisesRegex(ValueError, "Invalid graphics target"):
             self.compile(["a.png"], target="../oops.bin")
+
+
+class NavigationTests(unittest.TestCase):
+    def setUp(self):
+        import shutil
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        source = Path(__file__).resolve().parents[1] / "graphics"
+        shutil.copytree(source / "navigation", self.root / "navigation")
+        self.panels = json.loads((source / "panels.json").read_text())
+        self.layout = self.root / "navigation/layout.json"
+        self.config = json.loads(self.layout.read_text())
+
+    def load(self):
+        self.layout.write_text(json.dumps(self.config))
+        return Navigation(self.root, self.panels)
+
+    def test_move_shared_edge(self):
+        before = self.load()
+        self.assertEqual(before.edges, [0, 67, 134, 202, 269, 336])
+        self.config["tabs"][0]["width"] += 2
+        self.config["tabs"][1]["width"] -= 2
+        after = self.load()
+        self.assertEqual(after.theme("NAV_EDGES NAV_HEIGHT"), "{0,69,134,202,269,336} 107")
+        for i in (0, 1):
+            self.assertGreater(before.strip(i).getpixel((67, 14)), 100)
+            self.assertLess(after.strip(i).getpixel((67, 14)), 100)
+            self.assertGreater(after.strip(i).getpixel((69, 14)), 100)
+
+    def test_reject_shortcut_overlap(self):
+        self.config["touchHeight"] = 156
+        with self.assertRaisesRegex(ValueError, "shortcuts"):
+            self.load()
+
+    def test_reject_uncovered_column(self):
+        self.config["tabs"][0]["width"] -= 1
+        with self.assertRaisesRegex(ValueError, "336"):
+            self.load()
+
+    def test_reject_label_over_border(self):
+        self.config["tabs"][1]["offset"] = 16
+        with self.assertRaisesRegex(ValueError, "fit inside"):
+            self.load()

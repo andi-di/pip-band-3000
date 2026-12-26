@@ -2,6 +2,7 @@
 
 ## Unreleased — Build tooling
 
+- Compose all five tab strips and the installer navigation from shared label PNGs and a single layout. Use the same tab boundaries in Lua.
 - Replace 48 packed graphic inputs with 247 editable PNGs and an ordered manifest. The offline build now uses Pillow. The 4.9.1 release remains byte-identical.
 
 ## 4.9.1 — Shared preview handling and navigation cleanup (candidate)
