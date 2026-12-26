@@ -61,7 +61,15 @@ Open a draft PR early when useful. Before requesting acceptance:
 - Compare artifact size with the previous release; justify any growth. Review additional timers, redraws, subscriptions and interactions for power impact; host checks do not measure actual battery life.
 - Check that the README, changelog and tests match the change. Document unresolved firmware limitations.
 
-GitHub Actions runs on PRs into `main`, pushes to `main` and manual dispatches. It installs Lua 5.4, runs the checks, builds twice and verifies byte-for-byte reproducibility. Non-main runs generate an RC artifact. The workflow retains one installable BIN in its artifact for 30 days. A green check does not imply hardware acceptance.
+### README previews
+
+Run `python3 build.py --preview` before submitting a feature. Add `--rc N` for a candidate. Review `build/overview.png` and commit only changed screen PNGs from `docs/previews/` with the feature. README links stay fixed. A second run with identical pixels leaves the files untouched. Run `python3 -m unittest tests.test_config tests.test_graphics tests.test_preview` before opening the PR.
+
+STAT and AOD use the native layouts and a still frame from each animation. The other screens run the compiled Lua with the fixed readings in `tests/preview.json`. A host adapter captures visible widgets and approximates device text with a bitmap font. Previews do not test physical touches, animation timing, power use or firmware rendering. Avoid changing the fixture for unrelated features.
+
+CI renders the gallery on every PR and every push to main. It rejects missing or stale PNGs before merge. When screens change, the screen-changes artifact shows the previous image, current image and absolute pixel difference from left to right. The checks run with read-only permissions. Never commit generated BIN files, intermediate graphics or comparison sheets.
+
+GitHub Actions runs on PRs into `main`, pushes to `main` and manual dispatches. It installs Lua 5.4 and Pillow, runs the checks, builds twice and verifies byte-for-byte reproducibility. Non-main runs generate an RC artifact. The workflow retains one installable BIN in its artifact for 30 days. A green check does not imply hardware acceptance.
 
 ## 5. Test on hardware and accept
 

@@ -11,6 +11,7 @@ from tests.test_terminal import verify_puzzles
 
 parser=argparse.ArgumentParser(description='Build and validate Pip-Band 3000.')
 parser.add_argument('--rc',type=int,metavar='N',help='Build release candidate N instead of the release')
+parser.add_argument('--preview',action='store_true',help='Refresh the README gallery and build/overview.png')
 args=parser.parse_args()
 try:
     cfg=load_config(args.rc)
@@ -85,3 +86,6 @@ test_phosphor(data)
 dst=out/cfg['artifact']
 dst.write_bytes(data)
 print(dst,len(data),'bytes',hashlib.sha256(data).hexdigest())
+if args.preview:
+    from compiler.preview import generate
+    generate()

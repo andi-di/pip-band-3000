@@ -1,0 +1,13 @@
+{
+  "timeHour": 14, "timeMinute": 37,
+  "year": 2026, "month": 10, "day": 23,
+  "healthStepCount": 8642, "healthStepProgress": 86,
+  "healthStepKiloMeter": 6.25, "healthCalorie": 342, "healthCalorieProgress": 68,
+  "healthOxygenSpO2": 98, "healthPressureIndex": 28, "healthSleepDuration": 7,
+  "healthExerciseDuration": 42, "healthExerciseProgress": 70, "bpm": 72,
+  "weatherCurrentTemperature": 18, "weatherCurrentWeather": 1,
+  "weatherTodayTemperatureMax": 22, "weatherTodayTemperatureMin": 9,
+  "weatherCurrentSunRiseHour": 7, "weatherCurrentSunRiseMinute": 46,
+  "weatherCurrentSunSetHour": 18, "weatherCurrentSunSetMinute": 14,
+  "systemStatusBluetooth": 1, "systemStatusBattery": 76, "systemStatusDisturb": 0
+}
