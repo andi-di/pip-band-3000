@@ -1,3 +1,4 @@
+-- Firmware mocks shared across the full navigation session.
 local tabs,cb,active,objs={},{},{},{}
 local writes=0
 local simulatedTime=1000
@@ -80,6 +81,7 @@ if mode~='unavailable' then
   send('systemStatusBattery',85)
   assert(writes==before)
 end
+-- Tab layout, typography and SPEC readings.
 local right=0
 for i=1,5 do
   local target=objs[3+i]
@@ -178,6 +180,7 @@ if mode~='unavailable' then
   end
   cb.healthSleepDuration(nil,2147483647)
   assert(not has('100 / 100 (8h)'))
+  -- DATA quests, ranks and preview cancellation.
   tabs[3]()
   checkTypography(13)
   send('healthStepCount',6842)
@@ -269,8 +272,13 @@ if mode~='unavailable' then
     assert(lock.hidden==(name=="ROOKIE"))
   end
   e[6](); e[8]()
-  if timer then assert(timer.deleted) end
+  local stale=timer
+  if stale then assert(stale.deleted) end
   e[6]()
+  if stale then
+    stale.cb()
+    assert(has("ROOKIE") and not timer.deleted)
+  end
   if timer then timer.cb() else simulatedTime=simulatedTime+2 end
   e[7]()
   assert(has("WANDERER"))
@@ -293,6 +301,7 @@ if mode~='unavailable' then
   before=writes
   send('healthSleepDuration',5)
   assert(writes==before)
+  -- ENV subscription recovery, solar tracking and portraits.
   tabs[4]()
   checkTypography(13)
   if mode=="full" then
@@ -399,7 +408,14 @@ if mode~='unavailable' then
   assert(has('63 / 100 (8h)'))
   assert(active.healthSleepDuration)
 end
-for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 107 or 480)) end
+local function visitAllTabs()
+  for n=1,5 do
+    tabs[n]()
+    assert(objs[1].clickable==(n~=1) and panel.hidden==(n==1))
+    assert(objs[1].h==(n==1 and 107 or 480))
+  end
+end
+visitAllTabs()
 local function checkIcon(page,src,x,y,w,h)
   tabs[page]()
   for _,o in ipairs(objs) do
@@ -418,7 +434,7 @@ for _,previous in ipairs({3,4}) do
 end
 local count=#objs
 for i=1,20 do
-  for n=1,5 do tabs[n](); assert(objs[1].clickable==(n~=1)); assert(panel.hidden==(n==1)); assert(objs[1].h==(n==1 and 107 or 480)) end
+  visitAllTabs()
 end
 assert(#objs==count)
 -- Model the direct native anchors separately from their same-size children.
@@ -565,23 +581,44 @@ function panel:Anim(spec)
   function spec:stop() self.stopped=true end
   return spec
 end
+local function contains(o,x,y)
+  return o.x<=x and x<o.x+o.w and o.y<=y and y<o.y+o.h
+end
 local function tapAt(x,y)
   for i=#objs,1,-1 do
     local o=objs[i]
-    if o.tap and o.clickable and not o.hidden and o.x<=x and x<o.x+o.w
-      and o.y<=y and y<o.y+o.h then
+    if o.tap and o.clickable and not o.hidden and contains(o,x,y) then
       o.tap()
       return o
     end
   end
 end
--- The bottom row is inside each tab. The next row has no tab action.
-for i,x in ipairs({33,100,168,235,302}) do
-  assert(tapAt(x,106)==objs[3+i])
-  assert(not tapAt(x,107))
-  checkIcons(i~=1)
+-- Check both edges of every tab without triggering the triple SYS shortcut.
+for i,edges in ipairs({{0,66},{67,133},{134,201},{202,268},{269,335}}) do
+  for _,x in ipairs(edges) do
+    assert(tapAt(x,106)==objs[3+i])
+    assert(not tapAt(x,107))
+    checkIcons(i~=1)
+  end
+  if (i==3 or i==4) and mode~="unavailable" then
+    local target
+    for _,o in ipairs(objs) do
+      if o.events and o.clickable and not o.hidden then
+        assert(not target)
+        target=o
+      end
+    end
+    for _,x in ipairs({0,335}) do
+      assert(not contains(target,x,106) and contains(target,x,107))
+      assert(contains(target,x,228) and not contains(target,x,229))
+    end
+  end
 end
 tapAt(34,106)
+for _,x in ipairs({11,83,253,325}) do
+  assert(not tapAt(x,155))
+end
+checkIcons(false)
 for i=1,3 do tapAt(300,106) end
 -- Extra SYS taps at the same coordinates cannot hit the boot skip control.
 tapAt(300,41); tapAt(300,81); tapAt(300,106); tabs[5]()

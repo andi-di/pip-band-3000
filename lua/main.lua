@@ -1,5 +1,5 @@
 local sleepStarted
-local resumeWindow=5
+local resumeWindow <const> = 5
 
 local function wallTime()
   -- Query the clock only on display transitions. CPU time does not measure
@@ -21,11 +21,8 @@ function ScreenStateChangedCB(pre,now,reason)
     sleepStarted=wallTime()
     taps=0
     if current==6 then suspendTerminal() end
-    for _,button in ipairs(buttons) do button:add_flag(flags.HIDDEN) end
-    panel:add_flag(flags.HIDDEN)
-    root:clear_flag(flags.CLICKABLE)
-    root:set{h=theme.tabHeight}
-    watchers={}
+    hideTabs()
+    hidePanel()
     syncSources(false)
     return
   end
@@ -37,21 +34,17 @@ function ScreenStateChangedCB(pre,now,reason)
   sleepStarted=nil
   -- When no reliable wall time is provided, retain the previous page rather
   -- than discard an in-progress game on every display timeout.
-  if elapsed and elapsed>=resumeWindow then
+  if current==1 or (elapsed and elapsed>=resumeWindow) then
     home()
   elseif current==6 then
     setShortcutsHidden(true)
-    root:set{h=theme.height}
-    root:add_flag(flags.CLICKABLE)
+    expandRoot()
     resumeTerminal()
     panel:clear_flag(flags.HIDDEN)
   else
     local page=current
-    if page==1 then home()
-    else
-      current=1
-      for _,button in ipairs(buttons) do button:clear_flag(flags.HIDDEN) end
-      switch(page)
-    end
+    current=1
+    showTabs()
+    switch(page)
   end
 end
