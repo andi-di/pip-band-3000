@@ -10,7 +10,7 @@
       ["Strength", "CALORIES"],
       ["Perception", "SpO₂"],
       ["Endurance", "DISTANCE"],
-      ["Charisma", "SLEEP SCORE"],
+      ["Charisma", "SLEEP GOAL"],
       ["Intelligence", "STRESS"],
       ["Agility", "ACTIVE TIME"],
       ["Luck", "DAILY GOAL"]
