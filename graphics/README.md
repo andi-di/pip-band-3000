@@ -1,5 +1,7 @@
 # Editing Pip-Band graphics
 
+Before reusing artwork, read the [artwork notice](NOTICE.md).
+
 The PNG files are the source of truth. Edit them with a PNG editor and run the offline build from the repository root. Intermediate Xiaomi RLE files and LVGL bitmaps are regenerated under `build/assets/` on each build. Do not edit or commit those files.
 
 ## Find the image

@@ -54,6 +54,8 @@ See the [graphics guide](graphics/README.md) to edit artwork and labels, or the 
 
 [Report a bug](https://github.com/andi-di/pip-band-3000/issues/new) with your band model, firmware, Pip-Band version and steps to reproduce it.
 
-## License
+## License and fan project notice
 
-The code is available under the [MIT License](LICENSE). This is an unofficial fan project. Fallout names and artwork belong to their respective owners.
+Pip-Band 3000 is an unofficial, non-commercial fan project. It is not affiliated with, endorsed by or sponsored by Bethesda Softworks, ZeniMax Media or Microsoft.
+
+The [MIT License](LICENSE) covers the project's original source code, including commercial use. It grants no rights to third-party characters, artwork, logos or trademarks, including Fallout, Vault Boy and Vault-Tec. See the [artwork notice](graphics/NOTICE.md) before reusing graphics, previews or compiled watch faces.
